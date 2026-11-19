@@ -114,7 +114,7 @@ export default function CareersPage() {
       {/* 4 Filter Inputs matching PDF Page 1 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
         <div>
-          <label className="block text-xs font-normal text-surface-900 mb-1.5">Search roles</label>
+          <label className="block text-xs font-medium text-surface-600 mb-1.5">Search roles</label>
           <Input
             placeholder="Senior Node.js developer"
             value={search}
@@ -123,7 +123,7 @@ export default function CareersPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-normal text-surface-900 mb-1.5">Department</label>
+          <label className="block text-xs font-medium text-surface-600 mb-1.5">Department</label>
           <select
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
@@ -137,7 +137,7 @@ export default function CareersPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-normal text-surface-900 mb-1.5">Location</label>
+          <label className="block text-xs font-medium text-surface-600 mb-1.5">Location</label>
           <select
             value={location}
             onChange={(e) => setLocation(e.target.value)}
@@ -151,7 +151,7 @@ export default function CareersPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-normal text-surface-900 mb-1.5">Type</label>
+          <label className="block text-xs font-medium text-surface-600 mb-1.5">Type</label>
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
@@ -165,7 +165,7 @@ export default function CareersPage() {
       </div>
 
       {/* Count label */}
-      <div className="text-xs font-normal text-surface-500 pt-2">{filtered.length} open roles</div>
+      <div className="text-xs font-medium text-surface-500 pt-2">{filtered.length} open roles</div>
 
       {/* 2-Column Grid matching PDF Page 1 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -176,7 +176,7 @@ export default function CareersPage() {
           >
             <div className="space-y-2">
               <div>
-                <span className="inline-block bg-surface-100 text-surface-500 px-2.5 py-1 text-xs rounded-md font-normal">
+                <span className="text-xs font-semibold text-surface-600 tracking-wide">
                   {job.category}
                 </span>
               </div>
