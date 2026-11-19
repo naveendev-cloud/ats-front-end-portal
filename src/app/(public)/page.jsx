@@ -1,6 +1,5 @@
-import { ROUTES } from "@/constants/routes.constant";
-import { redirect } from "next/navigation";
+import CareersPage from "./careers/page";
 
 export default function PublicRootPage() {
-  redirect(ROUTES.CAREERS);
+  return <CareersPage />;
 }
