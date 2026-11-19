@@ -1,5 +1,6 @@
 "use client";
 
+import AppHeader from "@/components/layout/AppHeader";
 import Sidebar from "@/components/layout/Sidebar";
 import { ROUTES } from "@/constants/routes.constant";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
@@ -16,15 +17,19 @@ export default function StaffWorkspaceLayout({ children }) {
   return (
     <ProtectedRoute>
       <div className="min-h-screen flex flex-col bg-white text-surface-900 font-sans">
-        {/* Top Red Accent Stripe across full width matching PDF Page 3 & 4 */}
+        {/* Top Brand Accent Stripe */}
         <div className="h-1 bg-brand w-full" />
 
-        <div className="flex-1 flex min-h-[calc(100vh-4px)]">
-          {/* Sidebar */}
+        {/* Global Staff Workspace Header */}
+        <AppHeader />
+
+        {/* Workspace Shell */}
+        <div className="flex-1 flex min-h-[calc(100vh-60px)]">
+          {/* Dynamic RBAC Sidebar */}
           <Sidebar />
 
-          {/* Main Content Area with subtle background matching PDF */}
-          <main className="flex-1 bg-surface-muted/40 p-6 md:p-10 overflow-y-auto">
+          {/* Main Content Area */}
+          <main className="flex-1 bg-surface-muted/40 p-6 md:p-8 overflow-y-auto">
             <div className="max-w-6xl mx-auto">{children}</div>
           </main>
         </div>

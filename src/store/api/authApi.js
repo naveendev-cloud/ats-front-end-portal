@@ -23,6 +23,27 @@ export const authApi = apiSlice.injectEndpoints({
       },
       invalidatesTags: ["Auth"],
     }),
+    signInSocial: builder.mutation({
+      query: ({ provider = "google", callbackURL }) => ({
+        url: "/api/auth/sign-in/social",
+        method: "POST",
+        body: { provider, callbackURL },
+      }),
+    }),
+    getSession: builder.query({
+      query: () => "/api/auth/get-session",
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data?.session && data?.user) {
+            dispatch(setCredentials({ token: data.session.token, user: data.user }));
+          }
+        } catch {
+          // No active session
+        }
+      },
+      providesTags: ["Auth"],
+    }),
     getMe: builder.query({
       query: () => "/api/v1/users/me",
       providesTags: ["Auth"],
@@ -37,4 +58,10 @@ export const authApi = apiSlice.injectEndpoints({
   }),
 });
 
-export const { useLoginMutation, useGetMeQuery, useSignOutMutation } = authApi;
+export const {
+  useLoginMutation,
+  useSignInSocialMutation,
+  useGetSessionQuery,
+  useGetMeQuery,
+  useSignOutMutation,
+} = authApi;
