@@ -1,6 +1,5 @@
 "use client";
 
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { MoreHorizontal } from "lucide-react";
@@ -33,7 +32,7 @@ const PIPELINE_DATA = [
         name: "Amit Verma",
         meta: "1 yr · Careers page",
         stageTime: "6 days in stage",
-        stageTimeWarning: true, // turns amber per design guide
+        stageTimeWarning: true,
       },
     ],
   },
@@ -69,13 +68,19 @@ const PIPELINE_DATA = [
         id: "cand-6",
         name: "Neha Gupta",
         meta: "6 yrs · Referral",
-        statusBadge: { text: "Interview Fri 10:30", variant: "info" },
+        badge: {
+          text: "Interview Fri 10:30",
+          className: "bg-[#EFF8FF] text-[#175CD3]",
+        },
       },
       {
         id: "cand-7",
         name: "Dev Malhotra",
         meta: "5 yrs · Careers page",
-        statusBadge: { text: "Feedback pending", variant: "warning" },
+        badge: {
+          text: "Feedback pending",
+          className: "bg-[#FEF0C7] text-[#B54708]",
+        },
       },
     ],
   },
@@ -89,7 +94,10 @@ const PIPELINE_DATA = [
         id: "cand-8",
         name: "Vikram Rao",
         meta: "5 yrs · LinkedIn",
-        statusBadge: { text: "Tech feedback in", variant: "success" },
+        badge: {
+          text: "Tech feedback in",
+          className: "bg-[#ECFDF3] text-[#027A48]",
+        },
       },
     ],
   },
@@ -103,7 +111,10 @@ const PIPELINE_DATA = [
         id: "cand-9",
         name: "Anjali Sharma",
         meta: "7 yrs · Referral",
-        statusBadge: { text: "Awaiting approval", variant: "warning" },
+        badge: {
+          text: "Awaiting approval",
+          className: "bg-[#FEF0C7] text-[#B54708]",
+        },
       },
     ],
   },
@@ -117,17 +128,17 @@ export default function PipelineBoardPage() {
   return (
     <div className="space-y-6">
       {/* Top Header Bar matching PDF Page 3 */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-surface-900 tracking-tight">
             Senior Node.js developer
           </h1>
-          <p className="text-xs text-surface-500 mt-0.5">
+          <p className="text-xs text-surface-500 mt-1">
             Engineering · Remote · 2 openings · 21 active candidates
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <Button variant="outline" size="md" onClick={() => alert("Job link copied!")}>
             Copy job link
           </Button>
@@ -139,7 +150,7 @@ export default function PipelineBoardPage() {
 
       {/* Filter Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="sm:col-span-1">
+        <div>
           <label className="block text-xs font-medium text-surface-900 mb-1">
             Search candidates
           </label>
@@ -182,14 +193,13 @@ export default function PipelineBoardPage() {
       {/* Kanban Columns matching PDF Page 3 */}
       <div className="flex gap-4 overflow-x-auto pb-6 items-start">
         {PIPELINE_DATA.map((col) => (
-          <div
-            key={col.id}
-            className="w-64 shrink-0 bg-surface-100/70 rounded-xl p-3 space-y-3 border border-border/60"
-          >
+          <div key={col.id} className="w-60 shrink-0 bg-[#F0F2F5] rounded-xl p-3 space-y-3">
             {/* Column Header */}
             <div className="flex items-center justify-between px-1">
-              <span className="text-xs font-bold text-surface-900">{col.name}</span>
-              <span className="text-xs text-surface-500 font-medium">{col.count}</span>
+              <span className="text-xs font-semibold text-surface-900">{col.name}</span>
+              <span className="text-xs font-medium text-surface-500 bg-white px-2 py-0.5 rounded-full shadow-2xs">
+                {col.count}
+              </span>
             </div>
 
             {/* Cards in Column */}
@@ -198,7 +208,7 @@ export default function PipelineBoardPage() {
                 <Link
                   key={card.id}
                   href={`/candidates/${card.id}`}
-                  className="block bg-white rounded-lg p-3.5 border border-border shadow-2xs hover:border-surface-400 transition-colors"
+                  className="block bg-white rounded-lg p-3.5 border border-border/80 shadow-2xs hover:border-surface-400 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-sm font-bold text-surface-900 leading-tight">
@@ -210,18 +220,18 @@ export default function PipelineBoardPage() {
                       onClick={(e) => {
                         e.preventDefault();
                       }}
-                      aria-label="Candidate actions"
+                      aria-label="Candidate options"
                     >
                       <MoreHorizontal className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <p className="text-xs text-surface-500 mt-1.5">{card.meta}</p>
+                  <p className="text-xs text-surface-500 mt-1">{card.meta}</p>
 
                   {card.stageTime && (
                     <div className="mt-2">
                       {card.stageTimeWarning ? (
-                        <span className="inline-block text-[11px] font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded">
+                        <span className="inline-block text-[11px] font-medium text-[#B54708] bg-[#FEF0C7] px-2 py-0.5 rounded">
                           {card.stageTime}
                         </span>
                       ) : (
@@ -230,11 +240,13 @@ export default function PipelineBoardPage() {
                     </div>
                   )}
 
-                  {card.statusBadge && (
-                    <div className="mt-2.5">
-                      <Badge variant={card.statusBadge.variant} size="sm">
-                        {card.statusBadge.text}
-                      </Badge>
+                  {card.badge && (
+                    <div className="mt-2">
+                      <span
+                        className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded ${card.badge.className}`}
+                      >
+                        {card.badge.text}
+                      </span>
                     </div>
                   )}
                 </Link>
@@ -243,7 +255,7 @@ export default function PipelineBoardPage() {
 
             {/* Column Footer: More candidates */}
             {col.moreCount > 0 && (
-              <p className="text-[11px] text-surface-400 px-1 pt-1 text-center font-medium">
+              <p className="text-[11px] text-surface-400 px-1 pt-1 text-center font-normal">
                 {col.moreCount} more candidates
               </p>
             )}

@@ -1,57 +1,35 @@
 "use client";
 
 import { ROUTES } from "@/constants/routes.constant";
-import { selectCurrentRole } from "@/store/slices/authSlice";
 import { selectIsMobileSidebarOpen, setMobileSidebarOpen } from "@/store/slices/uiSlice";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const dispatch = useDispatch();
-  const role = useSelector(selectCurrentRole);
   const isMobileOpen = useSelector(selectIsMobileSidebarOpen);
 
   const navigation = [
-    {
-      name: "Jobs",
-      path: ROUTES.JOBS,
-      roles: ["admin", "HR", "hiring manager", "interviewer"],
-    },
-    {
-      name: "Candidates",
-      path: ROUTES.CANDIDATES,
-      roles: ["admin", "HR", "hiring manager", "interviewer"],
-    },
-    {
-      name: "Interviews",
-      path: ROUTES.INTERVIEWS,
-      roles: ["admin", "HR", "hiring manager", "interviewer"],
-    },
-    {
-      name: "Reports",
-      path: "/reports",
-      roles: ["admin", "HR"],
-    },
-    {
-      name: "Settings",
-      path: ROUTES.USERS,
-      roles: ["admin", "HR"],
-    },
+    { name: "Jobs", path: ROUTES.JOBS },
+    { name: "Candidates", path: ROUTES.CANDIDATES },
+    { name: "Interviews", path: ROUTES.INTERVIEWS },
+    { name: "Reports", path: "/reports" },
+    { name: "Settings", path: ROUTES.USERS },
   ];
 
-  const allowedNav = navigation.filter((item) => !role || item.roles.includes(role));
-
   const renderNavLinks = () => (
-    <nav className="flex-1 space-y-1 p-3">
-      {allowedNav.map((item) => {
+    <nav className="flex-1 space-y-1 px-3 py-2">
+      {navigation.map((item) => {
         const isActive =
           item.path === ROUTES.JOBS
             ? pathname === ROUTES.JOBS ||
               pathname.startsWith("/jobs") ||
-              pathname === ROUTES.DASHBOARD
-            : pathname.startsWith(item.path);
+              pathname === ROUTES.DASHBOARD ||
+              pathname.startsWith("/candidates")
+            : pathname === item.path || pathname.startsWith(item.path);
 
         return (
           <Link
@@ -60,7 +38,7 @@ export default function Sidebar() {
             onClick={() => dispatch(setMobileSidebarOpen(false))}
             className={`block px-3.5 py-2 rounded-lg text-sm transition-colors ${
               isActive
-                ? "bg-brand-100 text-brand font-semibold"
+                ? "bg-brand-100 text-brand font-medium"
                 : "text-surface-700 hover:bg-surface-100 hover:text-surface-900 font-normal"
             }`}
           >
@@ -75,8 +53,8 @@ export default function Sidebar() {
     <>
       {/* Desktop Sidebar matching PDF page 3 & 4 */}
       <aside className="hidden md:flex flex-col w-52 border-r border-border bg-white shrink-0">
-        <div className="h-16 px-5 flex items-center border-b border-transparent">
-          <Link href={ROUTES.JOBS} className="font-bold text-surface-900 text-base tracking-tight">
+        <div className="h-16 px-6 flex items-center">
+          <Link href={ROUTES.JOBS} className="font-bold text-surface-900 text-lg tracking-tight">
             Suffescom ATS
           </Link>
         </div>
@@ -93,8 +71,8 @@ export default function Sidebar() {
             aria-label="Close mobile sidebar backdrop"
           />
           <div className="relative flex-1 flex flex-col max-w-xs w-full bg-white border-r border-border z-50">
-            <div className="p-4 border-b border-border flex items-center justify-between">
-              <span className="font-bold text-sm text-surface-900">Suffescom ATS</span>
+            <div className="p-5 border-b border-border flex items-center justify-between">
+              <span className="font-bold text-base text-surface-900">Suffescom ATS</span>
             </div>
             {renderNavLinks()}
           </div>
