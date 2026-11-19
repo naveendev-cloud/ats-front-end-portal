@@ -116,7 +116,7 @@ export default function ApplicationFormPage() {
             Apply for {displayTitle}
           </h1>
           <p className="text-sm text-surface-500 font-normal">
-            Remote · Full-time · About 3 minutes
+            Remote / Full-time / About 3 minutes
           </p>
         </div>
 

@@ -1,0 +1,223 @@
+"use client";
+
+import Button from "@/components/ui/Button";
+import { ArrowLeft, Check, Copy, MoreHorizontal, UserPlus } from "lucide-react";
+import { useState } from "react";
+
+export default function JobPipelineBoard({ activeJob, pipeline, onBack, onOpenAddCandidate }) {
+  const [candidateSearch, setCandidateSearch] = useState("");
+  const [sourceFilter, setSourceFilter] = useState("all");
+  const [showFilter, setShowFilter] = useState("all");
+  const [copyFeedback, setCopyFeedback] = useState(false);
+
+  // Copy careers link
+  const handleCopyJobLink = () => {
+    const link = `${window.location.origin}/careers?job=${activeJob?.slug || activeJob?.id}`;
+    navigator.clipboard.writeText(link);
+    setCopyFeedback(true);
+    setTimeout(() => setCopyFeedback(false), 2000);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Breadcrumb Navigation matching reference image */}
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-surface-600 hover:text-brand transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to All Jobs
+        </button>
+
+        <span className="text-[11px] text-surface-400">
+          Pipeline Workspace &middot;{" "}
+          <strong className="text-surface-700">{activeJob?.title}</strong>
+        </span>
+      </div>
+
+      {/* Top Header Bar matching reference image */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-surface-900 tracking-tight">
+            {activeJob?.title || "Senior Node.js developer"}
+          </h1>
+          <p className="text-xs text-surface-500 mt-1 flex flex-wrap items-center gap-1.5">
+            <span>{activeJob?.category || "Engineering"}</span>
+            <span className="text-surface-300">/</span>
+            <span>{activeJob?.location || "Remote"}</span>
+            <span className="text-surface-300">/</span>
+            <span>{activeJob?.openings || 2} openings</span>
+            <span className="text-surface-300">/</span>
+            <span>{activeJob?.activeCandidates || 21} active candidates</span>
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="md"
+            onClick={handleCopyJobLink}
+            className="text-xs font-semibold"
+          >
+            {copyFeedback ? (
+              <>
+                <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+                Copied!
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5 mr-1 text-surface-500" />
+                Copy job link
+              </>
+            )}
+          </Button>
+
+          <Button
+            variant="primary"
+            size="md"
+            onClick={onOpenAddCandidate}
+            className="text-xs font-semibold cursor-pointer"
+          >
+            <UserPlus className="w-3.5 h-3.5 mr-1" />
+            Add candidate
+          </Button>
+        </div>
+      </div>
+
+      {/* Filter Row matching reference image */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+        <div className="md:col-span-6">
+          <label className="block text-xs font-medium text-surface-900 mb-1">
+            Search candidates
+          </label>
+          <input
+            type="text"
+            placeholder="Name, skill, or company"
+            value={candidateSearch}
+            onChange={(e) => setCandidateSearch(e.target.value)}
+            className="w-full text-xs rounded-xl border border-border bg-white px-3.5 py-2.5 text-surface-900 placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-colors"
+          />
+        </div>
+
+        <div className="md:col-span-3">
+          <label className="block text-xs font-medium text-surface-900 mb-1">Source</label>
+          <select
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value)}
+            className="w-full text-xs rounded-xl border border-border bg-white px-3.5 py-2.5 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-colors cursor-pointer"
+          >
+            <option value="all">All sources</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="referral">Referral</option>
+            <option value="naukri">Naukri</option>
+            <option value="careers">Careers page</option>
+          </select>
+        </div>
+
+        <div className="md:col-span-3">
+          <label className="block text-xs font-medium text-surface-900 mb-1">Show</label>
+          <select
+            value={showFilter}
+            onChange={(e) => setShowFilter(e.target.value)}
+            className="w-full text-xs rounded-xl border border-border bg-white px-3.5 py-2.5 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-colors cursor-pointer"
+          >
+            <option value="all">All candidates</option>
+            <option value="action_needed">Action needed</option>
+            <option value="interview_scheduled">Interview scheduled</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Kanban Pipeline Columns 5-Column Grid with Distinct Track Background */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-start">
+        {pipeline.map((col) => {
+          // Filter candidate cards based on search and source
+          const filteredCards = col.cards.filter((card) => {
+            const matchesSearch =
+              card.name.toLowerCase().includes(candidateSearch.toLowerCase()) ||
+              card.meta.toLowerCase().includes(candidateSearch.toLowerCase());
+            const matchesSource =
+              sourceFilter === "all" ||
+              card.meta.toLowerCase().includes(sourceFilter.toLowerCase());
+            return matchesSearch && matchesSource;
+          });
+
+          return (
+            <div key={col.id} className="rounded-2xl bg-surface-track p-3 flex flex-col">
+              {/* Column Header matching reference with white pill count */}
+              <div className="flex items-center justify-between pb-2.5 mb-2.5">
+                <span className="text-xs font-bold text-surface-900">{col.name}</span>
+                <span className="bg-white text-surface-600 text-[11px] font-bold px-2 py-0.5 rounded-full shadow-2xs">
+                  {col.count}
+                </span>
+              </div>
+
+              {/* Candidate Cards Stack */}
+              <div className="space-y-2.5 flex-1">
+                {filteredCards.map((card) => (
+                  <div
+                    key={card.id}
+                    className="bg-white rounded-xl p-3.5 shadow-2xs border border-border/50 hover:shadow-xs transition-shadow relative"
+                  >
+                    <div className="flex items-start justify-between">
+                      <span className="text-xs font-bold text-surface-900">{card.name}</span>
+                      <button
+                        type="button"
+                        className="text-surface-400 hover:text-surface-600 transition-colors p-0.5 cursor-pointer"
+                        aria-label="Candidate options"
+                      >
+                        <MoreHorizontal className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <p className="text-[11px] text-surface-500 mt-0.5">{card.meta}</p>
+
+                    {/* Warning or Timing Footer */}
+                    {card.stageTime && (
+                      <div className="mt-2.5">
+                        {card.stageTimeWarning ? (
+                          <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm inline-block">
+                            {card.stageTime}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-surface-400 block">
+                            {card.stageTime}
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Custom Status Badge (e.g. Interview Fri, Feedback pending, etc.) */}
+                    {card.badge && (
+                      <div className="mt-2.5">
+                        <span
+                          className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-sm ${card.badge.className}`}
+                        >
+                          {card.badge.text}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                {/* 'X more candidates' link at bottom if present */}
+                {col.moreCount > 0 && (
+                  <div className="pt-1.5 text-center">
+                    <button
+                      type="button"
+                      className="text-[11px] font-medium text-surface-400 hover:text-surface-600 transition-colors cursor-pointer"
+                    >
+                      {col.moreCount} more candidates
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -67,7 +67,7 @@ export default function ProtectedRoute({ allowedRoles, children }) {
               <Clock className="w-6 h-6 animate-pulse" />
             </div>
             <div>
-              <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
+              <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
                 Awaiting Verification
               </span>
               <h2 className="text-base font-bold text-surface-900 mt-1">
@@ -142,7 +142,7 @@ export default function ProtectedRoute({ allowedRoles, children }) {
               <ShieldAlert className="w-6 h-6" />
             </div>
             <div>
-              <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-800 border border-red-200">
+              <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800 border border-red-200">
                 Access Declined
               </span>
               <h2 className="text-base font-bold text-surface-900 mt-1">

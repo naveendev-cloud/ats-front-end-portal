@@ -36,9 +36,7 @@ function ConfirmationContent() {
         </div>
 
         <div className="space-y-3 pt-1">
-          <h2 className="text-xs font-bold text-surface-900 uppercase tracking-wider">
-            What Happens Next?
-          </h2>
+          <h2 className="text-xs font-bold text-surface-900">What Happens Next?</h2>
           <div className="space-y-2.5 text-xs text-surface-600">
             <div className="flex items-start gap-2.5">
               <Mail className="w-4 h-4 text-brand shrink-0 mt-0.5" />
@@ -47,7 +45,8 @@ function ConfirmationContent() {
             <div className="flex items-start gap-2.5">
               <FileCheck className="w-4 h-4 text-brand shrink-0 mt-0.5" />
               <span>
-                Our technical recruiters will review your qualifications within 2–3 business days.
+                Our technical recruiters will review your qualifications within 2 to 3 business
+                days.
               </span>
             </div>
           </div>

@@ -50,7 +50,7 @@ export default function StaffUsersPage() {
         );
       case "pending":
         return (
-          <span className="inline-flex items-center gap-1 text-amber-700 font-semibold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded text-[11px] animate-pulse">
+          <span className="inline-flex items-center gap-1 text-amber-700 font-semibold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded text-[11px] motion-safe:animate-pulse">
             <Clock className="w-3 h-3 text-amber-600" />
             Pending Approval
           </span>
@@ -273,7 +273,7 @@ export default function StaffUsersPage() {
         {/* Section 2: All Active & Verified Staff Members */}
         <Card className="p-0 overflow-hidden">
           <div className="p-4 bg-surface-50/50 border-b border-border flex items-center justify-between">
-            <h2 className="text-xs font-bold text-surface-900 uppercase tracking-wider">
+            <h2 className="text-xs font-bold text-surface-900">
               Registered Staff Directory ({activeStaff.length})
             </h2>
             <span className="text-[11px] text-surface-500">
@@ -376,7 +376,7 @@ export default function StaffUsersPage() {
                       key={role}
                       type="button"
                       onClick={() => setActionRole(role)}
-                      className={`p-2.5 rounded-xl border text-xs font-semibold text-left transition-all cursor-pointer ${
+                      className={`p-2.5 rounded-xl border text-xs font-semibold text-left transition-colors cursor-pointer ${
                         actionRole === role
                           ? "border-brand bg-brand-50 text-brand ring-1 ring-brand"
                           : "border-border bg-surface-50 text-surface-700 hover:bg-surface-100"

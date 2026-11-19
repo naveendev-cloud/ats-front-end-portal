@@ -218,7 +218,7 @@ function StaffLoginContent() {
               type="button"
               onClick={handleSSOLogin}
               disabled={isSSOLoading}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 border border-surface-300 rounded-xl bg-white hover:bg-surface-50 active:bg-surface-100 text-xs font-semibold text-surface-800 shadow-2xs transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 border border-surface-300 rounded-xl bg-white hover:bg-surface-50 active:bg-surface-100 text-xs font-semibold text-surface-800 shadow-2xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <GoogleIcon className="w-4 h-4 shrink-0" />
               <span>
@@ -260,7 +260,7 @@ function StaffLoginContent() {
                       onClick={() => handleSelectDemo(DEMO_ACCOUNTS[0])}
                       className="text-[10px] font-bold text-amber-950 underline hover:text-black cursor-pointer"
                     >
-                      Autofill Admin SSO Account &rarr;
+                      Autofill Admin SSO Account
                     </button>
                   </div>
                 </div>
@@ -273,8 +273,8 @@ function StaffLoginContent() {
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-border" />
             </div>
-            <div className="relative flex justify-center text-[10px] uppercase">
-              <span className="bg-white px-2.5 text-surface-400 font-medium tracking-wider">
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-white px-2.5 text-surface-400 font-medium">
                 Or continue with password
               </span>
             </div>
@@ -333,9 +333,9 @@ function StaffLoginContent() {
           {/* Quick Demo Role Switcher */}
           <div className="mt-6 pt-5 border-t border-border/80">
             <div className="flex items-center justify-between mb-2.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-surface-500 flex items-center gap-1">
+              <span className="text-xs font-semibold text-surface-500 flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-brand" />
-                Quick Test Role Accounts
+                Quick test role accounts
               </span>
               <span className="text-[10px] text-surface-400">Click to autofill</span>
             </div>
@@ -348,7 +348,7 @@ function StaffLoginContent() {
                     key={acc.role}
                     type="button"
                     onClick={() => handleSelectDemo(acc)}
-                    className={`p-2 rounded-lg text-left border transition-all cursor-pointer ${
+                    className={`p-2 rounded-lg text-left border transition-colors cursor-pointer ${
                       isSelected
                         ? "border-brand bg-brand-50/60 ring-1 ring-brand"
                         : "border-border bg-surface-50/50 hover:bg-surface-100 hover:border-surface-300"

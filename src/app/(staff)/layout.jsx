@@ -16,21 +16,18 @@ export default function StaffWorkspaceLayout({ children }) {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen flex flex-col bg-white text-surface-900 font-sans">
-        {/* Top Brand Accent Stripe */}
-        <div className="h-1 bg-brand w-full" />
+      <div className="h-screen flex bg-surface-50 text-surface-900 font-sans overflow-hidden">
+        {/* Dynamic RBAC Sidebar */}
+        <Sidebar />
 
-        {/* Global Staff Workspace Header */}
-        <AppHeader />
-
-        {/* Workspace Shell */}
-        <div className="flex-1 flex min-h-[calc(100vh-60px)]">
-          {/* Dynamic RBAC Sidebar */}
-          <Sidebar />
+        {/* Main Content Workspace Column */}
+        <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+          {/* Global Staff Workspace Header */}
+          <AppHeader />
 
           {/* Main Content Area */}
-          <main className="flex-1 bg-surface-muted/40 p-6 md:p-8 overflow-y-auto">
-            <div className="max-w-6xl mx-auto">{children}</div>
+          <main className="flex-1 bg-surface-canvas p-6 md:p-8 overflow-y-auto">
+            <div className="w-full max-w-[1600px] mx-auto">{children}</div>
           </main>
         </div>
       </div>

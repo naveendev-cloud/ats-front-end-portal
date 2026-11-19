@@ -20,6 +20,8 @@ export default {
         surface: {
           DEFAULT: "#FFFFFF",
           muted: "#F5F6F8",
+          canvas: "#F8F9FB",
+          track: "#EBEDF0",
           50: "#F8FAFC",
           100: "#F1F5F9",
           200: "#E2E8F0",

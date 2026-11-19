@@ -95,7 +95,9 @@ export default async function JobDetailPage({ params }) {
             </div>
 
             <div className="border-t border-border pt-6">
-              <h2 className="text-base font-bold text-surface-900 mb-3">Key Responsibilities</h2>
+              <h2 className="text-base font-bold text-surface-900 mb-3 break-words min-w-0">
+                Key Deliverables & Duties
+              </h2>
               <ul className="space-y-2.5">
                 {job.responsibilities.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-sm text-surface-600">
@@ -125,8 +127,8 @@ export default async function JobDetailPage({ params }) {
           <Card className="sticky top-24 p-5 space-y-4">
             <h3 className="text-sm font-bold text-surface-900">Ready to join our team?</h3>
             <p className="text-xs text-surface-500 leading-relaxed">
-              Applications take only 2–3 minutes. Upload your CV/Resume and answer basic screening
-              questions.
+              Applications take only 2 to 3 minutes. Upload your CV/Resume and answer basic
+              screening questions.
             </p>
             <Link href={ROUTES.JOB_APPLY(slug)} className="block">
               <Button variant="primary" size="md" className="w-full">
