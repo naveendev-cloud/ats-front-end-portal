@@ -1,7 +1,16 @@
 "use client";
 
 import Button from "@/components/ui/Button";
-import { ArrowLeft, Check, Copy, MoreHorizontal, UserPlus } from "lucide-react";
+import CandidateDetailDrawer from "@/features/jobs/components/CandidateDetailDrawer";
+import {
+  ArrowLeft,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  MoreHorizontal,
+  UserPlus,
+} from "lucide-react";
 import { useState } from "react";
 
 export default function JobPipelineBoard({ activeJob, pipeline, onBack, onOpenAddCandidate }) {
@@ -9,6 +18,20 @@ export default function JobPipelineBoard({ activeJob, pipeline, onBack, onOpenAd
   const [sourceFilter, setSourceFilter] = useState("all");
   const [showFilter, setShowFilter] = useState("all");
   const [copyFeedback, setCopyFeedback] = useState(false);
+
+  // Expanded columns state (e.g. { applied: true })
+  const [expandedStages, setExpandedStages] = useState({});
+
+  // Active candidate selected for Drawer View
+  const [selectedCandidate, setSelectedCandidate] = useState(null);
+
+  // Toggle show more/fewer for a stage column
+  const toggleStageExpand = (stageId) => {
+    setExpandedStages((prev) => ({
+      ...prev,
+      [stageId]: !prev[stageId],
+    }));
+  };
 
   // Copy careers link
   const handleCopyJobLink = () => {
@@ -144,27 +167,39 @@ export default function JobPipelineBoard({ activeJob, pipeline, onBack, onOpenAd
             return matchesSearch && matchesSource;
           });
 
+          const isExpanded = Boolean(expandedStages[col.id]);
+          const visibleCards = isExpanded ? filteredCards : filteredCards.slice(0, 3);
+          const hiddenCount = filteredCards.length - 3;
+
           return (
             <div key={col.id} className="rounded-2xl bg-surface-track p-3 flex flex-col">
               {/* Column Header matching reference with white pill count */}
               <div className="flex items-center justify-between pb-2.5 mb-2.5">
                 <span className="text-xs font-bold text-surface-900">{col.name}</span>
                 <span className="bg-white text-surface-600 text-[11px] font-bold px-2 py-0.5 rounded-full shadow-2xs">
-                  {col.count}
+                  {col.count || col.cards.length}
                 </span>
               </div>
 
               {/* Candidate Cards Stack */}
               <div className="space-y-2.5 flex-1">
-                {filteredCards.map((card) => (
+                {visibleCards.map((card) => (
+                  // biome-ignore lint/a11y/useKeyWithClickEvents: Clickable candidate card
                   <div
                     key={card.id}
-                    className="bg-white rounded-xl p-3.5 shadow-2xs border border-border/50 hover:shadow-xs transition-shadow relative"
+                    onClick={() => setSelectedCandidate(card)}
+                    className="bg-white rounded-xl p-3.5 shadow-2xs border border-border/50 hover:border-brand/60 hover:shadow-xs transition-colors cursor-pointer relative group"
                   >
                     <div className="flex items-start justify-between">
-                      <span className="text-xs font-bold text-surface-900">{card.name}</span>
+                      <span className="text-xs font-bold text-surface-900 group-hover:text-brand transition-colors">
+                        {card.name}
+                      </span>
                       <button
                         type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedCandidate(card);
+                        }}
                         className="text-surface-400 hover:text-surface-600 transition-colors p-0.5 cursor-pointer"
                         aria-label="Candidate options"
                       >
@@ -202,14 +237,30 @@ export default function JobPipelineBoard({ activeJob, pipeline, onBack, onOpenAd
                   </div>
                 ))}
 
-                {/* 'X more candidates' link at bottom if present */}
-                {col.moreCount > 0 && (
+                {/* 'X more candidates' expand / collapse button */}
+                {hiddenCount > 0 && !isExpanded && (
                   <div className="pt-1.5 text-center">
                     <button
                       type="button"
-                      className="text-[11px] font-medium text-surface-400 hover:text-surface-600 transition-colors cursor-pointer"
+                      onClick={() => toggleStageExpand(col.id)}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-surface-500 hover:text-brand transition-colors cursor-pointer py-1"
                     >
-                      {col.moreCount} more candidates
+                      <ChevronDown className="w-3 h-3" />
+                      {hiddenCount} more candidates
+                    </button>
+                  </div>
+                )}
+
+                {/* Collapse button when expanded */}
+                {isExpanded && filteredCards.length > 3 && (
+                  <div className="pt-1.5 text-center">
+                    <button
+                      type="button"
+                      onClick={() => toggleStageExpand(col.id)}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-surface-400 hover:text-surface-700 transition-colors cursor-pointer py-1"
+                    >
+                      <ChevronUp className="w-3 h-3" />
+                      Show fewer candidates
                     </button>
                   </div>
                 )}
@@ -218,6 +269,13 @@ export default function JobPipelineBoard({ activeJob, pipeline, onBack, onOpenAd
           );
         })}
       </div>
+
+      {/* Candidate Quick-View Slide-over Drawer */}
+      <CandidateDetailDrawer
+        candidate={selectedCandidate}
+        isOpen={Boolean(selectedCandidate)}
+        onClose={() => setSelectedCandidate(null)}
+      />
     </div>
   );
 }

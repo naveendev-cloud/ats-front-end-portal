@@ -3,9 +3,11 @@
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { UserPlus, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCandidate }) {
+  const [mounted, setMounted] = useState(false);
   const [candidateForm, setCandidateForm] = useState({
     name: "",
     email: "",
@@ -15,7 +17,11 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
     source: "LinkedIn",
   });
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!isOpen || !mounted) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -37,8 +43,8 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
       <div className="bg-white rounded-2xl border border-border shadow-xl max-w-lg w-full overflow-hidden">
         <div className="px-6 py-4 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -151,6 +157,7 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

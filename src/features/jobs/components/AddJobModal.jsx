@@ -16,7 +16,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 const DEPARTMENTS = [
   "Engineering",
@@ -46,7 +47,12 @@ const HIRING_MANAGERS = [
 ];
 
 export default function AddJobModal({ isOpen, onClose, onAddJob }) {
+  const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("basic"); // basic | compensation | description | screening
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Form State
   const [form, setForm] = useState({
@@ -91,7 +97,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
     status: "Active", // Active | Draft
   });
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
   // Add must-have skill
   const handleAddMustSkill = () => {
@@ -193,8 +199,8 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
       <div className="bg-white rounded-2xl border border-border shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-surface-50">
@@ -734,6 +740,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

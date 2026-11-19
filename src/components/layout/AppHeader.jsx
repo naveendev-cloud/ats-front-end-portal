@@ -38,6 +38,7 @@ export default function AppHeader() {
   // Determine breadcrumb page title from pathname
   const getPageTitle = () => {
     if (pathname.startsWith("/jobs")) return "Jobs & Pipelines";
+    if (pathname.startsWith("/candidates/")) return "Candidate Profile";
     if (pathname.startsWith("/candidates")) return "Candidates Directory";
     if (pathname.startsWith("/interviews")) return "Interviews & Scheduling";
     if (pathname.startsWith("/users")) return "Staff & Roles";
