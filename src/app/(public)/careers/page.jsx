@@ -1,165 +1,200 @@
 "use client";
 
 import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import { ROUTES } from "@/constants/routes.constant";
-import { Briefcase, Building, ChevronRight, Clock, MapPin, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-const SAMPLE_JOBS = [
+const JOBS_DATA = [
   {
     id: "job-1",
-    slug: "senior-full-stack-engineer",
-    title: "Senior Full Stack Engineer",
-    department: "Engineering",
-    location: "Mohali, Punjab (Hybrid)",
+    slug: "senior-nodejs-developer",
+    title: "Senior Node.js developer",
+    category: "Engineering",
+    location: "Remote",
     type: "Full-time",
-    experience: "4-7 years",
-    postedDate: "2 days ago",
+    experience: "4 to 7 years",
+    description: "Build the APIs and background services behind our client products.",
+    posted: "Posted 3 days ago",
   },
   {
     id: "job-2",
-    slug: "frontend-react-lead",
-    title: "Lead Frontend Developer (React / Next.js)",
-    department: "Engineering",
-    location: "Mohali, Punjab (On-site)",
+    slug: "frontend-developer-react",
+    title: "Frontend developer (React)",
+    category: "Engineering",
+    location: "Hybrid",
     type: "Full-time",
-    experience: "5+ years",
-    postedDate: "3 days ago",
+    experience: "3 to 5 years",
+    description: "Turn designs into fast, accessible interfaces for web applications.",
+    posted: "Posted 5 days ago",
   },
   {
     id: "job-3",
-    slug: "technical-recruiter",
-    title: "Technical Talent Acquisition Specialist",
-    department: "Human Resources",
-    location: "Remote / Hybrid",
+    slug: "devops-engineer",
+    title: "DevOps engineer",
+    category: "Engineering",
+    location: "On site",
     type: "Full-time",
-    experience: "2-5 years",
-    postedDate: "1 week ago",
+    experience: "3 to 6 years",
+    description: "Run our AWS environments, pipelines, and monitoring.",
+    posted: "Posted 1 week ago",
   },
   {
     id: "job-4",
-    slug: "qa-automation-engineer",
-    title: "QA Automation Engineer (Cypress / Playwright)",
-    department: "Quality Assurance",
-    location: "Mohali, Punjab",
+    slug: "product-designer",
+    title: "Product designer",
+    category: "Design",
+    location: "Remote",
     type: "Full-time",
-    experience: "3-6 years",
-    postedDate: "4 days ago",
+    experience: "2 to 5 years",
+    description: "Design screens and flows from first sketch to shipped product.",
+    posted: "Posted 1 week ago",
+  },
+  {
+    id: "job-5",
+    slug: "digital-marketing-executive",
+    title: "Digital marketing executive",
+    category: "Marketing",
+    location: "On site",
+    type: "Full-time",
+    experience: "1 to 3 years",
+    description: "Plan and run campaigns that bring in new client enquiries.",
+    posted: "Posted 2 weeks ago",
+  },
+  {
+    id: "job-6",
+    slug: "qa-engineer",
+    title: "QA engineer",
+    category: "Engineering",
+    location: "Hybrid",
+    type: "Contract",
+    experience: "2 to 4 years",
+    description: "Own test plans and automated checks across our projects.",
+    posted: "Posted 2 weeks ago",
   },
 ];
 
-const DEPARTMENTS = ["All", "Engineering", "Human Resources", "Quality Assurance"];
-
 export default function CareersPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDept, setSelectedDept] = useState("All");
+  const [search, setSearch] = useState("");
+  const [department, setDepartment] = useState("All departments");
+  const [location, setLocation] = useState("All locations");
+  const [type, setType] = useState("All types");
 
-  const filteredJobs = SAMPLE_JOBS.filter((job) => {
+  const filtered = JOBS_DATA.filter((job) => {
     const matchesSearch =
-      job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.location.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesDept = selectedDept === "All" || job.department === selectedDept;
-    return matchesSearch && matchesDept;
+      !search ||
+      job.title.toLowerCase().includes(search.toLowerCase()) ||
+      job.description.toLowerCase().includes(search.toLowerCase());
+
+    const matchesDept =
+      department === "All departments" || job.category.toLowerCase() === department.toLowerCase();
+
+    const matchesLoc =
+      location === "All locations" || job.location.toLowerCase() === location.toLowerCase();
+
+    const matchesType = type === "All types" || job.type.toLowerCase() === type.toLowerCase();
+
+    return matchesSearch && matchesDept && matchesLoc && matchesType;
   });
 
   return (
     <div className="space-y-8">
-      {/* Hero Banner */}
-      <div className="text-center py-6 sm:py-10 max-w-2xl mx-auto">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-surface-900 tracking-tight">
-          Build the Future with Suffescom
+      {/* Title Block */}
+      <div className="space-y-1.5">
+        <h1 className="text-3xl sm:text-4xl font-bold text-surface-900 tracking-tight">
+          Open roles at Suffescom
         </h1>
-        <p className="mt-3 text-sm sm:text-base text-surface-500">
-          Explore open opportunities across engineering, product, and talent teams. Find your next
-          career milestone.
+        <p className="text-sm text-surface-500">
+          Find a role and apply in a few minutes. No account needed.
         </p>
       </div>
 
-      {/* Search and Filters */}
-      <div className="space-y-4">
-        <div className="max-w-xl mx-auto">
+      {/* Filter Row: 4 inputs matching PDF page 1 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div>
+          <label className="block text-xs font-medium text-surface-900 mb-1.5">Search roles</label>
           <Input
-            placeholder="Search by job title or location..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            leftIcon={<Search className="w-4 h-4 text-surface-400" />}
-            className="text-base py-3"
+            placeholder="Senior Node.js developer"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
-        {/* Filter Chips */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {DEPARTMENTS.map((dept) => (
-            <button
-              key={dept}
-              type="button"
-              onClick={() => setSelectedDept(dept)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border ${
-                selectedDept === dept
-                  ? "bg-brand text-white border-brand shadow-xs"
-                  : "bg-white text-surface-600 border-border hover:bg-surface-100"
-              }`}
-            >
-              {dept}
-            </button>
-          ))}
+        <div>
+          <label className="block text-xs font-medium text-surface-900 mb-1.5">Department</label>
+          <select
+            value={department}
+            onChange={(e) => setDepartment(e.target.value)}
+            className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-surface-900 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand"
+          >
+            <option>All departments</option>
+            <option>Engineering</option>
+            <option>Design</option>
+            <option>Marketing</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-surface-900 mb-1.5">Location</label>
+          <select
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-surface-900 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand"
+          >
+            <option>All locations</option>
+            <option>Remote</option>
+            <option>Hybrid</option>
+            <option>On site</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-surface-900 mb-1.5">Type</label>
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-surface-900 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand"
+          >
+            <option>All types</option>
+            <option>Full-time</option>
+            <option>Contract</option>
+          </select>
         </div>
       </div>
 
-      {/* Jobs Count & Listing */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between text-xs font-semibold text-surface-500 px-1">
-          <span>{filteredJobs.length} Open Opportunities</span>
-        </div>
+      {/* Count label */}
+      <div className="text-xs font-medium text-surface-500">{filtered.length} open roles</div>
 
-        {filteredJobs.length === 0 ? (
-          <Card className="text-center py-12 border-dashed">
-            <Briefcase className="w-8 h-8 text-surface-400 mx-auto mb-2" />
-            <h3 className="text-sm font-bold text-surface-900">No positions found</h3>
-            <p className="text-xs text-surface-500 mt-1">
-              Try adjusting your search query or department filter.
-            </p>
+      {/* 2-Column Grid of Job Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {filtered.map((job) => (
+          <Card key={job.id} className="p-6 flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <div>
+                <Badge variant="neutral" size="sm">
+                  {job.category}
+                </Badge>
+              </div>
+              <h2 className="text-lg font-bold text-surface-900">{job.title}</h2>
+              <p className="text-xs text-surface-500 font-medium">
+                {job.location} · {job.type} · {job.experience}
+              </p>
+              <p className="text-xs text-surface-600 pt-1 leading-relaxed">{job.description}</p>
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <span className="text-xs text-surface-400">{job.posted}</span>
+              <Link href={ROUTES.JOB_APPLY(job.slug)}>
+                <Button variant="primary" size="sm">
+                  View role
+                </Button>
+              </Link>
+            </div>
           </Card>
-        ) : (
-          filteredJobs.map((job) => (
-            <Link key={job.id} href={ROUTES.JOB_DETAIL(job.slug)} className="block group">
-              <Card className="hover:border-brand-300 hover:shadow-sm transition-all duration-150">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div>
-                    <h2 className="text-base font-bold text-surface-900 group-hover:text-brand transition-colors">
-                      {job.title}
-                    </h2>
-                    <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-surface-500">
-                      <span className="flex items-center gap-1">
-                        <Building className="w-3.5 h-3.5" />
-                        {job.department}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5" />
-                        {job.location}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        {job.experience}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                    <Badge variant="neutral">{job.type}</Badge>
-                    <span className="text-xs text-surface-400">{job.postedDate}</span>
-                    <div className="h-8 w-8 rounded-full bg-surface-100 flex items-center justify-center text-surface-400 group-hover:bg-brand-50 group-hover:text-brand transition-colors">
-                      <ChevronRight className="w-4 h-4" />
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            </Link>
-          ))
-        )}
+        ))}
       </div>
     </div>
   );

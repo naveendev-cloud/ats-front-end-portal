@@ -2,133 +2,254 @@
 
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
-import { Briefcase, Filter, Plus, Search } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
-const MOCK_JOBS = [
+const PIPELINE_DATA = [
   {
-    id: "job-1",
-    title: "Senior Full Stack Engineer",
-    department: "Engineering",
-    owner: "Gaurav Kumar (HR)",
-    openings: 2,
-    candidatesCount: 38,
-    status: "Open",
+    id: "applied",
+    name: "Applied",
+    count: 12,
+    moreCount: 9,
+    cards: [
+      {
+        id: "cand-1",
+        name: "Rohan Mehta",
+        meta: "4 yrs · LinkedIn",
+        stageTime: "1 day in stage",
+        stageTimeWarning: false,
+      },
+      {
+        id: "cand-2",
+        name: "Priya Nair",
+        meta: "3 yrs · Referral",
+        stageTime: "2 days in stage",
+        stageTimeWarning: false,
+      },
+      {
+        id: "cand-3",
+        name: "Amit Verma",
+        meta: "1 yr · Careers page",
+        stageTime: "6 days in stage",
+        stageTimeWarning: true, // turns amber per design guide
+      },
+    ],
   },
   {
-    id: "job-2",
-    title: "Lead Frontend Developer",
-    department: "Engineering",
-    owner: "Pooja Sharma (HR)",
-    openings: 1,
-    candidatesCount: 24,
-    status: "Open",
+    id: "screening",
+    name: "Screening",
+    count: 5,
+    moreCount: 3,
+    cards: [
+      {
+        id: "cand-4",
+        name: "Sneha Kapoor",
+        meta: "5 yrs · Naukri",
+        stageTime: "3 days in stage",
+        stageTimeWarning: false,
+      },
+      {
+        id: "cand-5",
+        name: "Karan Singh",
+        meta: "4 yrs · LinkedIn",
+        stageTime: "4 days in stage",
+        stageTimeWarning: false,
+      },
+    ],
   },
   {
-    id: "job-3",
-    title: "Technical Talent Acquisition Specialist",
-    department: "Human Resources",
-    owner: "Admin User",
-    openings: 1,
-    candidatesCount: 15,
-    status: "Open",
+    id: "tech_round",
+    name: "Tech round",
+    count: 2,
+    moreCount: 0,
+    cards: [
+      {
+        id: "cand-6",
+        name: "Neha Gupta",
+        meta: "6 yrs · Referral",
+        statusBadge: { text: "Interview Fri 10:30", variant: "info" },
+      },
+      {
+        id: "cand-7",
+        name: "Dev Malhotra",
+        meta: "5 yrs · Careers page",
+        statusBadge: { text: "Feedback pending", variant: "warning" },
+      },
+    ],
   },
   {
-    id: "job-4",
-    title: "Product Designer (UI/UX)",
-    department: "Design",
-    owner: "Pooja Sharma (HR)",
-    openings: 1,
-    candidatesCount: 42,
-    status: "Draft",
+    id: "hr_round",
+    name: "HR round",
+    count: 1,
+    moreCount: 0,
+    cards: [
+      {
+        id: "cand-8",
+        name: "Vikram Rao",
+        meta: "5 yrs · LinkedIn",
+        statusBadge: { text: "Tech feedback in", variant: "success" },
+      },
+    ],
+  },
+  {
+    id: "offer",
+    name: "Offer",
+    count: 1,
+    moreCount: 0,
+    cards: [
+      {
+        id: "cand-9",
+        name: "Anjali Sharma",
+        meta: "7 yrs · Referral",
+        statusBadge: { text: "Awaiting approval", variant: "warning" },
+      },
+    ],
   },
 ];
 
-export default function StaffJobsPage() {
-  const [filterQuery, setFilterQuery] = useState("");
-
-  const filtered = MOCK_JOBS.filter(
-    (job) =>
-      job.title.toLowerCase().includes(filterQuery.toLowerCase()) ||
-      job.department.toLowerCase().includes(filterQuery.toLowerCase()),
-  );
+export default function PipelineBoardPage() {
+  const [search, setSearch] = useState("");
+  const [source, setSource] = useState("All sources");
+  const [showFilter, setShowFilter] = useState("All candidates");
 
   return (
     <div className="space-y-6">
+      {/* Top Header Bar matching PDF Page 3 */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-surface-900 tracking-tight">
-            Requisitions & Pipelines
+          <h1 className="text-2xl font-bold text-surface-900 tracking-tight">
+            Senior Node.js developer
           </h1>
-          <p className="text-xs text-surface-500 mt-1">
-            Manage job requisitions, view stages, and monitor candidate inflow.
+          <p className="text-xs text-surface-500 mt-0.5">
+            Engineering · Remote · 2 openings · 21 active candidates
           </p>
         </div>
-        <Button variant="primary" size="md">
-          <Plus className="w-4 h-4 mr-1.5" />
-          Create Requisition
-        </Button>
+
+        <div className="flex items-center gap-2.5">
+          <Button variant="outline" size="md" onClick={() => alert("Job link copied!")}>
+            Copy job link
+          </Button>
+          <Button variant="primary" size="md">
+            Add candidate
+          </Button>
+        </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="w-full sm:max-w-xs">
+      {/* Filter Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="sm:col-span-1">
+          <label className="block text-xs font-medium text-surface-900 mb-1">
+            Search candidates
+          </label>
           <Input
-            placeholder="Filter requisitions..."
-            value={filterQuery}
-            onChange={(e) => setFilterQuery(e.target.value)}
-            leftIcon={<Search className="w-4 h-4" />}
+            placeholder="Name, skill, or company"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <Button variant="outline" size="sm">
-          <Filter className="w-3.5 h-3.5 mr-1.5" />
-          Filter Status
-        </Button>
+
+        <div>
+          <label className="block text-xs font-medium text-surface-900 mb-1">Source</label>
+          <select
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-surface-900 focus:outline-none focus:ring-1 focus:ring-brand"
+          >
+            <option>All sources</option>
+            <option>LinkedIn</option>
+            <option>Referral</option>
+            <option>Careers page</option>
+            <option>Naukri</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-surface-900 mb-1">Show</label>
+          <select
+            value={showFilter}
+            onChange={(e) => setShowFilter(e.target.value)}
+            className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-surface-900 focus:outline-none focus:ring-1 focus:ring-brand"
+          >
+            <option>All candidates</option>
+            <option>Needs action</option>
+            <option>Interviews scheduled</option>
+          </select>
+        </div>
       </div>
 
-      <Card className="p-0 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-border bg-surface-50 text-surface-600 font-semibold">
-                <th className="p-3.5 pl-5">Requisition Title</th>
-                <th className="p-3.5">Department</th>
-                <th className="p-3.5">Recruiter / Owner</th>
-                <th className="p-3.5 text-center">Openings</th>
-                <th className="p-3.5 text-center">Active Pipeline</th>
-                <th className="p-3.5 pr-5 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border text-surface-800">
-              {filtered.map((job) => (
-                <tr
-                  key={job.id}
-                  className="hover:bg-surface-50/80 transition-colors cursor-pointer"
+      {/* Kanban Columns matching PDF Page 3 */}
+      <div className="flex gap-4 overflow-x-auto pb-6 items-start">
+        {PIPELINE_DATA.map((col) => (
+          <div
+            key={col.id}
+            className="w-64 shrink-0 bg-surface-100/70 rounded-xl p-3 space-y-3 border border-border/60"
+          >
+            {/* Column Header */}
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-bold text-surface-900">{col.name}</span>
+              <span className="text-xs text-surface-500 font-medium">{col.count}</span>
+            </div>
+
+            {/* Cards in Column */}
+            <div className="space-y-2.5">
+              {col.cards.map((card) => (
+                <Link
+                  key={card.id}
+                  href={`/candidates/${card.id}`}
+                  className="block bg-white rounded-lg p-3.5 border border-border shadow-2xs hover:border-surface-400 transition-colors"
                 >
-                  <td className="p-3.5 pl-5 font-bold text-surface-900 flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-brand" />
-                    <span>{job.title}</span>
-                  </td>
-                  <td className="p-3.5 text-surface-600">{job.department}</td>
-                  <td className="p-3.5 text-surface-600">{job.owner}</td>
-                  <td className="p-3.5 text-center font-semibold">{job.openings}</td>
-                  <td className="p-3.5 text-center">
-                    <span className="font-semibold text-brand px-2 py-0.5 rounded-full bg-brand-50 border border-brand-200">
-                      {job.candidatesCount} candidates
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-sm font-bold text-surface-900 leading-tight">
+                      {card.name}
                     </span>
-                  </td>
-                  <td className="p-3.5 pr-5 text-right">
-                    <Badge variant={job.status === "Open" ? "success" : "neutral"}>
-                      {job.status}
-                    </Badge>
-                  </td>
-                </tr>
+                    <button
+                      type="button"
+                      className="text-surface-400 hover:text-surface-700 p-0.5 rounded cursor-pointer"
+                      onClick={(e) => {
+                        e.preventDefault();
+                      }}
+                      aria-label="Candidate actions"
+                    >
+                      <MoreHorizontal className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <p className="text-xs text-surface-500 mt-1.5">{card.meta}</p>
+
+                  {card.stageTime && (
+                    <div className="mt-2">
+                      {card.stageTimeWarning ? (
+                        <span className="inline-block text-[11px] font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded">
+                          {card.stageTime}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-surface-400">{card.stageTime}</span>
+                      )}
+                    </div>
+                  )}
+
+                  {card.statusBadge && (
+                    <div className="mt-2.5">
+                      <Badge variant={card.statusBadge.variant} size="sm">
+                        {card.statusBadge.text}
+                      </Badge>
+                    </div>
+                  )}
+                </Link>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+            </div>
+
+            {/* Column Footer: More candidates */}
+            {col.moreCount > 0 && (
+              <p className="text-[11px] text-surface-400 px-1 pt-1 text-center font-medium">
+                {col.moreCount} more candidates
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
