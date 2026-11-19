@@ -1,23 +1,31 @@
 "use client";
 
 import { ROLES } from "@/constants/permissions.constant";
+import { DEFAULT_JOB_ID } from "@/constants/pipeline.constant";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 import AddCandidateModal from "@/features/jobs/components/AddCandidateModal";
 import AddJobModal from "@/features/jobs/components/AddJobModal";
 import JobPipelineBoard from "@/features/jobs/components/JobPipelineBoard";
 import JobsDirectory from "@/features/jobs/components/JobsDirectory";
-import { DEFAULT_JOBS, DEFAULT_PIPELINE } from "@/features/jobs/data/jobsMockData";
+import {
+  useAddCandidateMutation,
+  useCreateJobMutation,
+  useGetJobPipelineQuery,
+  useGetJobsQuery,
+} from "@/store/api/jobsApi";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
 function JobsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const selectedJobId = searchParams.get("jobId");
+  const view = searchParams.get("view");
+  const jobIdParam = searchParams.get("jobId");
 
-  // State management
-  const [jobs, setJobs] = useState(DEFAULT_JOBS);
-  const [pipeline, setPipeline] = useState(DEFAULT_PIPELINE);
+  // Default to showing DEFAULT_JOB_ID pipeline directly, unless user clicked Back to All Jobs
+  const selectedJobId = jobIdParam || (view === "directory" ? null : DEFAULT_JOB_ID);
+
+  // Filter states
   const [searchQuery, setSearchQuery] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -26,8 +34,29 @@ function JobsContent() {
   const [isAddJobOpen, setIsAddJobOpen] = useState(false);
   const [isAddCandidateOpen, setIsAddCandidateOpen] = useState(false);
 
-  // Active Job for Pipeline View
-  const activeJob = jobs.find((j) => j.id === selectedJobId) || jobs[0];
+  // RTK Query: Live Jobs from MySQL Database
+  const { data: jobsData, isLoading: isJobsLoading } = useGetJobsQuery({
+    search: searchQuery || undefined,
+    status: statusFilter !== "All" ? statusFilter : undefined,
+  });
+
+  const jobs = jobsData?.jobs || [];
+
+  // RTK Query: Live Pipeline for active job
+  const { data: pipelineData, isLoading: isPipelineLoading } = useGetJobPipelineQuery(
+    selectedJobId || DEFAULT_JOB_ID,
+    {
+      skip: !selectedJobId,
+    },
+  );
+
+  const activeJob = pipelineData?.job || jobs.find((j) => j.id === selectedJobId) || jobs[0];
+
+  const pipeline = pipelineData?.pipeline || [];
+
+  // RTK Mutations
+  const [createJobMutation] = useCreateJobMutation();
+  const [addCandidateMutation] = useAddCandidateMutation();
 
   // Navigation handlers
   const handleSelectJob = (jobId) => {
@@ -35,48 +64,41 @@ function JobsContent() {
   };
 
   const handleBackToJobs = () => {
-    router.push("/jobs");
+    router.push("/jobs?view=directory");
   };
 
-  // Add new job
-  const handleAddJob = (newJob) => {
-    setJobs([newJob, ...jobs]);
-    router.push(`/jobs?jobId=${newJob.id}`);
-  };
-
-  // Add new candidate to current pipeline
-  const handleAddCandidate = (candidateData) => {
-    setPipeline((prev) =>
-      prev.map((col) => {
-        if (col.id === "applied") {
-          return {
-            ...col,
-            count: col.count + 1,
-            cards: [
-              {
-                id: candidateData.id,
-                name: candidateData.name,
-                meta: `${candidateData.experience || "0 yrs"} · ${candidateData.source}`,
-                stageTime: "Just now",
-                stageTimeWarning: false,
-              },
-              ...col.cards,
-            ],
-          };
-        }
-        return col;
-      }),
-    );
-
-    // Increment active candidates count on job
-    if (activeJob) {
-      setJobs((prevJobs) =>
-        prevJobs.map((j) =>
-          j.id === activeJob.id ? { ...j, activeCandidates: (j.activeCandidates || 0) + 1 } : j,
-        ),
-      );
+  // Add new job via live API
+  const handleAddJob = async (newJobData) => {
+    try {
+      const res = await createJobMutation(newJobData).unwrap();
+      if (res?.data?.id) {
+        router.push(`/jobs?jobId=${res.data.id}`);
+      }
+    } catch (err) {
+      alert(err?.data?.error?.message || "Failed to create job requisition");
     }
   };
+
+  // Quick add candidate via live API
+  const handleAddCandidate = async (candidateData) => {
+    if (!activeJob?.id) return;
+    try {
+      await addCandidateMutation({
+        jobId: activeJob.id,
+        ...candidateData,
+      }).unwrap();
+    } catch (err) {
+      alert(err?.data?.error?.message || "Failed to add candidate to pipeline");
+    }
+  };
+
+  if (!selectedJobId && isJobsLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -92,6 +114,10 @@ function JobsContent() {
           onSelectJob={handleSelectJob}
           onOpenAddJob={() => setIsAddJobOpen(true)}
         />
+      ) : isPipelineLoading ? (
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin" />
+        </div>
       ) : (
         <JobPipelineBoard
           activeJob={activeJob}

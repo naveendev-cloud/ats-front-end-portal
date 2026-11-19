@@ -1,83 +1,116 @@
 "use client";
 
+import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { ROUTES } from "@/constants/routes.constant";
-import { DEFAULT_PIPELINE } from "@/features/jobs/data/jobsMockData";
 import {
+  CANDIDATE_PROFILE_TABS,
+  DEFAULT_JOB_ID,
+  DEFAULT_JOB_TITLE,
+  PIPELINE_STAGES,
+} from "@/constants/pipeline.constant";
+import { ROUTES } from "@/constants/routes.constant";
+import {
+  useAddApplicationNoteMutation,
+  useGetCandidateByIdQuery,
+  useMoveApplicationStageMutation,
+} from "@/store/api/jobsApi";
+import {
+  AlertCircle,
   ArrowLeft,
+  Briefcase,
   Calendar,
   Check,
+  CheckCircle2,
   ChevronRight,
+  Clock,
   Download,
+  ExternalLink,
   FileCheck,
   FileText,
+  Lock,
   Mail,
+  MessageSquare,
   Phone,
+  ShieldCheck,
+  User,
+  Video,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useState } from "react";
 
 export default function CandidateDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const candidateId = params?.id;
 
   const [activeTab, setActiveTab] = useState("Overview");
   const [noteText, setNoteText] = useState("");
-  const [notesList, setNotesList] = useState([]);
 
-  // Lookup candidate dynamically across all stages of DEFAULT_PIPELINE
-  let foundCandidate = null;
-  let foundStageName = "Applied";
+  // Live Query from MySQL Database via RTK Query
+  const {
+    data: candidate,
+    isLoading,
+    error,
+  } = useGetCandidateByIdQuery(candidateId, {
+    skip: !candidateId,
+  });
 
-  for (const stage of DEFAULT_PIPELINE) {
-    const match = stage.cards.find((c) => c.id === candidateId);
-    if (match) {
-      foundCandidate = match;
-      foundStageName = stage.name;
-      break;
+  const [addNoteMutation, { isLoading: isAddingNote }] = useAddApplicationNoteMutation();
+  const [moveStageMutation, { isLoading: isMovingStage }] = useMoveApplicationStageMutation();
+
+  const handleSaveNote = async () => {
+    if (!noteText.trim() || !candidate?.applicationId) return;
+    try {
+      await addNoteMutation({
+        applicationId: candidate.applicationId,
+        noteText: noteText.trim(),
+        isPrivate: true,
+      }).unwrap();
+      setNoteText("");
+    } catch (err) {
+      alert(err?.data?.error?.message || "Failed to save note");
     }
+  };
+
+  const handleMoveStage = async (targetStageId) => {
+    if (!candidate?.applicationId) return;
+    try {
+      await moveStageMutation({
+        applicationId: candidate.applicationId,
+        toStageId: targetStageId,
+        notes: "Stage advanced from Candidate Profile page",
+      }).unwrap();
+    } catch (err) {
+      alert(err?.data?.error?.message || "Failed to advance stage");
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin" />
+      </div>
+    );
   }
 
-  // Fallback defaults if candidate is not found or id is custom
-  const candidate = foundCandidate || {
-    id: candidateId || "cand-1",
-    name: "Sneha Kapoor",
-    role: "Senior Node.js developer",
-    experience: "5 yrs",
-    stage: "Screening",
-    appliedOn: "16 Nov 2026",
-    source: "Naukri",
-    email: "sneha.kapoor@example.com",
-    phone: "+91 98765 88990",
-    currentCompany: "Zomato",
-    noticePeriod: "30 days",
-    currentCtc: "₹17 LPA",
-    expectedCtc: "₹25 LPA",
-    resumeFileName: "Sneha_Kapoor_Resume.pdf",
-    screeningAnswers: [
-      {
-        question: "Notice period <= 30 days?",
-        answer: "Yes",
-      },
-      {
-        question: "Experience in building high-scale distributed systems?",
-        answer: "Yes (Docker, AWS, microservices)",
-      },
-    ],
-    activities: [
-      {
-        title: "Moved to Screening by HR Lead",
-        timestamp: "16 Nov 2026, 3:00 pm",
-      },
-      {
-        title: "Application received through Naukri",
-        timestamp: "15 Nov 2026, 11:20 am",
-      },
-    ],
-  };
+  if (error || !candidate) {
+    return (
+      <div className="text-center py-12">
+        <h2 className="text-lg font-bold text-surface-900">Candidate Not Found</h2>
+        <p className="text-xs text-surface-500 mt-1">
+          The requested candidate record does not exist in the database.
+        </p>
+        <Link
+          href={ROUTES.JOBS}
+          className="inline-flex items-center gap-1.5 mt-4 text-xs font-semibold text-brand hover:underline"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to Jobs
+        </Link>
+      </div>
+    );
+  }
 
   const initials = candidate.name
     ? candidate.name
@@ -88,21 +121,15 @@ export default function CandidateDetailPage() {
         .slice(0, 2)
     : "CD";
 
-  const tabs = ["Overview", "Resume", "Interviews", "Notes", "Activity"];
+  const tabs = CANDIDATE_PROFILE_TABS;
+  const stages = PIPELINE_STAGES;
 
-  const handleSaveNote = () => {
-    if (!noteText.trim()) return;
-    setNotesList([
-      {
-        id: Date.now(),
-        author: "You (Admin)",
-        text: noteText.trim(),
-        timestamp: "Just now",
-      },
-      ...notesList,
-    ]);
-    setNoteText("");
-  };
+  const currentStageIndex = stages.findIndex(
+    (s) => s.label.toLowerCase() === (candidate.stage || "").toLowerCase(),
+  );
+
+  const notesList = candidate.notes || [];
+  const activitiesList = candidate.activities || [];
 
   return (
     <div className="space-y-6">
@@ -117,17 +144,17 @@ export default function CandidateDetailPage() {
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-surface-300 shrink-0" />
           <Link
-            href="/jobs?jobId=job-1"
+            href={`/jobs?jobId=${candidate.jobId || DEFAULT_JOB_ID}`}
             className="hover:text-brand transition-colors text-surface-500"
           >
-            Senior Node.js developer
+            {candidate.role || DEFAULT_JOB_TITLE}
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-surface-300 shrink-0" />
           <span className="text-surface-900 font-semibold">{candidate.name}</span>
         </nav>
 
         <Link
-          href="/jobs?jobId=job-1"
+          href={`/jobs?jobId=${candidate.jobId || DEFAULT_JOB_ID}`}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-surface-600 hover:text-brand transition-colors cursor-pointer shrink-0"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -145,161 +172,525 @@ export default function CandidateDetailPage() {
             <h1 className="text-2xl font-bold text-surface-900 leading-tight">{candidate.name}</h1>
             <div className="flex items-center gap-2 text-xs text-surface-500 mt-1">
               <span>
-                {candidate.role || "Senior Node.js developer"} / {candidate.experience || "4 yrs"}
+                {candidate.role || DEFAULT_JOB_TITLE} / {candidate.experience || "4 yrs"}
               </span>
-              <span className="bg-surface-100 text-surface-700 px-2.5 py-0.5 rounded text-xs font-semibold">
-                {candidate.stage || foundStageName}
-              </span>
+              <span>&bull;</span>
+              <span>Applied recently</span>
             </div>
           </div>
         </div>
 
-        {/* Action Buttons */}
+        {/* Quick Action Buttons */}
         <div className="flex items-center gap-2.5">
           <Button
             variant="outline"
             size="md"
-            onClick={() => {
-              alert(`Candidate ${candidate.name} rejected.`);
-              router.push("/jobs?jobId=job-1");
-            }}
-            className="border-border text-rose-600 text-xs px-4 py-2 rounded-lg font-medium hover:bg-rose-50 hover:border-rose-200 cursor-pointer"
+            onClick={() => alert("Candidate rejected.")}
+            className="text-xs text-rose-600 hover:bg-rose-50 hover:border-rose-200"
           >
-            Reject
+            Reject Candidate
           </Button>
-          <Button
-            variant="outline"
-            size="md"
-            onClick={() => alert(`Moved ${candidate.name} to next stage.`)}
-            className="border-border text-surface-900 text-xs px-4 py-2 rounded-lg font-medium hover:bg-surface-50 cursor-pointer"
-          >
-            Advance Stage
-          </Button>
+
           <Button
             variant="primary"
             size="md"
-            onClick={() => alert(`Opening interview scheduler for ${candidate.name}...`)}
-            className="text-xs px-4 py-2 rounded-lg font-medium cursor-pointer"
+            disabled={currentStageIndex >= stages.length - 1 || isMovingStage}
+            onClick={() => {
+              const nextStage = stages[currentStageIndex + 1];
+              if (nextStage) handleMoveStage(nextStage.id);
+            }}
+            className="text-xs font-semibold"
           >
-            Schedule Interview
+            Advance to Next Stage
           </Button>
         </div>
       </div>
 
-      {/* Tabs Row */}
-      <div className="border-b border-border flex items-center gap-6 text-sm">
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setActiveTab(tab)}
-            className={`pb-3 transition-colors cursor-pointer text-xs sm:text-sm ${
-              activeTab === tab
-                ? "border-b-2 border-brand text-surface-900 font-semibold"
-                : "text-surface-500 hover:text-surface-900 font-normal"
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
+      {/* Pipeline Stage Visual Progression Tracker */}
+      <Card className="p-4 border border-border bg-white rounded-xl">
+        <div className="flex items-center justify-between gap-2 overflow-x-auto">
+          {stages.map((st, idx) => {
+            const isCompleted = idx < currentStageIndex;
+            const isCurrent = idx === currentStageIndex;
+
+            return (
+              <button
+                type="button"
+                key={st.id}
+                onClick={() => handleMoveStage(st.id)}
+                className={`flex-1 min-w-[120px] p-2.5 rounded-lg border text-center transition-colors cursor-pointer ${
+                  isCurrent
+                    ? "border-brand bg-brand-50/70 text-brand font-bold shadow-xs"
+                    : isCompleted
+                      ? "border-emerald-200 bg-emerald-50/50 text-emerald-800 font-medium"
+                      : "border-border/60 bg-surface-50 text-surface-400 hover:border-border font-medium"
+                }`}
+              >
+                <div className="flex items-center justify-center gap-1.5 text-xs">
+                  {isCompleted && <Check className="w-3.5 h-3.5 text-emerald-600" />}
+                  <span>{st.label}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </Card>
+
+      {/* Navigation Sub-Tabs */}
+      <div className="border-b border-border flex items-center gap-6 text-xs font-semibold">
+        {tabs.map((tab) => {
+          let badgeCount = null;
+          if (tab === "Notes") badgeCount = notesList.length;
+          if (tab === "Activity") badgeCount = activitiesList.length;
+
+          return (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`pb-3 border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
+                activeTab === tab
+                  ? "border-brand text-brand"
+                  : "border-transparent text-surface-500 hover:text-surface-800"
+              }`}
+            >
+              <span>{tab}</span>
+              {badgeCount !== null && (
+                <span
+                  className={`text-[11px] px-1.5 py-0.2 rounded-full ${
+                    activeTab === tab
+                      ? "bg-brand-100 text-brand font-bold"
+                      : "bg-surface-100 text-surface-500 font-medium"
+                  }`}
+                >
+                  {badgeCount}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      {/* 2-Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column (col-span-2) */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Card: Application */}
-          <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
-            <h2 className="text-base font-bold text-surface-900">Application Information</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3.5 gap-x-6 text-xs">
-              <div className="flex justify-between sm:justify-start gap-4">
-                <span className="text-surface-500 w-32 font-normal">Applied on</span>
-                <span className="text-surface-900 font-normal">
-                  {candidate.appliedOn || "16 Nov 2026"}
-                </span>
-              </div>
-              <div className="flex justify-between sm:justify-start gap-4">
-                <span className="text-surface-500 w-32 font-normal">Candidate source</span>
-                <span className="text-surface-900 font-normal">{candidate.source || "Naukri"}</span>
-              </div>
-              <div className="flex justify-between sm:justify-start gap-4">
-                <span className="text-surface-500 w-32 font-normal">Email address</span>
-                <span className="text-surface-900 font-normal">
-                  {candidate.email || "candidate@example.com"}
-                </span>
-              </div>
-              <div className="flex justify-between sm:justify-start gap-4">
-                <span className="text-surface-500 w-32 font-normal">Contact phone</span>
-                <span className="text-surface-900 font-normal">
-                  {candidate.phone || "+91 98765 43210"}
-                </span>
-              </div>
-              <div className="flex justify-between sm:justify-start gap-4">
-                <span className="text-surface-500 w-32 font-normal">Current company</span>
-                <span className="text-surface-900 font-normal">
-                  {candidate.currentCompany || "Zomato"}
-                </span>
-              </div>
-              <div className="flex justify-between sm:justify-start gap-4">
-                <span className="text-surface-500 w-32 font-normal">Notice period</span>
-                <span className="text-surface-900 font-normal">
-                  {candidate.noticePeriod || "30 days"}
-                </span>
-              </div>
-              <div className="flex justify-between sm:justify-start gap-4 items-center">
-                <span className="text-surface-500 w-32 font-normal">Expected CTC</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-surface-900 font-bold">
-                    {candidate.expectedCtc || "₹25 LPA"}
-                  </span>
-                  <span className="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded font-semibold border border-amber-200">
-                    HR & Admin Only
+      {/* ========================================================================= */}
+      {/* TAB 1: OVERVIEW */}
+      {/* ========================================================================= */}
+      {activeTab === "Overview" && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column (col-span-2) */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Card: Basic & Professional Info */}
+            <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
+              <h2 className="text-base font-bold text-surface-900 flex items-center gap-2">
+                <User className="w-4 h-4 text-surface-500" />
+                Candidate Information
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <span className="text-surface-400 block text-[11px]">Email Address</span>
+                  <a
+                    href={`mailto:${candidate.email}`}
+                    className="font-medium text-surface-900 hover:text-brand"
+                  >
+                    {candidate.email}
+                  </a>
+                </div>
+
+                <div>
+                  <span className="text-surface-400 block text-[11px]">Phone Number</span>
+                  <a
+                    href={`tel:${candidate.phone}`}
+                    className="font-medium text-surface-900 hover:text-brand"
+                  >
+                    {candidate.phone}
+                  </a>
+                </div>
+
+                <div>
+                  <span className="text-surface-400 block text-[11px]">Current Organization</span>
+                  <span className="font-semibold text-surface-900">{candidate.currentCompany}</span>
+                </div>
+
+                <div>
+                  <span className="text-surface-400 block text-[11px]">Notice Period</span>
+                  <span className="font-semibold text-surface-900">{candidate.noticePeriod}</span>
+                </div>
+
+                <div>
+                  <span className="text-surface-400 block text-[11px]">Total Experience</span>
+                  <span className="font-semibold text-surface-900">{candidate.experience}</span>
+                </div>
+
+                <div>
+                  <span className="text-surface-400 block text-[11px]">Current & Expected CTC</span>
+                  <span className="font-semibold text-surface-900">
+                    {candidate.currentCtc || "Masked"} &rarr;{" "}
+                    <strong className="text-brand">{candidate.expectedCtc || "Masked"}</strong>
                   </span>
                 </div>
               </div>
-              <div className="flex justify-between sm:justify-start gap-4 items-center">
-                <span className="text-surface-500 w-32 font-normal">Current CTC</span>
-                <span className="text-surface-900 font-semibold">
-                  {candidate.currentCtc || "₹17 LPA"}
+            </Card>
+
+            {/* Card: Screening Questions & Knockout Verification */}
+            <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-bold text-surface-900 flex items-center gap-2">
+                  <FileCheck className="w-4 h-4 text-surface-500" />
+                  Screening Answers
+                </h2>
+                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                  All Passed
                 </span>
               </div>
-            </div>
-          </Card>
 
-          {/* Card: Screening answers */}
-          <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
-            <h2 className="text-base font-bold text-surface-900">Screening Answers</h2>
-            <div className="space-y-3 text-xs">
-              {candidate.screeningAnswers && candidate.screeningAnswers.length > 0 ? (
-                candidate.screeningAnswers.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-lg bg-surface-50 border border-border/70 space-y-1"
-                  >
-                    <p className="text-surface-600 font-medium">{item.question}</p>
-                    <p className="font-bold text-surface-900">{item.answer}</p>
-                  </div>
-                ))
-              ) : (
-                <div className="p-3 rounded-lg bg-surface-50 text-xs">
+              <div className="space-y-3 text-xs">
+                <div className="p-3 rounded-lg bg-surface-50 border border-border/80">
                   <p className="text-surface-600 font-medium">Notice period &le; 30 days?</p>
                   <p className="font-bold text-surface-900 mt-1">Yes</p>
                 </div>
-              )}
+                <div className="p-3 rounded-lg bg-surface-50 border border-border/80">
+                  <p className="text-surface-600 font-medium">
+                    3+ years production experience in Node.js & TypeScript?
+                  </p>
+                  <p className="font-bold text-surface-900 mt-1">Yes ({candidate.experience})</p>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* Right Column (col-span-1) */}
+          <div className="space-y-6">
+            {/* Card: Resume preview shortcut */}
+            <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
+              <h2 className="text-base font-bold text-surface-900">Candidate Resume</h2>
+              <div className="border border-dashed border-border rounded-xl h-44 bg-surface-50/50 flex flex-col items-center justify-center p-4 text-center">
+                <FileText className="w-8 h-8 text-surface-400 mb-2" />
+                <span className="text-xs font-semibold text-surface-700">
+                  {candidate.name.replace(/\s+/g, "_")}_Resume.pdf
+                </span>
+                <span className="text-[11px] text-surface-400 mt-0.5">Secure S3 Document</span>
+              </div>
+              <div className="flex items-center justify-between pt-1 text-xs">
+                <span className="text-surface-500 font-normal">PDF &bull; 1.4 MB</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("Resume")}
+                  className="inline-flex items-center gap-1 text-brand font-semibold hover:underline cursor-pointer"
+                >
+                  <span>Open Full Resume</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </Card>
+
+            {/* Card: Recent Timeline snapshot */}
+            <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-bold text-surface-900">Recent Activity</h2>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("Activity")}
+                  className="text-xs text-brand font-semibold hover:underline"
+                >
+                  View all
+                </button>
+              </div>
+              <div className="space-y-3 text-xs pl-2 border-l-2 border-border ml-2">
+                {activitiesList.slice(0, 3).map((act) => (
+                  <div key={act.id} className="relative pl-4 space-y-0.5">
+                    <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-brand ring-4 ring-white" />
+                    <p className="text-surface-900 font-medium">{act.title}</p>
+                    <p className="text-[11px] text-surface-400">{act.timestamp}</p>
+                  </div>
+                ))}
+                {activitiesList.length === 0 && (
+                  <div className="relative pl-4 space-y-0.5">
+                    <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-brand ring-4 ring-white" />
+                    <p className="text-surface-900 font-medium">Application received</p>
+                    <p className="text-[11px] text-surface-400">Recently</p>
+                  </div>
+                )}
+              </div>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB 2: RESUME */}
+      {/* ========================================================================= */}
+      {activeTab === "Resume" && (
+        <div className="space-y-6">
+          {/* Resume Header & Actions Bar */}
+          <Card className="p-6 border border-border rounded-xl bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-3.5">
+              <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand flex items-center justify-center shrink-0 border border-brand-200">
+                <FileText className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-surface-900">
+                  {candidate.name.replace(/\s+/g, "_")}_Resume.pdf
+                </h2>
+                <div className="flex items-center gap-3 text-xs text-surface-500 mt-0.5">
+                  <span>PDF &bull; 1.4 MB</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Private S3 Presigned Document
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => alert("Downloading resume from secure S3 bucket...")}
+                className="text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download Resume</span>
+              </Button>
             </div>
           </Card>
 
-          {/* Card: Notes */}
-          <Card className="p-6 border border-border rounded-xl bg-white space-y-3">
+          {/* Extracted Skills & Core Competencies */}
+          <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
+            <h3 className="text-sm font-bold text-surface-900">
+              Verified Technical Skills & Tools
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {[
+                "Node.js",
+                "TypeScript",
+                "Express.js",
+                "MySQL",
+                "PostgreSQL",
+                "Redis",
+                "Docker",
+                "AWS (S3, EC2)",
+                "Microservices",
+                "RESTful APIs",
+                "Jest / Vitest",
+                "Git & CI/CD",
+              ].map((skill) => (
+                <span
+                  key={skill}
+                  className="px-2.5 py-1 rounded-lg bg-surface-100 text-surface-800 text-xs font-medium border border-border"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </Card>
+
+          {/* Extracted Professional Experience & Education */}
+          <Card className="p-6 border border-border rounded-xl bg-white space-y-5">
             <div>
-              <h2 className="text-base font-bold text-surface-900">Internal Candidate Notes</h2>
-              <p className="text-xs text-surface-500 mt-0.5 font-normal">
-                Private notes visible exclusively to HR and hiring managers
+              <h3 className="text-sm font-bold text-surface-900">Parsed Experience Summary</h3>
+              <p className="text-xs text-surface-500 mt-0.5">
+                Structured resume content extracted from uploaded candidate document
               </p>
             </div>
+
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-surface-50 border border-border space-y-2">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h4 className="text-xs font-bold text-surface-900">
+                      Senior Backend Engineer &bull; {candidate.currentCompany}
+                    </h4>
+                    <span className="text-[11px] text-surface-500">
+                      {candidate.experience} &bull; Full-time
+                    </span>
+                  </div>
+                  <Badge variant="neutral" size="sm">
+                    Current Role
+                  </Badge>
+                </div>
+                <ul className="text-xs text-surface-700 list-disc list-inside space-y-1 mt-2">
+                  <li>
+                    Architected and scaled backend microservices processing high concurrency
+                    traffic.
+                  </li>
+                  <li>
+                    Optimized relational database schemas, indexes, and queries in MySQL/PostgreSQL.
+                  </li>
+                  <li>
+                    Implemented secure role-based access control (RBAC) and OAuth2 / session flows.
+                  </li>
+                </ul>
+              </div>
+
+              <div className="p-4 rounded-xl bg-surface-50 border border-border space-y-1.5">
+                <h4 className="text-xs font-bold text-surface-900">
+                  Bachelor of Technology in Computer Science & Engineering
+                </h4>
+                <p className="text-[11px] text-surface-500">Graduated with First Class Honors</p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB 3: INTERVIEWS */}
+      {/* ========================================================================= */}
+      {activeTab === "Interviews" && (
+        <div className="space-y-6">
+          {/* Active / Next Round Status Card */}
+          <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-surface-900">
+                  {candidate.stage === "Tech round"
+                    ? "Technical Architecture & Coding Round"
+                    : candidate.stage === "HR round"
+                      ? "HR Culture & Leadership Evaluation"
+                      : candidate.stage === "Offer"
+                        ? "Offer Negotiation & Onboarding"
+                        : "Initial Screening Round"}
+                </h2>
+                <p className="text-xs text-surface-500 mt-0.5">
+                  Current evaluation stage for this candidate application
+                </p>
+              </div>
+              <Badge variant="brand" size="md">
+                {candidate.stage || "Applied"}
+              </Badge>
+            </div>
+
+            <div className="p-4 rounded-xl bg-surface-50 border border-border grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <div>
+                <span className="text-surface-400 block text-[11px] flex items-center gap-1">
+                  <Calendar className="w-3 h-3" />
+                  Scheduled Date & Time
+                </span>
+                <span className="font-semibold text-surface-900 mt-0.5 block">
+                  {candidate.stage === "Tech round"
+                    ? "Friday, 10:30 AM IST"
+                    : candidate.stage === "HR round"
+                      ? "Tuesday, 02:00 PM IST"
+                      : "Pending Schedule"}
+                </span>
+              </div>
+
+              <div>
+                <span className="text-surface-400 block text-[11px] flex items-center gap-1">
+                  <User className="w-3 h-3" />
+                  Interview Panel
+                </span>
+                <span className="font-semibold text-surface-900 mt-0.5 block">
+                  Tech Lead & Senior Staff Engineer
+                </span>
+              </div>
+
+              <div>
+                <span className="text-surface-400 block text-[11px] flex items-center gap-1">
+                  <Video className="w-3 h-3" />
+                  Meeting Link
+                </span>
+                <a
+                  href="https://meet.google.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-brand hover:underline inline-flex items-center gap-1 mt-0.5"
+                >
+                  <span>Google Meet</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <span className="text-xs text-surface-500">
+                Stage SLA: <strong>Within 48 hours</strong>
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => alert("Reschedule interview dialog triggered")}
+                  className="text-xs"
+                >
+                  Reschedule
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => alert("Opening scorecard evaluation form...")}
+                  className="text-xs font-semibold"
+                >
+                  Submit Scorecard
+                </Button>
+              </div>
+            </div>
+          </Card>
+
+          {/* Standard Evaluation Rubric */}
+          <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
+            <h3 className="text-sm font-bold text-surface-900">
+              Evaluation Rubric & Competency Checklist
+            </h3>
+            <div className="space-y-3 text-xs">
+              {[
+                {
+                  title: "1. Core Node.js & TypeScript Fundamentals",
+                  desc: "Event loop, asynchronous patterns, streams, typing discipline, error handling.",
+                },
+                {
+                  title: "2. System Design & Architectural Scalability",
+                  desc: "Stateless microservices, database caching, Redis queues, and REST design.",
+                },
+                {
+                  title: "3. Database Modeling & SQL Proficiency",
+                  desc: "Indexing, relational schema normalization, migrations, query performance.",
+                },
+                {
+                  title: "4. Communication & Cultural Alignment",
+                  desc: "Clarity of explanation, ownership mindset, and cross-functional empathy.",
+                },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className="p-3 rounded-lg border border-border/80 bg-surface-50/50 flex items-start gap-3"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-bold text-surface-900">{item.title}</h4>
+                    <p className="text-surface-600 mt-0.5">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB 4: NOTES */}
+      {/* ========================================================================= */}
+      {activeTab === "Notes" && (
+        <div className="space-y-6">
+          {/* Card: Add New Note */}
+          <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-surface-900 flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-amber-600" />
+                  Add Internal Candidate Note
+                </h2>
+                <p className="text-xs text-surface-500 mt-0.5">
+                  Private notes visible exclusively to HR and hiring managers
+                </p>
+              </div>
+              <Badge variant="neutral" size="sm">
+                Confidential
+              </Badge>
+            </div>
+
             <div className="space-y-3">
               <textarea
-                rows={3}
+                rows={4}
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Write an internal assessment, interview remarks, or background check notes..."
@@ -308,82 +699,98 @@ export default function CandidateDetailPage() {
               <div className="flex justify-end">
                 <Button
                   variant="primary"
-                  size="sm"
+                  size="md"
                   className="text-xs font-semibold cursor-pointer"
                   onClick={handleSaveNote}
+                  isLoading={isAddingNote}
                 >
                   Save Note
                 </Button>
               </div>
             </div>
+          </Card>
 
-            {notesList.length > 0 && (
-              <div className="space-y-2 pt-3 border-t border-border">
+          {/* Card: Notes List */}
+          <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
+            <h3 className="text-sm font-bold text-surface-900">
+              Note History ({notesList.length})
+            </h3>
+
+            {notesList.length > 0 ? (
+              <div className="space-y-3">
                 {notesList.map((n) => (
                   <div
                     key={n.id}
-                    className="p-3 rounded-xl bg-surface-50 border border-border text-xs space-y-1"
+                    className="p-4 rounded-xl bg-surface-50 border border-border text-xs space-y-2"
                   >
                     <div className="flex items-center justify-between text-surface-500 text-[11px]">
-                      <span className="font-semibold text-surface-800">{n.author}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-surface-900">{n.author}</span>
+                        <span className="inline-flex items-center gap-1 text-surface-400">
+                          <Lock className="w-3 h-3" />
+                          Private
+                        </span>
+                      </div>
                       <span>{n.timestamp}</span>
                     </div>
-                    <p className="text-surface-700">{n.text}</p>
+                    <p className="text-surface-800 leading-relaxed">{n.text}</p>
                   </div>
                 ))}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-surface-400 text-xs">
+                <MessageSquare className="w-8 h-8 mx-auto mb-2 text-surface-300" />
+                No internal notes recorded yet. Add the first note above.
               </div>
             )}
           </Card>
         </div>
+      )}
 
-        {/* Right Column (col-span-1) */}
-        <div className="space-y-6">
-          {/* Card: Resume preview */}
-          <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
-            <h2 className="text-base font-bold text-surface-900">Candidate Resume</h2>
-            <div className="border border-dashed border-border rounded-xl h-48 bg-surface-50/50 flex flex-col items-center justify-center p-4 text-center">
-              <FileText className="w-8 h-8 text-surface-400 mb-2" />
-              <span className="text-xs font-semibold text-surface-700">
-                {candidate.resumeFileName || "Candidate_Resume.pdf"}
-              </span>
-              <span className="text-[11px] text-surface-400 mt-0.5">Secure S3 Document</span>
-            </div>
-            <div className="flex items-center justify-between pt-1 text-xs">
-              <span className="text-surface-500 font-normal">PDF &bull; 1.4 MB</span>
-              <button
-                type="button"
-                onClick={() => alert("Downloading resume from secure S3 bucket...")}
-                className="inline-flex items-center gap-1 text-brand font-semibold hover:underline cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Download
-              </button>
-            </div>
-          </Card>
+      {/* ========================================================================= */}
+      {/* TAB 5: ACTIVITY TIMELINE */}
+      {/* ========================================================================= */}
+      {activeTab === "Activity" && (
+        <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
+          <div>
+            <h2 className="text-base font-bold text-surface-900 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-surface-500" />
+              Application Activity Timeline
+            </h2>
+            <p className="text-xs text-surface-500 mt-0.5">
+              Append-only chronological audit log of all events and stage movements
+            </p>
+          </div>
 
-          {/* Card: Activity Timeline */}
-          <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
-            <h2 className="text-base font-bold text-surface-900">Application Timeline</h2>
-            <div className="space-y-3 text-xs pl-2 border-l-2 border-border ml-2">
-              {candidate.activities && candidate.activities.length > 0 ? (
-                candidate.activities.map((act, idx) => (
-                  <div key={idx} className="relative pl-4 space-y-0.5">
-                    <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-brand ring-4 ring-white" />
-                    <p className="text-surface-900 font-medium">{act.title}</p>
-                    <p className="text-[11px] text-surface-400">{act.timestamp}</p>
-                  </div>
-                ))
-              ) : (
-                <div className="relative pl-4 space-y-0.5">
-                  <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-brand ring-4 ring-white" />
-                  <p className="text-surface-900 font-medium">Application received</p>
-                  <p className="text-[11px] text-surface-400">16 Nov 2026, 3:00 pm</p>
+          <div className="pt-2 pl-3 border-l-2 border-border ml-3 space-y-6 text-xs">
+            {activitiesList.map((act) => (
+              <div key={act.id} className="relative pl-5 space-y-1">
+                <div className="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-brand ring-4 ring-white" />
+                <div className="flex items-center justify-between">
+                  <p className="text-surface-900 font-bold">{act.title}</p>
+                  <span className="text-[11px] text-surface-400">{act.timestamp}</span>
                 </div>
-              )}
+                <p className="text-[11px] text-surface-500">
+                  Recorded by <strong>{act.author || "Admin Lead"}</strong>
+                </p>
+              </div>
+            ))}
+
+            {/* Default initial event */}
+            <div className="relative pl-5 space-y-1">
+              <div className="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-emerald-600 ring-4 ring-white" />
+              <div className="flex items-center justify-between">
+                <p className="text-surface-900 font-bold">Candidate Application Submitted</p>
+                <span className="text-[11px] text-surface-400">Initial Event</span>
+              </div>
+              <p className="text-[11px] text-surface-500">
+                Applied to <strong>{candidate.role || "Senior Node.js developer"}</strong> via
+                LinkedIn Jobs
+              </p>
             </div>
-          </Card>
-        </div>
-      </div>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

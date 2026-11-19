@@ -1,0 +1,123 @@
+import { apiSlice } from "./apiSlice";
+
+export const jobsApi = apiSlice.injectEndpoints({
+  endpoints: (builder) => ({
+    // 1. Jobs Listing & Stats
+    getJobs: builder.query({
+      query: (params) => ({
+        url: "/api/v1/jobs",
+        params,
+      }),
+      transformResponse: (response) => response.data,
+      providesTags: ["Jobs"],
+    }),
+
+    // 2. Job Details by ID
+    getJobById: builder.query({
+      query: (id) => `/api/v1/jobs/${id}`,
+      transformResponse: (response) => response.data,
+      providesTags: (_result, _error, id) => [{ type: "Jobs", id }],
+    }),
+
+    // 3. Create Job Requisition
+    createJob: builder.mutation({
+      query: (body) => ({
+        url: "/api/v1/jobs",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Jobs"],
+    }),
+
+    // 4. Update Job Status
+    updateJobStatus: builder.mutation({
+      query: ({ id, status }) => ({
+        url: `/api/v1/jobs/${id}/status`,
+        method: "PATCH",
+        body: { status },
+      }),
+      invalidatesTags: ["Jobs"],
+    }),
+
+    // 5. Job Pipeline Kanban Board
+    getJobPipeline: builder.query({
+      query: (id) => `/api/v1/jobs/${id}/pipeline`,
+      transformResponse: (response) => response.data,
+      providesTags: (_result, _error, id) => [
+        { type: "Jobs", id: `pipeline-${id}` },
+        "Applications",
+      ],
+    }),
+
+    // 6. Quick Add Candidate to Job Applied Stage
+    addCandidate: builder.mutation({
+      query: ({ jobId, ...body }) => ({
+        url: `/api/v1/jobs/${jobId}/candidates`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Jobs", "Applications", "Candidates"],
+    }),
+
+    // 7. Move Application Stage
+    moveApplicationStage: builder.mutation({
+      query: ({ applicationId, toStageId, notes }) => ({
+        url: `/api/v1/applications/${applicationId}/stage`,
+        method: "PATCH",
+        body: { toStageId, notes },
+      }),
+      invalidatesTags: ["Jobs", "Applications", "Candidates"],
+    }),
+
+    // 8. Reject Application
+    rejectApplication: builder.mutation({
+      query: ({ applicationId, reason, notes }) => ({
+        url: `/api/v1/applications/${applicationId}/reject`,
+        method: "PATCH",
+        body: { reason, notes },
+      }),
+      invalidatesTags: ["Jobs", "Applications", "Candidates"],
+    }),
+
+    // 9. Add Note to Application
+    addApplicationNote: builder.mutation({
+      query: ({ applicationId, noteText, isPrivate }) => ({
+        url: `/api/v1/applications/${applicationId}/notes`,
+        method: "POST",
+        body: { noteText, isPrivate },
+      }),
+      invalidatesTags: ["Applications", "Candidates"],
+    }),
+
+    // 10. Get Candidate Profile by ID
+    getCandidateById: builder.query({
+      query: (id) => `/api/v1/candidates/${id}`,
+      transformResponse: (response) => response.data,
+      providesTags: (_result, _error, id) => [{ type: "Candidates", id }],
+    }),
+
+    // 11. Get Candidates Directory
+    getCandidates: builder.query({
+      query: (params) => ({
+        url: "/api/v1/candidates",
+        params,
+      }),
+      transformResponse: (response) => response.data,
+      providesTags: ["Candidates"],
+    }),
+  }),
+});
+
+export const {
+  useGetJobsQuery,
+  useGetJobByIdQuery,
+  useCreateJobMutation,
+  useUpdateJobStatusMutation,
+  useGetJobPipelineQuery,
+  useAddCandidateMutation,
+  useMoveApplicationStageMutation,
+  useRejectApplicationMutation,
+  useAddApplicationNoteMutation,
+  useGetCandidateByIdQuery,
+  useGetCandidatesQuery,
+} = jobsApi;

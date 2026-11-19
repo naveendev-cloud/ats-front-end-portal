@@ -1,6 +1,7 @@
 "use client";
 
 import Button from "@/components/ui/Button";
+import { DEFAULT_DEPARTMENT, DEFAULT_JOB_TITLE } from "@/constants/pipeline.constant";
 import CandidateDetailDrawer from "@/features/jobs/components/CandidateDetailDrawer";
 import {
   ArrowLeft,
@@ -64,10 +65,10 @@ export default function JobPipelineBoard({ activeJob, pipeline, onBack, onOpenAd
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-surface-900 tracking-tight">
-            {activeJob?.title || "Senior Node.js developer"}
+            {activeJob?.title || DEFAULT_JOB_TITLE}
           </h1>
           <p className="text-xs text-surface-500 mt-1 flex flex-wrap items-center gap-1.5">
-            <span>{activeJob?.category || "Engineering"}</span>
+            <span>{activeJob?.category || DEFAULT_DEPARTMENT}</span>
             <span className="text-surface-300">/</span>
             <span>{activeJob?.location || "Remote"}</span>
             <span className="text-surface-300">/</span>
@@ -157,13 +158,14 @@ export default function JobPipelineBoard({ activeJob, pipeline, onBack, onOpenAd
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-start">
         {pipeline.map((col) => {
           // Filter candidate cards based on search and source
-          const filteredCards = col.cards.filter((card) => {
+          const colCards = col.cards || [];
+          const filteredCards = colCards.filter((card) => {
+            const cardMeta = card.meta || `${card.experience || ""} · ${card.source || ""}`;
             const matchesSearch =
               card.name.toLowerCase().includes(candidateSearch.toLowerCase()) ||
-              card.meta.toLowerCase().includes(candidateSearch.toLowerCase());
+              cardMeta.toLowerCase().includes(candidateSearch.toLowerCase());
             const matchesSource =
-              sourceFilter === "all" ||
-              card.meta.toLowerCase().includes(sourceFilter.toLowerCase());
+              sourceFilter === "all" || cardMeta.toLowerCase().includes(sourceFilter.toLowerCase());
             return matchesSearch && matchesSource;
           });
 
@@ -175,67 +177,70 @@ export default function JobPipelineBoard({ activeJob, pipeline, onBack, onOpenAd
             <div key={col.id} className="rounded-2xl bg-surface-track p-3 flex flex-col">
               {/* Column Header matching reference with white pill count */}
               <div className="flex items-center justify-between pb-2.5 mb-2.5">
-                <span className="text-xs font-bold text-surface-900">{col.name}</span>
+                <span className="text-xs font-bold text-surface-900">{col.name || col.title}</span>
                 <span className="bg-white text-surface-600 text-[11px] font-bold px-2 py-0.5 rounded-full shadow-2xs">
-                  {col.count || col.cards.length}
+                  {col.count || colCards.length}
                 </span>
               </div>
 
               {/* Candidate Cards Stack */}
               <div className="space-y-2.5 flex-1">
-                {visibleCards.map((card) => (
-                  // biome-ignore lint/a11y/useKeyWithClickEvents: Clickable candidate card
-                  <div
-                    key={card.id}
-                    onClick={() => setSelectedCandidate(card)}
-                    className="bg-white rounded-xl p-3.5 shadow-2xs border border-border/50 hover:border-brand/60 hover:shadow-xs transition-colors cursor-pointer relative group"
-                  >
-                    <div className="flex items-start justify-between">
-                      <span className="text-xs font-bold text-surface-900 group-hover:text-brand transition-colors">
-                        {card.name}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedCandidate(card);
-                        }}
-                        className="text-surface-400 hover:text-surface-600 transition-colors p-0.5 cursor-pointer"
-                        aria-label="Candidate options"
-                      >
-                        <MoreHorizontal className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    <p className="text-[11px] text-surface-500 mt-0.5">{card.meta}</p>
-
-                    {/* Warning or Timing Footer */}
-                    {card.stageTime && (
-                      <div className="mt-2.5">
-                        {card.stageTimeWarning ? (
-                          <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm inline-block">
-                            {card.stageTime}
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-surface-400 block">
-                            {card.stageTime}
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Custom Status Badge (e.g. Interview Fri, Feedback pending, etc.) */}
-                    {card.badge && (
-                      <div className="mt-2.5">
-                        <span
-                          className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-sm ${card.badge.className}`}
-                        >
-                          {card.badge.text}
+                {visibleCards.map((card) => {
+                  const cardMeta =
+                    card.meta || `${card.experience || "3+ yrs"} · ${card.source || "LinkedIn"}`;
+                  return (
+                    // biome-ignore lint/a11y/useKeyWithClickEvents: Clickable candidate card
+                    <div
+                      key={card.id}
+                      onClick={() => setSelectedCandidate(card)}
+                      className="bg-white rounded-xl p-3.5 shadow-2xs border border-border/50 hover:border-brand/60 hover:shadow-xs transition-colors cursor-pointer relative group"
+                    >
+                      <div className="flex items-start justify-between">
+                        <span className="text-xs font-bold text-surface-900 group-hover:text-brand transition-colors">
+                          {card.name}
                         </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedCandidate(card);
+                          }}
+                          className="text-surface-400 hover:text-surface-600 transition-colors p-0.5 cursor-pointer"
+                          aria-label="Candidate options"
+                        >
+                          <MoreHorizontal className="w-3.5 h-3.5" />
+                        </button>
                       </div>
-                    )}
-                  </div>
-                ))}
+
+                      <p className="text-[11px] text-surface-500 mt-0.5">{cardMeta}</p>
+
+                      {/* EITHER Status Badge OR Timing, NEVER mixed together */}
+                      {card.badge ? (
+                        <div className="mt-2.5">
+                          <span
+                            className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-sm ${
+                              card.badge.className || "bg-amber-50 text-amber-700"
+                            }`}
+                          >
+                            {card.badge.text}
+                          </span>
+                        </div>
+                      ) : card.stageTime ? (
+                        <div className="mt-2.5">
+                          {card.stageTimeWarning ? (
+                            <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-sm inline-block">
+                              {card.stageTime}
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-surface-400 block">
+                              {card.stageTime}
+                            </span>
+                          )}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
 
                 {/* 'X more candidates' expand / collapse button */}
                 {hiddenCount > 0 && !isExpanded && (
