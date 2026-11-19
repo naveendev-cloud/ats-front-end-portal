@@ -1,12 +1,18 @@
+"use client";
+
+import Badge from "@/components/ui/Badge";
+import Button from "@/components/ui/Button";
+import { ROUTES } from "@/constants/routes.constant";
+import { useSignOutMutation } from "@/store/api/authApi";
+import { logout, selectCurrentUser } from "@/store/slices/authSlice";
+import { toggleMobileSidebar } from "@/store/slices/uiSlice";
 import { LogOut, Menu, Shield, User } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { useSignOutMutation } from "../../store/api/authApi";
-import { logout, selectCurrentUser } from "../../store/slices/authSlice";
-import { toggleMobileSidebar } from "../../store/slices/uiSlice";
-import Badge from "../ui/Badge";
-import Button from "../ui/Button";
 
 export default function AppHeader() {
+  const router = useRouter();
   const dispatch = useDispatch();
   const user = useSelector(selectCurrentUser);
   const [triggerSignOut, { isLoading }] = useSignOutMutation();
@@ -18,6 +24,7 @@ export default function AppHeader() {
       // ignore
     } finally {
       dispatch(logout());
+      router.push(ROUTES.LOGIN);
     }
   };
 
@@ -37,31 +44,31 @@ export default function AppHeader() {
   };
 
   return (
-    <header className="h-16 border-b border-surface-200 bg-white px-4 md:px-6 flex items-center justify-between sticky top-0 z-30">
+    <header className="h-16 border-b border-border bg-white px-4 md:px-6 flex items-center justify-between sticky top-0 z-30">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => dispatch(toggleMobileSidebar())}
-          className="md:hidden p-2 rounded-lg text-surface-600 hover:bg-surface-100"
+          className="md:hidden p-2 rounded-lg text-surface-600 hover:bg-surface-100 cursor-pointer"
           aria-label="Toggle navigation menu"
         >
           <Menu className="w-5 h-5" />
         </button>
-        <div className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
+        <Link href={ROUTES.DASHBOARD} className="flex items-center gap-2">
+          <div className="h-8 w-8 rounded-lg bg-brand flex items-center justify-center text-white font-bold text-sm shadow-xs">
             S
           </div>
           <span className="font-bold text-surface-900 tracking-tight text-sm hidden sm:inline">
             Suffescom ATS
           </span>
-          <span className="text-xs text-surface-400 font-medium hidden sm:inline">Backoffice</span>
-        </div>
+          <span className="text-xs text-surface-400 font-medium hidden sm:inline">Workspace</span>
+        </Link>
       </div>
 
       <div className="flex items-center gap-3">
         {user && (
-          <div className="flex items-center gap-2 border-r border-surface-200 pr-3">
-            <div className="h-8 w-8 rounded-full bg-surface-100 border border-surface-200 flex items-center justify-center text-surface-600">
+          <div className="flex items-center gap-2 border-r border-border pr-3">
+            <div className="h-8 w-8 rounded-full bg-surface-100 border border-border flex items-center justify-center text-surface-600">
               <User className="w-4 h-4" />
             </div>
             <div className="hidden lg:flex flex-col text-left">

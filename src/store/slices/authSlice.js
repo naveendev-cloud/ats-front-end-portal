@@ -3,20 +3,29 @@ import { createSlice } from "@reduxjs/toolkit";
 const TOKEN_KEY = "ats_auth_token";
 const USER_KEY = "ats_auth_user";
 
-const storedToken = localStorage.getItem(TOKEN_KEY);
-let storedUser = null;
-try {
-  const raw = localStorage.getItem(USER_KEY);
-  if (raw) storedUser = JSON.parse(raw);
-} catch {
-  storedUser = null;
-}
+const getStoredToken = () => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(TOKEN_KEY);
+};
+
+const getStoredUser = () => {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const initialUser = getStoredUser();
+const initialToken = getStoredToken();
 
 const initialState = {
-  token: storedToken || null,
-  user: storedUser || null,
-  role: storedUser?.role || null,
-  isAuthenticated: Boolean(storedToken),
+  token: initialToken,
+  user: initialUser,
+  role: initialUser?.role || null,
+  isAuthenticated: Boolean(initialToken),
   status: "idle",
 };
 
@@ -32,16 +41,18 @@ const authSlice = createSlice({
       state.isAuthenticated = Boolean(token);
       state.status = "succeeded";
 
-      if (token) {
-        localStorage.setItem(TOKEN_KEY, token);
-      } else {
-        localStorage.removeItem(TOKEN_KEY);
-      }
+      if (typeof window !== "undefined") {
+        if (token) {
+          localStorage.setItem(TOKEN_KEY, token);
+        } else {
+          localStorage.removeItem(TOKEN_KEY);
+        }
 
-      if (user) {
-        localStorage.setItem(USER_KEY, JSON.stringify(user));
-      } else {
-        localStorage.removeItem(USER_KEY);
+        if (user) {
+          localStorage.setItem(USER_KEY, JSON.stringify(user));
+        } else {
+          localStorage.removeItem(USER_KEY);
+        }
       }
     },
     logout(state) {
@@ -50,15 +61,19 @@ const authSlice = createSlice({
       state.role = null;
       state.isAuthenticated = false;
       state.status = "idle";
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
+      if (typeof window !== "undefined") {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+      }
     },
     updateUserRole(state, action) {
       const newRole = action.payload;
       if (state.user) {
         state.user.role = newRole;
         state.role = newRole;
-        localStorage.setItem(USER_KEY, JSON.stringify(state.user));
+        if (typeof window !== "undefined") {
+          localStorage.setItem(USER_KEY, JSON.stringify(state.user));
+        }
       }
     },
   },

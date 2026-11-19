@@ -5,7 +5,8 @@ const rawBaseQuery = fetchBaseQuery({
   baseUrl: "/",
   prepareHeaders: (headers, { getState }) => {
     const stateToken = getState()?.auth?.token;
-    const token = stateToken || localStorage.getItem("ats_auth_token");
+    const token =
+      stateToken || (typeof window !== "undefined" ? localStorage.getItem("ats_auth_token") : null);
 
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
@@ -27,6 +28,6 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Jobs", "Candidates", "Users", "Auth", "Applications"],
+  tagTypes: ["Jobs", "Candidates", "Users", "Auth", "Applications", "Interviews"],
   endpoints: () => ({}),
 });

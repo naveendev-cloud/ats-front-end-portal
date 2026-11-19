@@ -1,23 +1,25 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{js,jsx}"],
+  content: ["./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
         brand: {
-          50: "#EFF6FF",
-          100: "#DBEAFE",
-          200: "#BFDBFE",
-          300: "#93C5FD",
-          400: "#60A5FA",
-          500: "#3B82F6",
-          600: "#2563EB",
-          700: "#1D4ED8",
-          800: "#1E40AF",
-          900: "#1E3A8A",
-          950: "#172554",
+          DEFAULT: "#2F5BEA",
+          50: "#EFF4FE",
+          100: "#DBE6FD",
+          200: "#BFD3FB",
+          300: "#93B7F8",
+          400: "#6195F3",
+          500: "#2F5BEA",
+          600: "#2548BC",
+          700: "#1C368E",
+          800: "#13245E",
+          900: "#0A1331",
         },
         surface: {
+          DEFAULT: "#FFFFFF",
+          muted: "#F5F6F8",
           50: "#F8FAFC",
           100: "#F1F5F9",
           200: "#E2E8F0",
@@ -27,7 +29,10 @@ export default {
           600: "#475569",
           700: "#334155",
           800: "#1E293B",
-          900: "#0F172A",
+          900: "#1A1A1A",
+        },
+        border: {
+          DEFAULT: "#E3E5E8",
         },
       },
     },
