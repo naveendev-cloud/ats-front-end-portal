@@ -103,8 +103,10 @@ export default function CareersPage() {
     <div className="space-y-6">
       {/* Title Block matching PDF Page 1 */}
       <div className="space-y-2">
-        <h1 className="text-4xl font-bold text-gray-900 tracking-tight">Open roles at Suffescom</h1>
-        <p className="text-base text-gray-500 font-normal">
+        <h1 className="text-4xl font-bold text-surface-900 tracking-tight">
+          Open roles at Suffescom
+        </h1>
+        <p className="text-base text-surface-500 font-normal">
           Find a role and apply in a few minutes. No account needed.
         </p>
       </div>
@@ -112,7 +114,7 @@ export default function CareersPage() {
       {/* 4 Filter Inputs matching PDF Page 1 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
         <div>
-          <label className="block text-xs font-normal text-gray-800 mb-1.5">Search roles</label>
+          <label className="block text-xs font-normal text-surface-900 mb-1.5">Search roles</label>
           <Input
             placeholder="Senior Node.js developer"
             value={search}
@@ -121,11 +123,11 @@ export default function CareersPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-normal text-gray-800 mb-1.5">Department</label>
+          <label className="block text-xs font-normal text-surface-900 mb-1.5">Department</label>
           <select
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand"
+            className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-surface-900 focus:outline-none focus:ring-1 focus:ring-brand"
           >
             <option>All departments</option>
             <option>Engineering</option>
@@ -135,11 +137,11 @@ export default function CareersPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-normal text-gray-800 mb-1.5">Location</label>
+          <label className="block text-xs font-normal text-surface-900 mb-1.5">Location</label>
           <select
             value={location}
             onChange={(e) => setLocation(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand"
+            className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-surface-900 focus:outline-none focus:ring-1 focus:ring-brand"
           >
             <option>All locations</option>
             <option>Remote</option>
@@ -149,11 +151,11 @@ export default function CareersPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-normal text-gray-800 mb-1.5">Type</label>
+          <label className="block text-xs font-normal text-surface-900 mb-1.5">Type</label>
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand"
+            className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-surface-900 focus:outline-none focus:ring-1 focus:ring-brand"
           >
             <option>All types</option>
             <option>Full-time</option>
@@ -163,35 +165,35 @@ export default function CareersPage() {
       </div>
 
       {/* Count label */}
-      <div className="text-xs font-normal text-gray-500 pt-2">{filtered.length} open roles</div>
+      <div className="text-xs font-normal text-surface-500 pt-2">{filtered.length} open roles</div>
 
       {/* 2-Column Grid matching PDF Page 1 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {filtered.map((job) => (
           <Card
             key={job.id}
-            className="p-6 border border-gray-200 rounded-xl bg-white flex flex-col justify-between space-y-4 hover:border-gray-300 transition-colors"
+            className="p-6 border border-border rounded-xl bg-white flex flex-col justify-between space-y-4 hover:border-surface-300 transition-colors"
           >
             <div className="space-y-2">
               <div>
-                <span className="inline-block bg-gray-100 text-gray-600 px-2.5 py-1 text-xs rounded-md font-normal">
+                <span className="inline-block bg-surface-100 text-surface-500 px-2.5 py-1 text-xs rounded-md font-normal">
                   {job.category}
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-gray-900 leading-tight">{job.title}</h2>
-              <p className="text-sm text-gray-500 font-normal">
+              <h2 className="text-lg font-bold text-surface-900 leading-tight">{job.title}</h2>
+              <p className="text-sm text-surface-500 font-normal">
                 {job.location} · {job.type} · {job.experience}
               </p>
-              <p className="text-sm text-gray-600 pt-1 leading-relaxed">{job.description}</p>
+              <p className="text-sm text-surface-700 pt-1 leading-relaxed">{job.description}</p>
             </div>
 
             <div className="flex items-center justify-between pt-3">
-              <span className="text-xs text-gray-400">{job.posted}</span>
+              <span className="text-xs text-surface-400">{job.posted}</span>
               <Link href={ROUTES.JOB_APPLY(job.slug)}>
                 <Button
                   variant="primary"
                   size="sm"
-                  className="bg-[#D92D20] hover:bg-[#B42318] text-white px-4 py-1.5 text-sm rounded-lg font-medium"
+                  className="px-4 py-1.5 text-sm rounded-lg font-medium"
                 >
                   View role
                 </Button>

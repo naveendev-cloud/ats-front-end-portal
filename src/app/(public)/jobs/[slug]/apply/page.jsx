@@ -94,36 +94,38 @@ export default function ApplicationFormPage() {
     .join(" ");
 
   return (
-    <div className="min-h-screen bg-white font-sans text-gray-900">
-      {/* Top red accent stripe matching PDF */}
-      <div className="h-1 bg-[#D92D20] w-full" />
+    <div className="min-h-screen bg-white font-sans text-surface-900">
+      {/* Top brand accent stripe (#2F5BEA) */}
+      <div className="h-1 bg-brand w-full" />
 
       {/* Header matching PDF Page 2 */}
-      <header className="h-16 border-b border-gray-200 px-6 md:px-12 flex items-center justify-between">
+      <header className="h-16 border-b border-border px-6 md:px-12 flex items-center justify-between">
         <Link
           href={ROUTES.CAREERS}
-          className="text-sm font-normal text-gray-800 hover:text-black transition-colors"
+          className="text-sm font-normal text-surface-900 hover:text-brand transition-colors"
         >
           Back to roles
         </Link>
-        <span className="font-bold text-gray-900 text-lg tracking-tight">Suffescom</span>
+        <span className="font-bold text-surface-900 text-lg tracking-tight">Suffescom</span>
       </header>
 
       {/* Main Single Column Form Container */}
       <main className="max-w-md mx-auto px-4 py-8">
         <div className="space-y-1 mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 tracking-tight leading-snug">
+          <h1 className="text-2xl font-bold text-surface-900 tracking-tight leading-snug">
             Apply for {displayTitle}
           </h1>
-          <p className="text-sm text-gray-500 font-normal">Remote · Full-time · About 3 minutes</p>
+          <p className="text-sm text-surface-500 font-normal">
+            Remote · Full-time · About 3 minutes
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Section: Your details */}
           <div className="space-y-4">
-            <h2 className="text-base font-bold text-gray-900">Your details</h2>
+            <h2 className="text-base font-bold text-surface-900">Your details</h2>
             <div>
-              <label className="block text-xs font-medium text-gray-900 mb-1.5">Full name</label>
+              <label className="block text-xs font-medium text-surface-900 mb-1.5">Full name</label>
               <Input
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -131,7 +133,7 @@ export default function ApplicationFormPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-900 mb-1.5">Email</label>
+              <label className="block text-xs font-medium text-surface-900 mb-1.5">Email</label>
               <Input
                 type="email"
                 placeholder="name@example.com"
@@ -141,7 +143,7 @@ export default function ApplicationFormPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-900 mb-1.5">Phone</label>
+              <label className="block text-xs font-medium text-surface-900 mb-1.5">Phone</label>
               <Input
                 type="tel"
                 value={formData.phone}
@@ -153,32 +155,32 @@ export default function ApplicationFormPage() {
 
           {/* Section: Resume */}
           <div className="space-y-2 pt-1">
-            <h2 className="text-base font-bold text-gray-900">Resume</h2>
-            <label className="block text-xs font-medium text-gray-900">Upload your resume</label>
-            <div className="border border-dashed border-gray-300 rounded-lg p-3 bg-gray-50/50 flex items-center">
+            <h2 className="text-base font-bold text-surface-900">Resume</h2>
+            <label className="block text-xs font-medium text-surface-900">Upload your resume</label>
+            <div className="border border-dashed border-border rounded-lg p-3 bg-surface-50/50 flex items-center">
               <input
                 type="file"
                 accept=".pdf,.docx,.doc"
                 onChange={handleFileChange}
-                className="text-xs text-gray-600 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border file:border-gray-300 file:text-xs file:font-medium file:bg-white file:text-gray-800 hover:file:bg-gray-50 cursor-pointer"
+                className="text-xs text-surface-500 file:mr-3 file:py-1 file:px-3 file:rounded-md file:border file:border-border file:text-xs file:font-medium file:bg-white file:text-surface-900 hover:file:bg-surface-50 cursor-pointer"
                 aria-label="Upload resume file"
               />
             </div>
-            <p className="text-xs text-gray-400">PDF or DOCX, up to 5 MB.</p>
+            <p className="text-xs text-surface-400">PDF or DOCX, up to 5 MB.</p>
             {fileError && <p className="text-xs text-red-600">{fileError}</p>}
           </div>
 
           {/* Section: Experience */}
           <div className="space-y-4 pt-1">
-            <h2 className="text-base font-bold text-gray-900">Experience</h2>
+            <h2 className="text-base font-bold text-surface-900">Experience</h2>
             <div>
-              <label className="block text-xs font-medium text-gray-900 mb-1.5">
+              <label className="block text-xs font-medium text-surface-900 mb-1.5">
                 Total experience
               </label>
               <select
                 value={formData.total_exp}
                 onChange={(e) => setFormData({ ...formData, total_exp: e.target.value })}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand"
+                className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-surface-900 focus:outline-none focus:ring-1 focus:ring-brand"
               >
                 <option value="">Select years</option>
                 <option value="1-2">1 to 2 years</option>
@@ -189,7 +191,7 @@ export default function ApplicationFormPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-900 mb-1.5">
+              <label className="block text-xs font-medium text-surface-900 mb-1.5">
                 Current company (optional)
               </label>
               <Input
@@ -199,13 +201,13 @@ export default function ApplicationFormPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-900 mb-1.5">
+              <label className="block text-xs font-medium text-surface-900 mb-1.5">
                 Notice period
               </label>
               <select
                 value={formData.notice_period}
                 onChange={(e) => setFormData({ ...formData, notice_period: e.target.value })}
-                className="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand"
+                className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-surface-900 focus:outline-none focus:ring-1 focus:ring-brand"
               >
                 <option value="">Select notice period</option>
                 <option value="Immediate">Immediate</option>
@@ -216,7 +218,7 @@ export default function ApplicationFormPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-900 mb-1.5">
+              <label className="block text-xs font-medium text-surface-900 mb-1.5">
                 Expected CTC (optional)
               </label>
               <Input
@@ -228,18 +230,18 @@ export default function ApplicationFormPage() {
 
           {/* Section: A few quick questions matching PDF Page 2 */}
           <div className="space-y-4 pt-1">
-            <h2 className="text-base font-bold text-gray-900">A few quick questions</h2>
+            <h2 className="text-base font-bold text-surface-900">A few quick questions</h2>
 
             <div>
-              <label className="block text-xs font-medium text-gray-900 mb-2">
+              <label className="block text-xs font-medium text-surface-900 mb-2">
                 Do you have 3 or more years of Node.js experience?
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label
                   className={`flex items-center gap-2 border rounded-lg px-3.5 py-2.5 text-sm cursor-pointer transition-colors ${
                     formData.node_experience === "yes"
-                      ? "border-gray-900 bg-gray-50 text-gray-900"
-                      : "border-gray-300 text-gray-800 hover:bg-gray-50"
+                      ? "border-brand bg-brand-50 text-brand-700 font-medium"
+                      : "border-border text-surface-900 hover:bg-surface-50"
                   }`}
                 >
                   <input
@@ -248,15 +250,15 @@ export default function ApplicationFormPage() {
                     value="yes"
                     checked={formData.node_experience === "yes"}
                     onChange={(e) => setFormData({ ...formData, node_experience: e.target.value })}
-                    className="accent-black h-4 w-4"
+                    className="accent-brand h-4 w-4"
                   />
                   <span>Yes</span>
                 </label>
                 <label
                   className={`flex items-center gap-2 border rounded-lg px-3.5 py-2.5 text-sm cursor-pointer transition-colors ${
                     formData.node_experience === "no"
-                      ? "border-gray-900 bg-gray-50 text-gray-900"
-                      : "border-gray-300 text-gray-800 hover:bg-gray-50"
+                      ? "border-brand bg-brand-50 text-brand-700 font-medium"
+                      : "border-border text-surface-900 hover:bg-surface-50"
                   }`}
                 >
                   <input
@@ -265,7 +267,7 @@ export default function ApplicationFormPage() {
                     value="no"
                     checked={formData.node_experience === "no"}
                     onChange={(e) => setFormData({ ...formData, node_experience: e.target.value })}
-                    className="accent-black h-4 w-4"
+                    className="accent-brand h-4 w-4"
                   />
                   <span>No</span>
                 </label>
@@ -273,15 +275,15 @@ export default function ApplicationFormPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-900 mb-2">
+              <label className="block text-xs font-medium text-surface-900 mb-2">
                 Can you join within 30 days?
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label
                   className={`flex items-center gap-2 border rounded-lg px-3.5 py-2.5 text-sm cursor-pointer transition-colors ${
                     formData.join_in_30_days === "yes"
-                      ? "border-gray-900 bg-gray-50 text-gray-900"
-                      : "border-gray-300 text-gray-800 hover:bg-gray-50"
+                      ? "border-brand bg-brand-50 text-brand-700 font-medium"
+                      : "border-border text-surface-900 hover:bg-surface-50"
                   }`}
                 >
                   <input
@@ -290,15 +292,15 @@ export default function ApplicationFormPage() {
                     value="yes"
                     checked={formData.join_in_30_days === "yes"}
                     onChange={(e) => setFormData({ ...formData, join_in_30_days: e.target.value })}
-                    className="accent-black h-4 w-4"
+                    className="accent-brand h-4 w-4"
                   />
                   <span>Yes</span>
                 </label>
                 <label
                   className={`flex items-center gap-2 border rounded-lg px-3.5 py-2.5 text-sm cursor-pointer transition-colors ${
                     formData.join_in_30_days === "no"
-                      ? "border-gray-900 bg-gray-50 text-gray-900"
-                      : "border-gray-300 text-gray-800 hover:bg-gray-50"
+                      ? "border-brand bg-brand-50 text-brand-700 font-medium"
+                      : "border-border text-surface-900 hover:bg-surface-50"
                   }`}
                 >
                   <input
@@ -307,7 +309,7 @@ export default function ApplicationFormPage() {
                     value="no"
                     checked={formData.join_in_30_days === "no"}
                     onChange={(e) => setFormData({ ...formData, join_in_30_days: e.target.value })}
-                    className="accent-black h-4 w-4"
+                    className="accent-brand h-4 w-4"
                   />
                   <span>No</span>
                 </label>
@@ -322,16 +324,16 @@ export default function ApplicationFormPage() {
               id="consent-check"
               checked={formData.consent}
               onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
-              className="mt-1 h-4 w-4 rounded border-gray-300 text-black focus:ring-black accent-black cursor-pointer"
+              className="mt-1 h-4 w-4 rounded border-border text-brand focus:ring-brand accent-brand cursor-pointer"
             />
             <label
               htmlFor="consent-check"
-              className="text-xs text-gray-700 leading-relaxed cursor-pointer"
+              className="text-xs text-surface-700 leading-relaxed cursor-pointer"
             >
               I agree that Suffescom may store my details to consider me for this role.{" "}
               <Link
                 href="#"
-                className="text-[#D92D20] underline hover:text-red-700 block sm:inline"
+                className="text-brand underline hover:text-brand-700 block sm:inline font-medium"
               >
                 Privacy policy
               </Link>
@@ -339,13 +341,13 @@ export default function ApplicationFormPage() {
           </div>
           {errors.consent && <p className="text-xs text-red-600">{errors.consent}</p>}
 
-          {/* Submit Button matching PDF Page 2: Solid Red Button */}
+          {/* Submit Button: Brand Blue Button (#2F5BEA) */}
           <div className="pt-2">
             <Button
               type="submit"
               variant="primary"
               size="lg"
-              className="w-full py-3 bg-[#D92D20] hover:bg-[#B42318] text-white text-sm font-medium rounded-lg"
+              className="w-full py-3 text-sm font-medium rounded-lg"
               isLoading={isSubmitting}
             >
               Submit application

@@ -4,8 +4,7 @@ import { ROUTES } from "@/constants/routes.constant";
 import { selectIsMobileSidebarOpen, setMobileSidebarOpen } from "@/store/slices/uiSlice";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useDispatch } from "react-redux";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -38,7 +37,7 @@ export default function Sidebar() {
             onClick={() => dispatch(setMobileSidebarOpen(false))}
             className={`block px-3.5 py-2 rounded-lg text-sm transition-colors ${
               isActive
-                ? "bg-brand-100 text-brand font-medium"
+                ? "bg-brand-50 text-brand font-medium"
                 : "text-surface-700 hover:bg-surface-100 hover:text-surface-900 font-normal"
             }`}
           >

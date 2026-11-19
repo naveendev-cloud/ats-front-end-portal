@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --brand: #e02b20;
-  --brand-light: #feeceb;
-  --text-primary: #111827;
+  --brand: #2f5bea;
+  --brand-light: #eff4fe;
+  --text-primary: #1a1a1a;
   --text-secondary: #5f6368;
   --surface: #ffffff;
-  --surface-muted: #f8f9fa;
-  --border: #e5e7eb;
+  --surface-muted: #f5f6f8;
+  --border: #e3e5e8;
   --success: #1e8e3e;
   --warning: #b06a00;
   --danger: #c5221f;

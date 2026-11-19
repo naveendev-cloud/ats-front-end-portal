@@ -24,7 +24,7 @@ export default function StaffLoginPage() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      router.replace(ROUTES.DASHBOARD);
+      router.replace(ROUTES.JOBS);
     }
   }, [isAuthenticated, router]);
 
@@ -43,7 +43,7 @@ export default function StaffLoginPage() {
 
     try {
       await login(formData).unwrap();
-      router.replace(ROUTES.DASHBOARD);
+      router.replace(ROUTES.JOBS);
     } catch (err) {
       const serverMsg =
         err?.data?.message || err?.data?.error?.message || "Invalid credentials or unauthorized.";
@@ -52,16 +52,16 @@ export default function StaffLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center bg-surface-muted px-4 py-12">
+    <div className="min-h-screen flex flex-col justify-center items-center bg-surface-muted px-4 py-12 font-sans">
       <div className="w-full max-w-md">
         {/* Brand Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-white font-bold text-2xl shadow-md mb-3">
+          <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-white font-bold text-2xl shadow-xs mb-3">
             S
           </div>
           <h1 className="text-2xl font-bold text-surface-900 tracking-tight">Suffescom ATS</h1>
           <p className="text-xs text-surface-500 mt-1">Staff Workspace & Recruitment Portal</p>
-          <div className="inline-flex items-center gap-1.5 mt-2.5 px-2.5 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-[11px] font-semibold">
+          <div className="inline-flex items-center gap-1.5 mt-2.5 px-2.5 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand text-[11px] font-semibold">
             <Shield className="w-3 h-3" />
             Internal Company Staff Only
           </div>

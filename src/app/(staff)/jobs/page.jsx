@@ -70,7 +70,7 @@ const PIPELINE_DATA = [
         meta: "6 yrs · Referral",
         badge: {
           text: "Interview Fri 10:30",
-          className: "bg-[#EFF8FF] text-[#175CD3]",
+          className: "bg-brand-50 text-brand",
         },
       },
       {
@@ -79,7 +79,7 @@ const PIPELINE_DATA = [
         meta: "5 yrs · Careers page",
         badge: {
           text: "Feedback pending",
-          className: "bg-[#FEF0C7] text-[#B54708]",
+          className: "bg-amber-50 text-amber-700",
         },
       },
     ],
@@ -96,7 +96,7 @@ const PIPELINE_DATA = [
         meta: "5 yrs · LinkedIn",
         badge: {
           text: "Tech feedback in",
-          className: "bg-[#ECFDF3] text-[#027A48]",
+          className: "bg-emerald-50 text-emerald-700",
         },
       },
     ],
@@ -113,7 +113,7 @@ const PIPELINE_DATA = [
         meta: "7 yrs · Referral",
         badge: {
           text: "Awaiting approval",
-          className: "bg-[#FEF0C7] text-[#B54708]",
+          className: "bg-amber-50 text-amber-700",
         },
       },
     ],
@@ -193,7 +193,7 @@ export default function PipelineBoardPage() {
       {/* Kanban Columns matching PDF Page 3 */}
       <div className="flex gap-4 overflow-x-auto pb-6 items-start">
         {PIPELINE_DATA.map((col) => (
-          <div key={col.id} className="w-60 shrink-0 bg-[#F0F2F5] rounded-xl p-3 space-y-3">
+          <div key={col.id} className="w-60 shrink-0 bg-surface-100 rounded-xl p-3 space-y-3">
             {/* Column Header */}
             <div className="flex items-center justify-between px-1">
               <span className="text-xs font-semibold text-surface-900">{col.name}</span>
@@ -231,7 +231,7 @@ export default function PipelineBoardPage() {
                   {card.stageTime && (
                     <div className="mt-2">
                       {card.stageTimeWarning ? (
-                        <span className="inline-block text-[11px] font-medium text-[#B54708] bg-[#FEF0C7] px-2 py-0.5 rounded">
+                        <span className="inline-block text-[11px] font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded">
                           {card.stageTime}
                         </span>
                       ) : (
