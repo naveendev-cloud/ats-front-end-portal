@@ -119,6 +119,33 @@ export const jobsApi = apiSlice.injectEndpoints({
       transformResponse: (response) => response.data,
       providesTags: ["Candidates"],
     }),
+
+    // 12. Public Careers: Get Published Jobs
+    getPublicJobs: builder.query({
+      query: (params) => ({
+        url: "/api/v1/jobs/public",
+        params,
+      }),
+      transformResponse: (response) => response.data,
+      providesTags: ["PublicJobs"],
+    }),
+
+    // 13. Public Careers: Get Single Job Details by Slug / ID
+    getPublicJobBySlug: builder.query({
+      query: (slug) => `/api/v1/jobs/public/${slug}`,
+      transformResponse: (response) => response.data,
+      providesTags: (_result, _error, slug) => [{ type: "PublicJobs", id: slug }],
+    }),
+
+    // 14. Public Careers: Submit Candidate Application
+    applyPublicJob: builder.mutation({
+      query: (body) => ({
+        url: "/api/v1/jobs/public/apply",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Jobs", "Applications", "Candidates", "PublicJobs"],
+    }),
   }),
 });
 
@@ -135,4 +162,7 @@ export const {
   useAddApplicationNoteMutation,
   useGetCandidateByIdQuery,
   useGetCandidatesQuery,
+  useGetPublicJobsQuery,
+  useGetPublicJobBySlugQuery,
+  useApplyPublicJobMutation,
 } = jobsApi;

@@ -1,3 +1,4 @@
+import { COMPANY_INFO } from "@/constants/company.constant";
 import { ROUTES } from "@/constants/routes.constant";
 import Link from "next/link";
 
@@ -34,13 +35,12 @@ export default function PublicLayout({ children }) {
         {children}
       </main>
 
-      {/* Public Footer matching PDF Page 1 */}
+      {/* Public Footer */}
       <footer className="border-t border-border py-8 px-6 md:px-12 text-xs text-surface-500">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>Suffescom Solutions · [COMPANY ADDRESS]</p>
-          <Link href="#" className="hover:text-surface-900 underline transition-colors">
-            Privacy policy
-          </Link>
+        <div className="max-w-6xl mx-auto flex items-center justify-center text-center">
+          <p>
+            {COMPANY_INFO.name} · {COMPANY_INFO.address}
+          </p>
         </div>
       </footer>
     </div>
