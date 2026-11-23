@@ -10,6 +10,7 @@ import {
   PIPELINE_STAGES,
 } from "@/constants/pipeline.constant";
 import { ROUTES } from "@/constants/routes.constant";
+import ResumeViewerModal from "@/features/candidates/components/ResumeViewerModal";
 import ScheduleInterviewModal from "@/features/interviews/components/ScheduleInterviewModal";
 import ScorecardModal from "@/features/interviews/components/ScorecardModal";
 import {
@@ -32,10 +33,12 @@ import {
   Clock,
   Download,
   ExternalLink,
+  Eye,
   FileCheck,
   FileText,
   Lock,
   Mail,
+  Maximize2,
   MessageSquare,
   Phone,
   Plus,
@@ -47,6 +50,7 @@ import {
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import { useSelector } from "react-redux";
 
 export default function CandidateDetailPage() {
   const params = useParams();
@@ -81,6 +85,27 @@ export default function CandidateDetailPage() {
       skip: !candidate?.applicationId,
     },
   );
+
+  // Resume State & Handler
+  const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
+  const token = useSelector(
+    (state) =>
+      state.auth?.token ||
+      (typeof window !== "undefined" ? localStorage.getItem("ats_auth_token") : ""),
+  );
+
+  const handleDownloadResume = () => {
+    if (!candidate?.id) return;
+    const downloadEndpoint = `/api/v1/candidates/${candidate.id}/resume?download=1${
+      token ? `&token=${encodeURIComponent(token)}` : ""
+    }`;
+    const link = document.createElement("a");
+    link.href = downloadEndpoint;
+    link.download = `${candidate.name?.replace(/\s+/g, "_") || "Candidate"}_Resume.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const handleSaveNote = async () => {
     if (!noteText.trim() || !candidate?.applicationId) return;
@@ -386,23 +411,37 @@ export default function CandidateDetailPage() {
             {/* Card: Resume preview shortcut */}
             <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
               <h2 className="text-base font-bold text-surface-900">Candidate Resume</h2>
-              <div className="border border-dashed border-border rounded-xl h-44 bg-surface-50/50 flex flex-col items-center justify-center p-4 text-center">
-                <FileText className="w-8 h-8 text-surface-400 mb-2" />
-                <span className="text-xs font-semibold text-surface-700">
+              <button
+                type="button"
+                onClick={() => setIsResumeModalOpen(true)}
+                className="w-full border border-dashed border-border rounded-xl h-44 bg-surface-50/50 flex flex-col items-center justify-center p-4 text-center cursor-pointer hover:bg-surface-100/60 transition-colors group"
+                title="Click to preview resume in modal"
+              >
+                <FileText className="w-8 h-8 text-surface-400 group-hover:text-brand transition-colors mb-2" />
+                <span className="text-xs font-semibold text-surface-700 group-hover:text-brand transition-colors">
                   {candidate.name.replace(/\s+/g, "_")}_Resume.pdf
                 </span>
-                <span className="text-[11px] text-surface-400 mt-0.5">Secure S3 Document</span>
-              </div>
-              <div className="flex items-center justify-between pt-1 text-xs">
-                <span className="text-surface-500 font-normal">PDF &bull; 1.4 MB</span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("Resume")}
-                  className="inline-flex items-center gap-1 text-brand font-semibold hover:underline cursor-pointer"
+                <span className="text-[11px] text-surface-400 mt-0.5">Click to view in modal</span>
+              </button>
+              <div className="flex items-center gap-2 pt-1 text-xs">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsResumeModalOpen(true)}
+                  className="flex-1 text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <span>Open Full Resume</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>View CV</span>
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleDownloadResume}
+                  className="flex-1 text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download</span>
+                </Button>
               </div>
             </Card>
 
@@ -466,14 +505,63 @@ export default function CandidateDetailPage() {
 
             <div className="flex items-center gap-2.5">
               <Button
+                variant="outline"
+                size="md"
+                onClick={() => setIsResumeModalOpen(true)}
+                className="text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>View CV in Modal</span>
+              </Button>
+
+              <Button
                 variant="primary"
                 size="md"
-                onClick={() => alert("Downloading resume from secure S3 bucket...")}
+                onClick={handleDownloadResume}
                 className="text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Resume</span>
               </Button>
+            </div>
+          </Card>
+
+          {/* Embedded Inline Resume Viewer Card */}
+          <Card className="p-5 border border-border rounded-xl bg-white space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-brand" />
+                <h3 className="text-sm font-bold text-surface-900">Document Viewer</h3>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsResumeModalOpen(true)}
+                  className="text-xs inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span>Fullscreen Modal</span>
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleDownloadResume}
+                  className="text-xs inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download</span>
+                </Button>
+              </div>
+            </div>
+            <div className="rounded-xl overflow-hidden border border-border bg-surface-50">
+              <iframe
+                src={`/api/v1/candidates/${candidate.id}/resume${
+                  token ? `?token=${encodeURIComponent(token)}` : ""
+                }`}
+                title={`${candidate.name} Resume`}
+                className="w-full h-[620px] bg-white"
+              />
             </div>
           </Card>
 
@@ -977,6 +1065,15 @@ export default function CandidateDetailPage() {
           refetchInterviews();
           refetchScorecards();
         }}
+      />
+
+      {/* Resume Viewer Modal */}
+      <ResumeViewerModal
+        isOpen={isResumeModalOpen}
+        onClose={() => setIsResumeModalOpen(false)}
+        candidateId={candidate?.id}
+        candidateName={candidate?.name}
+        resumeUrl={candidate?.resumeUrl}
       />
     </div>
   );

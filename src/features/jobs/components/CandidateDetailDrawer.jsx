@@ -3,6 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { DEFAULT_JOB_TITLE, STAGE_TRANSITION_MAP } from "@/constants/pipeline.constant";
+import ResumeViewerModal from "@/features/candidates/components/ResumeViewerModal";
 import {
   useAddApplicationNoteMutation,
   useGetCandidateByIdQuery,
@@ -15,6 +16,7 @@ import {
   Clock,
   Download,
   ExternalLink,
+  Eye,
   FileText,
   Lock,
   Mail,
@@ -27,11 +29,19 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useSelector } from "react-redux";
 
 export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("overview"); // overview | resume | notes | activity
   const [noteText, setNoteText] = useState("");
+  const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
+
+  const token = useSelector(
+    (state) =>
+      state.auth?.token ||
+      (typeof window !== "undefined" ? localStorage.getItem("ats_auth_token") : ""),
+  );
 
   const candidateLookupId = candidate?.candidateId || candidate?.id;
   const { data: dbCandidate } = useGetCandidateByIdQuery(candidateLookupId || "", {
@@ -62,6 +72,20 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
   const displayCandidate = {
     ...candidate,
     ...dbCandidate,
+  };
+
+  const handleDownloadResume = () => {
+    const candId = displayCandidate?.id || candidateLookupId;
+    if (!candId) return;
+    const downloadEndpoint = `/api/v1/candidates/${candId}/resume?download=1${
+      token ? `&token=${encodeURIComponent(token)}` : ""
+    }`;
+    const link = document.createElement("a");
+    link.href = downloadEndpoint;
+    link.download = `${displayCandidate?.name?.replace(/\s+/g, "_") || "Candidate"}_Resume.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const initials = displayCandidate.name
@@ -392,27 +416,37 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
                   </div>
                 </div>
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    alert("Downloading candidate resume from secure S3 presigned URL...")
-                  }
-                  className="text-xs font-semibold"
-                >
-                  <Download className="w-3.5 h-3.5 mr-1" />
-                  Download
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsResumeModalOpen(true)}
+                    className="text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View CV</span>
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={handleDownloadResume}
+                    className="text-xs font-semibold cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download</span>
+                  </Button>
+                </div>
               </div>
 
               {/* S3 Secure Preview Window */}
-              <div className="rounded-xl border border-border bg-surface-50 h-72 flex flex-col items-center justify-center p-6 text-center">
-                <FileText className="w-10 h-10 text-surface-300 mb-2" />
-                <p className="text-xs font-semibold text-surface-700">Resume Preview</p>
-                <p className="text-[11px] text-surface-400 max-w-xs mt-1">
-                  Private S3 file loaded with short-lived presigned URL per ATS security guardrail
-                  #3.
-                </p>
+              <div className="rounded-xl border border-border bg-surface-50 h-80 overflow-hidden relative shadow-2xs">
+                <iframe
+                  src={`/api/v1/candidates/${displayCandidate?.id || candidateLookupId}/resume${
+                    token ? `?token=${encodeURIComponent(token)}` : ""
+                  }`}
+                  title={`${displayCandidate?.name} Resume`}
+                  className="w-full h-full bg-white"
+                />
               </div>
             </div>
           )}
@@ -496,6 +530,14 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
           )}
         </div>
       </div>
+
+      <ResumeViewerModal
+        isOpen={isResumeModalOpen}
+        onClose={() => setIsResumeModalOpen(false)}
+        candidateId={displayCandidate?.id || candidateLookupId}
+        candidateName={displayCandidate?.name}
+        resumeUrl={displayCandidate?.resumeUrl}
+      />
     </div>,
     document.body,
   );
