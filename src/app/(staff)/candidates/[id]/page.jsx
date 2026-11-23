@@ -10,6 +10,12 @@ import {
   PIPELINE_STAGES,
 } from "@/constants/pipeline.constant";
 import { ROUTES } from "@/constants/routes.constant";
+import ScheduleInterviewModal from "@/features/interviews/components/ScheduleInterviewModal";
+import ScorecardModal from "@/features/interviews/components/ScorecardModal";
+import {
+  useGetApplicationFeedbackQuery,
+  useGetInterviewsByApplicationQuery,
+} from "@/store/api/interviewsApi";
 import {
   useAddApplicationNoteMutation,
   useGetCandidateByIdQuery,
@@ -32,7 +38,9 @@ import {
   Mail,
   MessageSquare,
   Phone,
+  Plus,
   ShieldCheck,
+  Star,
   User,
   Video,
 } from "lucide-react";
@@ -58,6 +66,21 @@ export default function CandidateDetailPage() {
 
   const [addNoteMutation, { isLoading: isAddingNote }] = useAddApplicationNoteMutation();
   const [moveStageMutation, { isLoading: isMovingStage }] = useMoveApplicationStageMutation();
+
+  // Interviews State & RTK Queries
+  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+  const [activeScorecardInterview, setActiveScorecardInterview] = useState(null);
+
+  const { data: interviewsList = [], refetch: refetchInterviews } =
+    useGetInterviewsByApplicationQuery(candidate?.applicationId, {
+      skip: !candidate?.applicationId,
+    });
+  const { data: scorecardsList = [], refetch: refetchScorecards } = useGetApplicationFeedbackQuery(
+    candidate?.applicationId,
+    {
+      skip: !candidate?.applicationId,
+    },
+  );
 
   const handleSaveNote = async () => {
     if (!noteText.trim() || !candidate?.applicationId) return;
@@ -240,6 +263,7 @@ export default function CandidateDetailPage() {
       <div className="border-b border-border flex items-center gap-6 text-xs font-semibold">
         {tabs.map((tab) => {
           let badgeCount = null;
+          if (tab === "Interviews") badgeCount = interviewsList.length;
           if (tab === "Notes") badgeCount = notesList.length;
           if (tab === "Activity") badgeCount = activitiesList.length;
 
@@ -537,94 +561,235 @@ export default function CandidateDetailPage() {
       {/* ========================================================================= */}
       {activeTab === "Interviews" && (
         <div className="space-y-6">
-          {/* Active / Next Round Status Card */}
-          <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-surface-900">
-                  {candidate.stage === "Tech round"
-                    ? "Technical Architecture & Coding Round"
-                    : candidate.stage === "HR round"
-                      ? "HR Culture & Leadership Evaluation"
-                      : candidate.stage === "Offer"
-                        ? "Offer Negotiation & Onboarding"
-                        : "Initial Screening Round"}
-                </h2>
-                <p className="text-xs text-surface-500 mt-0.5">
-                  Current evaluation stage for this candidate application
-                </p>
-              </div>
-              <Badge variant="brand" size="md">
-                {candidate.stage || "Applied"}
-              </Badge>
+          {/* Header Action Card */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-surface-900">
+                Scheduled Assessment Rounds ({interviewsList.length})
+              </h2>
+              <p className="text-xs text-surface-500 mt-0.5">
+                Manage upcoming interview rounds, video meeting rooms, and evaluator scorecards.
+              </p>
             </div>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setIsScheduleModalOpen(true)}
+              className="font-semibold cursor-pointer shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5 mr-1" />
+              Schedule Interview Round
+            </Button>
+          </div>
 
-            <div className="p-4 rounded-xl bg-surface-50 border border-border grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-              <div>
-                <span className="text-surface-400 block text-[11px] flex items-center gap-1">
-                  <Calendar className="w-3 h-3" />
-                  Scheduled Date & Time
-                </span>
-                <span className="font-semibold text-surface-900 mt-0.5 block">
-                  {candidate.stage === "Tech round"
-                    ? "Friday, 10:30 AM IST"
-                    : candidate.stage === "HR round"
-                      ? "Tuesday, 02:00 PM IST"
-                      : "Pending Schedule"}
-                </span>
-              </div>
+          {/* Active / Scheduled Interviews List */}
+          {interviewsList.length > 0 ? (
+            <div className="space-y-4">
+              {interviewsList.map((item) => {
+                const formattedTime = new Date(item.scheduledAt).toLocaleDateString("en-IN", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                });
 
-              <div>
-                <span className="text-surface-400 block text-[11px] flex items-center gap-1">
-                  <User className="w-3 h-3" />
-                  Interview Panel
-                </span>
-                <span className="font-semibold text-surface-900 mt-0.5 block">
-                  Tech Lead & Senior Staff Engineer
-                </span>
-              </div>
+                return (
+                  <Card
+                    key={item.id}
+                    className="p-6 border border-border rounded-xl bg-white space-y-4"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <Badge variant="brand" size="md">
+                          Round {item.round}
+                        </Badge>
+                        <h3 className="text-base font-bold text-surface-900">{item.title}</h3>
+                        <Badge
+                          variant={
+                            item.status === "completed"
+                              ? "accent"
+                              : item.status === "cancelled"
+                                ? "neutral"
+                                : "brand"
+                          }
+                          size="sm"
+                        >
+                          {item.status.toUpperCase()}
+                        </Badge>
+                      </div>
+                      <span className="text-xs text-surface-400">
+                        Duration: <strong>{item.durationMinutes} mins</strong>
+                      </span>
+                    </div>
 
-              <div>
-                <span className="text-surface-400 block text-[11px] flex items-center gap-1">
-                  <Video className="w-3 h-3" />
-                  Meeting Link
-                </span>
-                <a
-                  href="https://meet.google.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-brand hover:underline inline-flex items-center gap-1 mt-0.5"
-                >
-                  <span>Google Meet</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
+                    <div className="p-4 rounded-xl bg-surface-50 border border-border grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                      <div>
+                        <span className="text-surface-400 block text-[11px] flex items-center gap-1">
+                          <Calendar className="w-3 h-3 text-brand" />
+                          Scheduled Date & Time
+                        </span>
+                        <span className="font-semibold text-surface-900 mt-1 block">
+                          {formattedTime}
+                        </span>
+                      </div>
+
+                      <div>
+                        <span className="text-surface-400 block text-[11px] flex items-center gap-1">
+                          <User className="w-3 h-3 text-brand" />
+                          Assigned Interview Panel
+                        </span>
+                        <div className="flex flex-wrap gap-1 mt-1">
+                          {item.panelMembers?.length > 0 ? (
+                            item.panelMembers.map((p) => (
+                              <Badge key={p.id} variant="neutral" size="sm">
+                                {p.name} ({p.role})
+                              </Badge>
+                            ))
+                          ) : (
+                            <span className="text-surface-400">No panelist assigned</span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className="text-surface-400 block text-[11px] flex items-center gap-1">
+                          <Video className="w-3 h-3 text-brand" />
+                          Meeting Link
+                        </span>
+                        {item.meetingLink ? (
+                          <a
+                            href={item.meetingLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-brand hover:underline inline-flex items-center gap-1 mt-1"
+                          >
+                            <span>Google Meet</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        ) : (
+                          <span className="text-surface-400 mt-1 block">In-person meeting</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2">
+                      <span className="text-xs text-surface-500">
+                        Evaluations:{" "}
+                        <strong>{item.feedbackList?.length || 0} Scorecard(s) submitted</strong>
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {item.meetingLink && (
+                          <a
+                            href={item.meetingLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-border bg-white text-surface-800 hover:bg-surface-50 font-semibold transition-colors"
+                          >
+                            <Video className="w-3.5 h-3.5 text-brand" />
+                            Join Call
+                          </a>
+                        )}
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() =>
+                            setActiveScorecardInterview({
+                              id: item.id,
+                              candidateName: candidate.name,
+                              title: item.title,
+                            })
+                          }
+                          className="text-xs font-semibold"
+                        >
+                          <Star className="w-3.5 h-3.5 mr-1" />
+                          Submit Scorecard
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
             </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <span className="text-xs text-surface-500">
-                Stage SLA: <strong>Within 48 hours</strong>
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => alert("Reschedule interview dialog triggered")}
-                  className="text-xs"
-                >
-                  Reschedule
-                </Button>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => alert("Opening scorecard evaluation form...")}
-                  className="text-xs font-semibold"
-                >
-                  Submit Scorecard
-                </Button>
+          ) : (
+            <Card className="p-8 border border-border rounded-xl bg-white text-center space-y-3">
+              <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand flex items-center justify-center mx-auto">
+                <Calendar className="w-6 h-6" />
               </div>
-            </div>
-          </Card>
+              <h3 className="text-sm font-bold text-surface-900">
+                No Interview Rounds Scheduled Yet
+              </h3>
+              <p className="text-xs text-surface-500 max-w-sm mx-auto">
+                Schedule a technical, coding, or HR interview round with auto-generated meeting
+                rooms and panel members.
+              </p>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setIsScheduleModalOpen(true)}
+                className="mt-2"
+              >
+                <Plus className="w-3.5 h-3.5 mr-1" />
+                Schedule First Round
+              </Button>
+            </Card>
+          )}
+
+          {/* Submitted Scorecards Section */}
+          {scorecardsList.length > 0 && (
+            <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
+              <h3 className="text-sm font-bold text-surface-900 flex items-center gap-2">
+                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                <span>Submitted Scorecard Evaluations ({scorecardsList.length})</span>
+              </h3>
+
+              <div className="space-y-3">
+                {scorecardsList.map((fb) => (
+                  <div
+                    key={fb.id}
+                    className="p-4 rounded-xl bg-surface-50 border border-border space-y-2 text-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-surface-900">
+                          {fb.user?.name || "Evaluator"}
+                        </span>
+                        <Badge variant="neutral" size="sm">
+                          {fb.user?.role}
+                        </Badge>
+                        <Badge
+                          variant={
+                            fb.recommendation === "strong_hire"
+                              ? "accent"
+                              : fb.recommendation === "hire"
+                                ? "brand"
+                                : fb.recommendation === "hold"
+                                  ? "warning"
+                                  : "neutral"
+                          }
+                          size="sm"
+                        >
+                          {fb.recommendation?.replace("_", " ").toUpperCase()}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <Star
+                            key={s}
+                            className={`w-3.5 h-3.5 ${
+                              s <= fb.rating ? "fill-amber-400 text-amber-400" : "text-surface-300"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-surface-700 leading-relaxed">{fb.comments}</p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
 
           {/* Standard Evaluation Rubric */}
           <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
@@ -791,6 +956,28 @@ export default function CandidateDetailPage() {
           </div>
         </Card>
       )}
+
+      {/* Schedule Interview Modal */}
+      <ScheduleInterviewModal
+        isOpen={isScheduleModalOpen}
+        onClose={() => setIsScheduleModalOpen(false)}
+        candidate={candidate}
+        onSuccess={() => {
+          refetchInterviews();
+          refetchScorecards();
+        }}
+      />
+
+      {/* Submit Scorecard Modal */}
+      <ScorecardModal
+        isOpen={!!activeScorecardInterview}
+        onClose={() => setActiveScorecardInterview(null)}
+        interview={activeScorecardInterview}
+        onSuccess={() => {
+          refetchInterviews();
+          refetchScorecards();
+        }}
+      />
     </div>
   );
 }
