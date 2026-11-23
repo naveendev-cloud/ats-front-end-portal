@@ -12,6 +12,7 @@ import {
   MapPin,
   Plus,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Users,
 } from "lucide-react";
@@ -257,7 +258,23 @@ export default function JobsDirectory({
                   <span className="text-surface-400">in pipeline</span>
                 </div>
 
-                <span className="text-[11px] text-surface-400">Posted {job.posted}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectJob(job.id, "details");
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-surface-600 hover:text-brand px-2 py-1 rounded-md hover:bg-surface-100 transition-colors cursor-pointer"
+                    title="View & Edit Job Details & Screening Questions"
+                  >
+                    <SlidersHorizontal className="w-3 h-3 text-surface-400" />
+                    Details & Screening
+                  </button>
+
+                  <span className="text-[11px] text-surface-400">&bull;</span>
+                  <span className="text-[11px] text-surface-400">Posted {job.posted}</span>
+                </div>
               </div>
             </div>
           ))

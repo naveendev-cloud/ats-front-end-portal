@@ -39,6 +39,20 @@ export const jobsApi = apiSlice.injectEndpoints({
       invalidatesTags: ["Jobs"],
     }),
 
+    // 4b. Update Job Details & Screening Questions
+    updateJob: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/api/v1/jobs/${id}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        "Jobs",
+        { type: "Jobs", id },
+        { type: "Jobs", id: `pipeline-${id}` },
+      ],
+    }),
+
     // 5. Job Pipeline Kanban Board
     getJobPipeline: builder.query({
       query: (id) => `/api/v1/jobs/${id}/pipeline`,
@@ -112,6 +126,7 @@ export const {
   useGetJobsQuery,
   useGetJobByIdQuery,
   useCreateJobMutation,
+  useUpdateJobMutation,
   useUpdateJobStatusMutation,
   useGetJobPipelineQuery,
   useAddCandidateMutation,

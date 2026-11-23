@@ -10,6 +10,7 @@ import JobsDirectory from "@/features/jobs/components/JobsDirectory";
 import {
   useAddCandidateMutation,
   useCreateJobMutation,
+  useGetJobByIdQuery,
   useGetJobPipelineQuery,
   useGetJobsQuery,
 } from "@/store/api/jobsApi";
@@ -54,13 +55,27 @@ function JobsContent() {
 
   const pipeline = pipelineData?.pipeline || [];
 
+  // RTK Query: Full Job Details & Screening Questions
+  const { data: jobDetailsData, refetch: refetchJobDetails } = useGetJobByIdQuery(
+    selectedJobId || DEFAULT_JOB_ID,
+    {
+      skip: !selectedJobId,
+    },
+  );
+
+  const fullJob = jobDetailsData || activeJob;
+
   // RTK Mutations
   const [createJobMutation] = useCreateJobMutation();
   const [addCandidateMutation] = useAddCandidateMutation();
 
   // Navigation handlers
-  const handleSelectJob = (jobId) => {
-    router.push(`/jobs?jobId=${jobId}`);
+  const handleSelectJob = (jobId, tab = "pipeline") => {
+    if (tab === "details") {
+      router.push(`/jobs?jobId=${jobId}&tab=details`);
+    } else {
+      router.push(`/jobs?jobId=${jobId}`);
+    }
   };
 
   const handleBackToJobs = () => {
@@ -121,9 +136,12 @@ function JobsContent() {
       ) : (
         <JobPipelineBoard
           activeJob={activeJob}
+          fullJob={fullJob}
+          initialTab={searchParams.get("tab") || "pipeline"}
           pipeline={pipeline}
           onBack={handleBackToJobs}
           onOpenAddCandidate={() => setIsAddCandidateOpen(true)}
+          onRefetchJob={refetchJobDetails}
         />
       )}
 
