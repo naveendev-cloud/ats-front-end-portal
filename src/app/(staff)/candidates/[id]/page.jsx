@@ -45,6 +45,7 @@ import {
   ShieldCheck,
   Star,
   User,
+  Users,
   Video,
 } from "lucide-react";
 import Link from "next/link";
@@ -64,6 +65,7 @@ export default function CandidateDetailPage() {
     data: candidate,
     isLoading,
     error,
+    refetch: refetchCandidate,
   } = useGetCandidateByIdQuery(candidateId, {
     skip: !candidateId,
   });
@@ -240,6 +242,16 @@ export default function CandidateDetailPage() {
           </Button>
 
           <Button
+            variant="outline"
+            size="md"
+            onClick={() => setIsScheduleModalOpen(true)}
+            className="text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer text-brand border-brand/40 hover:bg-brand-50"
+          >
+            <Calendar className="w-3.5 h-3.5 text-brand" />
+            <span>Schedule Interview</span>
+          </Button>
+
+          <Button
             variant="primary"
             size="md"
             disabled={currentStageIndex >= stages.length - 1 || isMovingStage}
@@ -327,6 +339,73 @@ export default function CandidateDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column (col-span-2) */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Upcoming Assessment Interview Highlight Banner */}
+            {candidate.upcomingInterview ? (
+              <Card className="p-5 border border-brand/30 bg-brand-50/20 rounded-xl space-y-3 shadow-2xs">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Badge variant="brand" size="md">
+                      Round {candidate.upcomingInterview.round}
+                    </Badge>
+                    <h3 className="text-sm font-bold text-surface-900">
+                      {candidate.upcomingInterview.title}
+                    </h3>
+                    <Badge variant="accent" size="sm">
+                      {candidate.upcomingInterview.status.toUpperCase()}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {candidate.upcomingInterview.meetingLink && (
+                      <a
+                        href={candidate.upcomingInterview.meetingLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-brand text-white font-semibold hover:bg-brand-600 transition-colors shadow-2xs"
+                      >
+                        <Video className="w-3.5 h-3.5" />
+                        <span>Join Meeting</span>
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("Interviews")}
+                      className="text-xs text-brand font-semibold hover:underline px-2 py-1 cursor-pointer"
+                    >
+                      View Details &rarr;
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1 border-t border-brand/10">
+                  <div className="flex items-center gap-2 text-surface-700">
+                    <Clock className="w-3.5 h-3.5 text-brand" />
+                    <span>
+                      {new Date(candidate.upcomingInterview.scheduledAt).toLocaleDateString(
+                        "en-IN",
+                        {
+                          weekday: "short",
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        },
+                      )}{" "}
+                      ({candidate.upcomingInterview.durationMinutes} mins)
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-surface-700">
+                    <Users className="w-3.5 h-3.5 text-brand" />
+                    <span>
+                      Panel:{" "}
+                      {candidate.upcomingInterview.panelMembers?.map((p) => p.name).join(", ") ||
+                        "Assigned Staff"}
+                    </span>
+                  </div>
+                </div>
+              </Card>
+            ) : null}
+
             {/* Card: Basic & Professional Info */}
             <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
               <h2 className="text-base font-bold text-surface-900 flex items-center gap-2">
@@ -1051,8 +1130,10 @@ export default function CandidateDetailPage() {
         onClose={() => setIsScheduleModalOpen(false)}
         candidate={candidate}
         onSuccess={() => {
+          refetchCandidate();
           refetchInterviews();
           refetchScorecards();
+          setActiveTab("Interviews");
         }}
       />
 

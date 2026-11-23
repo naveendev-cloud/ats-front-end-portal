@@ -3,14 +3,21 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { useGetInterviewsQuery, useSubmitFeedbackMutation } from "@/store/api/interviewsApi";
-import { Calendar, CheckCircle2, Clock, Star, Users, Video } from "lucide-react";
+import ScheduleInterviewModal from "@/features/interviews/components/ScheduleInterviewModal";
+import {
+  useGetGoogleCalendarStatusQuery,
+  useGetInterviewsQuery,
+  useSubmitFeedbackMutation,
+} from "@/store/api/interviewsApi";
+import { Calendar, CheckCircle2, Clock, Plus, Star, Users, Video } from "lucide-react";
 import { useState } from "react";
 
 export default function StaffInterviewsPage() {
   const { data: interviews = [], isLoading, refetch } = useGetInterviewsQuery();
+  const { data: calendarStatus } = useGetGoogleCalendarStatusQuery();
   const [submitFeedbackMutation, { isLoading: isSubmitting }] = useSubmitFeedbackMutation();
 
+  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [activeScorecard, setActiveScorecard] = useState(null);
   const [rating, setRating] = useState(4);
   const [recommendation, setRecommendation] = useState("hire");
@@ -56,6 +63,33 @@ export default function StaffInterviewsPage() {
           <p className="text-xs text-surface-500 mt-1">
             Conduct scheduled candidate assessments, evaluate competencies, and submit feedback.
           </p>
+        </div>
+        <div className="flex items-center gap-2.5 shrink-0">
+          {calendarStatus?.connected ? (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Google Calendar Active</span>
+            </div>
+          ) : calendarStatus?.authUrl ? (
+            <a
+              href={calendarStatus.authUrl}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-white text-surface-700 hover:text-brand hover:border-brand/40 text-xs font-semibold transition-colors"
+              title="Connect corporate Google Calendar for automated meeting generation & attendee invites"
+            >
+              <Calendar className="w-3.5 h-3.5 text-brand" />
+              <span>Connect Google Calendar</span>
+            </a>
+          ) : null}
+
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setIsScheduleModalOpen(true)}
+            className="font-semibold cursor-pointer inline-flex items-center gap-1.5"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Schedule Interview</span>
+          </Button>
         </div>
       </div>
 
@@ -171,9 +205,18 @@ export default function StaffInterviewsPage() {
               </div>
               <h3 className="text-sm font-bold text-surface-900">No Scheduled Interviews Today</h3>
               <p className="text-xs text-surface-500 max-w-sm mx-auto">
-                Go to any Candidate profile page to schedule an assessment interview round with
-                auto-generated meeting links.
+                Schedule a technical, coding, or HR interview round with auto-generated meeting
+                rooms and panel members.
               </p>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setIsScheduleModalOpen(true)}
+                className="mt-2 font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Schedule First Interview</span>
+              </Button>
             </Card>
           )}
         </div>
@@ -287,6 +330,13 @@ export default function StaffInterviewsPage() {
           </Card>
         </div>
       </div>
+
+      {/* Schedule Interview Modal */}
+      <ScheduleInterviewModal
+        isOpen={isScheduleModalOpen}
+        onClose={() => setIsScheduleModalOpen(false)}
+        onSuccess={() => refetch()}
+      />
     </div>
   );
 }

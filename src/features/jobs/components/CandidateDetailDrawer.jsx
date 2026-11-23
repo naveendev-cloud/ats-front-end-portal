@@ -4,6 +4,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { DEFAULT_JOB_TITLE, STAGE_TRANSITION_MAP } from "@/constants/pipeline.constant";
 import ResumeViewerModal from "@/features/candidates/components/ResumeViewerModal";
+import ScheduleInterviewModal from "@/features/interviews/components/ScheduleInterviewModal";
 import {
   useAddApplicationNoteMutation,
   useGetCandidateByIdQuery,
@@ -36,6 +37,7 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
   const [activeTab, setActiveTab] = useState("overview"); // overview | resume | notes | activity
   const [noteText, setNoteText] = useState("");
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
+  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
 
   const token = useSelector(
     (state) =>
@@ -223,6 +225,15 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
               className="text-xs text-rose-600 hover:bg-rose-50 hover:border-rose-200 cursor-pointer"
             >
               Reject
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsScheduleModalOpen(true)}
+              className="text-xs font-semibold inline-flex items-center gap-1 cursor-pointer text-brand border-brand/40 hover:bg-brand-50"
+            >
+              <Calendar className="w-3.5 h-3.5 text-brand" />
+              <span>Schedule</span>
             </Button>
             <Button
               variant="primary"
@@ -537,6 +548,12 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
         candidateId={displayCandidate?.id || candidateLookupId}
         candidateName={displayCandidate?.name}
         resumeUrl={displayCandidate?.resumeUrl}
+      />
+
+      <ScheduleInterviewModal
+        isOpen={isScheduleModalOpen}
+        onClose={() => setIsScheduleModalOpen(false)}
+        candidate={displayCandidate || candidate}
       />
     </div>,
     document.body,

@@ -5,46 +5,61 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import {
   useGetAvailablePanelistsQuery,
+  useGetGoogleCalendarStatusQuery,
   useScheduleInterviewMutation,
 } from "@/store/api/interviewsApi";
-import { Calendar, Check, Clock, Link as LinkIcon, User, Users, Video, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useGetCandidatesQuery } from "@/store/api/jobsApi";
+import { Calendar, Check, ExternalLink, Users, Video, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
-export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onSuccess }) {
-  const [mounted, setMounted] = useState(false);
+function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
   const { data: panelists = [], isLoading: isLoadingPanelists } = useGetAvailablePanelistsQuery();
   const [scheduleInterview, { isLoading: isScheduling }] = useScheduleInterviewMutation();
+  const { data: calendarStatus } = useGetGoogleCalendarStatusQuery();
 
-  const [form, setForm] = useState({
-    title: "Technical Round 1",
-    round: 1,
-    mode: "video",
-    scheduledAt: "",
-    durationMinutes: 45,
-    linkType: "google_meet", // 'google_meet' | 'manual'
-    meetingLink: "",
-    panelUserIds: [],
-  });
+  const candidateId = candidate?.id || candidate?.candidateId;
 
-  const [errorMessage, setErrorMessage] = useState("");
+  // If candidate is not passed (e.g. opened from /interviews page), load candidates for selection
+  const { data: candidatesData, isLoading: isLoadingCandidates } = useGetCandidatesQuery(
+    undefined,
+    { skip: Boolean(candidateId) },
+  );
+  const candidates = useMemo(() => candidatesData || [], [candidatesData]);
 
-  useEffect(() => {
-    setMounted(true);
-    // Set default scheduledAt to tomorrow at 11:00 AM
+  const [selectedCandidateId, setSelectedCandidateId] = useState(() => candidateId || "");
+
+  const [form, setForm] = useState(() => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     tomorrow.setHours(11, 0, 0, 0);
     const tzOffset = tomorrow.getTimezoneOffset() * 60000;
     const localISOTime = new Date(tomorrow.getTime() - tzOffset).toISOString().slice(0, 16);
 
-    setForm((prev) => ({
-      ...prev,
+    return {
+      title: "Technical Round 1",
+      round: 1,
+      mode: "video",
       scheduledAt: localISOTime,
-    }));
-  }, []);
+      durationMinutes: 45,
+      linkType: "google_meet", // 'google_meet' | 'manual'
+      meetingLink: "",
+      panelUserIds: [],
+    };
+  });
 
-  if (!isOpen || !mounted) return null;
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const activeCandidate = useMemo(() => {
+    if (candidate) return candidate;
+    if (selectedCandidateId) {
+      const match = candidates.find((c) => c.id === selectedCandidateId);
+      if (match) return match;
+    }
+    return candidates.length > 0 ? candidates[0] : null;
+  }, [candidate, selectedCandidateId, candidates]);
+
+  const effectiveSelectedCandidateId = selectedCandidateId || activeCandidate?.id || "";
 
   const togglePanelist = (userId) => {
     setForm((prev) => {
@@ -72,10 +87,15 @@ export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onS
       return;
     }
 
-    const targetApplicationId = candidate?.applicationId || candidate?.applications?.[0]?.id;
+    const targetApplicationId =
+      activeCandidate?.applicationId ||
+      activeCandidate?.applications?.[0]?.id ||
+      (activeCandidate?.id?.startsWith("app-") ? activeCandidate.id : null);
 
     if (!targetApplicationId) {
-      setErrorMessage("No active application found for this candidate.");
+      setErrorMessage(
+        "No active job application found for this candidate. Please select a candidate with an active application.",
+      );
       return;
     }
 
@@ -99,11 +119,13 @@ export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onS
     }
   };
 
+  if (typeof document === "undefined") return null;
+
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
       <div className="bg-white rounded-2xl border border-border shadow-xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0 bg-surface-50/50">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand flex items-center justify-center">
               <Calendar className="w-4 h-4" />
@@ -113,9 +135,9 @@ export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onS
               <p className="text-[11px] text-surface-500">
                 Candidate:{" "}
                 <strong className="text-surface-700">
-                  {candidate?.name || "Selected Candidate"}
+                  {activeCandidate?.name || "Select Candidate"}
                 </strong>
-                {candidate?.email ? ` (${candidate.email})` : ""}
+                {activeCandidate?.email ? ` (${activeCandidate.email})` : ""}
               </p>
             </div>
           </div>
@@ -131,8 +153,34 @@ export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onS
         {/* Modal Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
           {errorMessage && (
-            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
               {errorMessage}
+            </div>
+          )}
+
+          {/* Candidate Dropdown when opened without preselected candidate */}
+          {!candidate && (
+            <div>
+              <label className="block text-xs font-semibold text-surface-900 mb-1">
+                Candidate Requisition <span className="text-rose-500">*</span>
+              </label>
+              {isLoadingCandidates ? (
+                <div className="text-surface-400 text-xs py-2">Loading candidates...</div>
+              ) : (
+                <select
+                  required
+                  className="w-full h-9 px-3 rounded-lg border border-border text-xs bg-white text-surface-900 focus:outline-brand focus:border-brand"
+                  value={effectiveSelectedCandidateId}
+                  onChange={(e) => setSelectedCandidateId(e.target.value)}
+                >
+                  <option value="">-- Select Candidate --</option>
+                  {candidates.map((cand) => (
+                    <option key={cand.id} value={cand.id}>
+                      {cand.name} - {cand.recentJob || "General Applicant"} ({cand.email})
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           )}
 
@@ -215,10 +263,49 @@ export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onS
 
           {/* Meeting Link Options */}
           <div className="p-3.5 rounded-xl bg-surface-50 border border-border space-y-2.5">
-            <label className="block text-xs font-bold text-surface-900 flex items-center gap-1.5">
-              <Video className="w-3.5 h-3.5 text-brand" />
-              <span>Meeting Link Generation</span>
-            </label>
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-bold text-surface-900 flex items-center gap-1.5">
+                <Video className="w-3.5 h-3.5 text-brand" />
+                <span>Meeting Link Generation</span>
+              </label>
+              <a
+                href="https://meet.google.com/new"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[11px] font-semibold text-brand hover:underline inline-flex items-center gap-1"
+                title="Launch Google Meet in a new tab to create an instant room"
+              >
+                <span>Create Meet Room</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+
+            {/* Google Calendar Automated Status */}
+            {calendarStatus?.connected ? (
+              <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between text-[11px]">
+                <div className="flex items-center gap-1.5 font-medium">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Google Calendar API Active ({calendarStatus.email})</span>
+                </div>
+                <span className="text-[10px] text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-full font-semibold">
+                  Auto-invites & Google Meet
+                </span>
+              </div>
+            ) : calendarStatus?.authUrl ? (
+              <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 flex items-center justify-between text-[11px]">
+                <div className="flex items-center gap-1.5 font-medium">
+                  <Calendar className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <span>Automated Google Calendar & Meet Sync</span>
+                </div>
+                <a
+                  href={calendarStatus.authUrl}
+                  className="px-2.5 py-1 rounded-md bg-brand text-white font-semibold text-[11px] hover:bg-brand-600 transition-colors inline-flex items-center gap-1 shrink-0"
+                >
+                  <span>Connect Calendar</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            ) : null}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label
@@ -233,7 +320,7 @@ export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onS
                   {form.linkType === "google_meet" && <Check className="w-3 h-3 text-brand" />}
                 </div>
                 <span className="text-[10px] text-surface-500">
-                  Auto-generates Google Meet link via Calendar API
+                  Auto-generates Google Meet room code
                 </span>
                 <input
                   type="radio"
@@ -257,7 +344,7 @@ export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onS
                   {form.linkType === "manual" && <Check className="w-3 h-3 text-brand" />}
                 </div>
                 <span className="text-[10px] text-surface-500">
-                  Paste your existing Google Meet URL
+                  Paste your active Google Meet link
                 </span>
                 <input
                   type="radio"
@@ -361,7 +448,7 @@ export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onS
               variant="primary"
               size="sm"
               disabled={isScheduling}
-              className="font-semibold"
+              className="font-semibold cursor-pointer"
             >
               {isScheduling ? "Scheduling..." : "Schedule Interview Session"}
             </Button>
@@ -370,5 +457,17 @@ export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onS
       </div>
     </div>,
     document.body,
+  );
+}
+
+export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onSuccess }) {
+  if (!isOpen) return null;
+
+  return (
+    <ScheduleInterviewModalContent
+      onClose={onClose}
+      candidate={candidate}
+      onSuccess={onSuccess}
+    />
   );
 }

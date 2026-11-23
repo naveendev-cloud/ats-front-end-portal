@@ -78,6 +78,18 @@ export const interviewsApi = apiSlice.injectEndpoints({
       transformResponse: (response) => response.data,
       providesTags: ["Interviews"],
     }),
+
+    // 10. Google Calendar Status & Connect
+    getGoogleCalendarStatus: builder.query({
+      query: () => "/api/v1/interviews/google/status",
+      transformResponse: (response) => response.data,
+      providesTags: ["Interviews"],
+    }),
+
+    getGoogleCalendarAuthUrl: builder.query({
+      query: () => "/api/v1/interviews/google/auth-url",
+      transformResponse: (response) => response.data,
+    }),
   }),
 });
 
@@ -91,4 +103,6 @@ export const {
   useCancelInterviewMutation,
   useSubmitFeedbackMutation,
   useGetApplicationFeedbackQuery,
+  useGetGoogleCalendarStatusQuery,
+  useGetGoogleCalendarAuthUrlQuery,
 } = interviewsApi;
