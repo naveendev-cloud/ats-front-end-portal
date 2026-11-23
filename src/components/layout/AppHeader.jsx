@@ -76,7 +76,7 @@ export default function AppHeader() {
                 {user.name}
               </span>
               <span
-                className={`inline-block px-1.5 py-0.2 rounded text-[10px] font-semibold border ${roleInfo.badgeClass}`}
+                className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium border ${roleInfo.badgeClass}`}
               >
                 {roleInfo.label}
               </span>

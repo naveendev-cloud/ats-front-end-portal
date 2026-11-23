@@ -45,15 +45,15 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl border border-border shadow-xl max-w-lg w-full overflow-hidden">
+      <div className="bg-white rounded-xl border border-border shadow-xl max-w-lg w-full overflow-hidden">
         <div className="px-6 py-4 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-surface-100 text-surface-700 flex items-center justify-center">
               <UserPlus className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-surface-900">Add Candidate to Pipeline</h2>
-              <p className="text-[11px] text-surface-500">
+              <h2 className="text-sm font-semibold text-surface-900">Add candidate to pipeline</h2>
+              <p className="text-xs text-surface-500">
                 Position: <strong className="text-surface-700">{activeJob?.title}</strong>
               </p>
             </div>

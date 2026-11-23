@@ -29,8 +29,8 @@ export default function StaffCandidatesPage() {
     <div className="space-y-6 relative">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-surface-900 tracking-tight">
-            Candidates Directory
+          <h1 className="text-xl font-semibold text-surface-900">
+            Candidates directory
           </h1>
           <p className="text-xs text-surface-500 mt-1">
             Global talent pool with strict role-based CTC confidentiality enforcement.
@@ -38,7 +38,7 @@ export default function StaffCandidatesPage() {
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="neutral" size="md">
-            Total Candidates: {candidates.length}
+            Total candidates: {candidates.length}
           </Badge>
         </div>
       </div>
@@ -67,11 +67,11 @@ export default function StaffCandidatesPage() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border bg-surface-50 text-surface-600 font-semibold">
-                  <th className="p-3.5 pl-5">Candidate Name</th>
-                  <th className="p-3.5">Recent Job Requisition</th>
+                  <th className="p-3.5 pl-5">Candidate name</th>
+                  <th className="p-3.5">Recent requisition</th>
                   <th className="p-3.5">Experience</th>
-                  <th className="p-3.5">Compensation (Role Guarded)</th>
-                  <th className="p-3.5">Pipeline Stage</th>
+                  <th className="p-3.5">Compensation (guarded)</th>
+                  <th className="p-3.5">Pipeline stage</th>
                   <th className="p-3.5 pr-5 text-right">Action</th>
                 </tr>
               </thead>
@@ -88,9 +88,9 @@ export default function StaffCandidatesPage() {
                     }}
                     className="hover:bg-surface-50/80 transition-colors cursor-pointer"
                   >
-                    <td className="p-3.5 pl-5 font-bold text-surface-900">
+                    <td className="p-3.5 pl-5 font-semibold text-surface-900">
                       <div>{candidate.name}</div>
-                      <div className="text-[11px] font-normal text-surface-400">
+                      <div className="text-xs font-normal text-surface-400">
                         {candidate.email} &bull; {candidate.currentCompany}
                       </div>
                     </td>
@@ -156,24 +156,24 @@ export default function StaffCandidatesPage() {
                 {/* Stage & Full Page Link */}
                 <div className="flex items-center justify-between bg-surface-50 p-4 rounded-xl border border-border">
                   <div>
-                    <span className="text-[11px] text-surface-400 block mb-0.5">Current Stage</span>
-                    <div className="flex items-center gap-1.5 font-bold text-surface-900">
+                    <span className="text-xs text-surface-400 block mb-0.5">Current stage</span>
+                    <div className="flex items-center gap-1.5 font-semibold text-surface-900">
                       <UserCheck className="w-4 h-4 text-brand" />
                       <span>{selectedCandidate.recentStage}</span>
                     </div>
                   </div>
                   <Link
                     href={`/candidates/${selectedCandidate.id}`}
-                    className="px-3 py-1.5 rounded-lg bg-brand text-white text-xs font-semibold hover:bg-brand-600 transition-colors"
+                    className="px-3 py-1.5 rounded-lg bg-brand text-white text-xs font-medium hover:bg-brand-600 transition-colors"
                   >
-                    Open Full Profile ↗
+                    Open full profile
                   </Link>
                 </div>
 
                 {/* Profile Details */}
                 <div className="space-y-3">
-                  <h3 className="font-bold text-surface-900 border-b border-border pb-1.5">
-                    Contact & Company
+                  <h3 className="font-semibold text-surface-900 border-b border-border pb-1.5">
+                    Contact & company
                   </h3>
                   <div className="grid grid-cols-2 gap-3 text-surface-600">
                     <div>

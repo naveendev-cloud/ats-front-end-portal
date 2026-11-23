@@ -5,7 +5,7 @@ import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import { ROUTES } from "@/constants/routes.constant";
 import { useGetPublicJobsQuery } from "@/store/api/jobsApi";
-import { Briefcase, Building, Clock, MapPin, Search, Sparkles } from "lucide-react";
+import { Briefcase, Building, Clock, MapPin, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -55,11 +55,8 @@ export default function CareersPage() {
     <div className="space-y-8">
       {/* Hero Header */}
       <div className="space-y-3 pt-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand/20 text-brand text-xs font-semibold">
-          <Sparkles className="w-3.5 h-3.5" />
-          Careers at Suffescom
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-surface-900 tracking-tight">
+        <p className="text-xs font-medium text-brand uppercase tracking-wider">Careers at Suffescom</p>
+        <h1 className="text-3xl sm:text-4xl font-semibold text-surface-900">
           Join our world-class engineering team
         </h1>
         <p className="text-sm sm:text-base text-surface-500 font-normal max-w-2xl leading-relaxed">
@@ -69,7 +66,7 @@ export default function CareersPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 rounded-2xl border border-border bg-white shadow-2xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 rounded-xl border border-border bg-white shadow-2xs">
         <div>
           <label className="block text-xs font-semibold text-surface-700 mb-1.5">
             Search roles or skills
@@ -182,14 +179,14 @@ export default function CareersPage() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-brand-50 text-brand">
+                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-md bg-brand-50 text-brand">
                       {job.category || job.department || "Engineering"}
                     </span>
-                    <span className="text-[11px] text-surface-400 font-medium">{job.posted}</span>
+                    <span className="text-xs text-surface-400 font-normal">{job.posted}</span>
                   </div>
 
                   <Link href={targetUrl} className="block">
-                    <h2 className="text-lg font-bold text-surface-900 leading-tight group-hover:text-brand transition-colors">
+                    <h2 className="text-base font-semibold text-surface-900 leading-snug group-hover:text-brand transition-colors">
                       {job.title}
                     </h2>
                   </Link>
@@ -213,13 +210,13 @@ export default function CareersPage() {
                       {job.mustHaveSkills.slice(0, 4).map((skill) => (
                         <span
                           key={skill}
-                          className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-surface-100 text-surface-700"
+                          className="text-xs font-medium px-2 py-0.5 rounded-md bg-surface-100 text-surface-700"
                         >
                           {skill}
                         </span>
                       ))}
                       {job.mustHaveSkills.length > 4 && (
-                        <span className="text-[10px] text-surface-400 self-center">
+                        <span className="text-xs text-surface-400 self-center">
                           +{job.mustHaveSkills.length - 4} more
                         </span>
                       )}
@@ -232,7 +229,7 @@ export default function CareersPage() {
                 </div>
 
                 <div className="flex items-center justify-between pt-3 border-t border-border/70">
-                  <span className="text-[11px] text-surface-400">
+                  <span className="text-xs text-surface-400">
                     {job.questionsCount > 0
                       ? `${job.questionsCount} screening questions`
                       : "Direct application"}
@@ -242,9 +239,9 @@ export default function CareersPage() {
                     <Button
                       variant="primary"
                       size="sm"
-                      className="px-4 py-1.5 text-xs rounded-lg font-semibold cursor-pointer"
+                      className="px-4 py-1.5 text-xs rounded-lg font-medium cursor-pointer"
                     >
-                      View Role & Apply
+                      View role & apply
                     </Button>
                   </Link>
                 </div>

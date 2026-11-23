@@ -214,11 +214,11 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-surface-600 hover:text-brand transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Candidates Pipeline
+          Back to pipeline
         </button>
 
-        <span className="text-[11px] text-surface-400">
-          Job Requisition Settings &middot;{" "}
+        <span className="text-xs text-surface-400">
+          Job requisition settings &middot;{" "}
           <strong className="text-surface-700">{form.title || job?.title}</strong>
         </span>
       </div>
@@ -229,7 +229,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             <span className="font-semibold">
-              Job requisition and screening questions updated successfully!
+              Job requisition and screening questions updated successfully
             </span>
           </div>
           <button
@@ -593,11 +593,11 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
           <div className="rounded-2xl border border-border bg-white p-5 shadow-2xs space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-sm font-bold text-surface-900 flex items-center gap-1.5">
+                <h3 className="text-sm font-semibold text-surface-900 flex items-center gap-1.5">
                   <HelpCircle className="w-4 h-4 text-brand" />
-                  Screening Questions
+                  Screening questions
                 </h3>
-                <p className="text-[11px] text-surface-500 mt-0.5">
+                <p className="text-xs text-surface-500 mt-0.5">
                   Screen applicants and set knockout rules for automated flagging.
                 </p>
               </div>
@@ -612,7 +612,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                 <div className="text-center py-6 border border-dashed border-border rounded-xl">
                   <HelpCircle className="w-6 h-6 text-surface-300 mx-auto mb-1.5" />
                   <p className="text-xs font-medium text-surface-500">No screening questions</p>
-                  <p className="text-[10px] text-surface-400 mt-0.5">
+                  <p className="text-xs text-surface-400 mt-0.5">
                     Click edit to add questions for applicants.
                   </p>
                 </div>
@@ -624,7 +624,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2">
-                        <span className="w-5 h-5 rounded-full bg-brand/10 text-brand font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-5 h-5 rounded-md bg-surface-100 text-surface-700 font-medium font-mono text-xs flex items-center justify-center shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
                         <p className="text-xs font-semibold text-surface-900 leading-snug">
@@ -644,23 +644,23 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10px]">
-                      <span className="px-2 py-0.5 rounded bg-surface-200 text-surface-700 font-medium">
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+                      <span className="px-2 py-0.5 rounded-md bg-surface-100 text-surface-700 font-medium text-xs">
                         {q.type === "yes_no"
-                          ? "Yes/No Question"
+                          ? "Yes/no question"
                           : q.type === "text"
-                            ? "Text Response"
+                            ? "Text response"
                             : q.type}
                       </span>
 
                       {q.isKnockout ? (
-                        <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/70 font-medium flex items-center gap-1 text-xs">
                           <AlertCircle className="w-3 h-3 text-amber-600" />
-                          Knockout Rule (Expected: {q.expectedAnswer || "Yes"})
+                          Knockout rule (Expected: {q.expectedAnswer || "Yes"})
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded bg-surface-100 text-surface-500">
-                          Standard Question
+                        <span className="px-2 py-0.5 rounded-md bg-surface-100 text-surface-500 text-xs">
+                          Standard question
                         </span>
                       )}
 
@@ -668,9 +668,9 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                         <button
                           type="button"
                           onClick={() => handleToggleKnockout(idx)}
-                          className="text-brand hover:underline font-semibold ml-auto cursor-pointer"
+                          className="text-brand hover:underline font-medium ml-auto cursor-pointer text-xs"
                         >
-                          {q.isKnockout ? "Unset Knockout" : "Set Knockout"}
+                          {q.isKnockout ? "Unset knockout" : "Set knockout"}
                         </button>
                       )}
                     </div>
@@ -682,8 +682,8 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
             {/* Add New Question Section (When in editing mode) */}
             {isEditing && (
               <div className="pt-3 border-t border-border space-y-3">
-                <span className="text-xs font-bold text-surface-900 block">
-                  Add Screening Question
+                <span className="text-xs font-semibold text-surface-900 block">
+                  Add screening question
                 </span>
 
                 <textarea
@@ -696,8 +696,8 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <label className="block text-[10px] font-medium text-surface-600 mb-0.5">
-                      Question Type
+                    <label className="block text-xs font-medium text-surface-600 mb-0.5">
+                      Question type
                     </label>
                     <select
                       value={newQuestionType}
@@ -711,8 +711,8 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
 
                   {newQuestionType === "yes_no" && (
                     <div>
-                      <label className="block text-[10px] font-medium text-surface-600 mb-0.5">
-                        Expected Answer
+                      <label className="block text-xs font-medium text-surface-600 mb-0.5">
+                        Expected answer
                       </label>
                       <select
                         value={newQuestionExpected}
@@ -734,7 +734,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                       onChange={(e) => setNewQuestionKnockout(e.target.checked)}
                       className="rounded border-border text-brand focus:ring-brand"
                     />
-                    <span className="font-semibold text-amber-800">Knockout Question</span>
+                    <span className="font-medium text-amber-800">Knockout question</span>
                   </label>
 
                   <Button
@@ -743,10 +743,10 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                     size="sm"
                     onClick={handleAddQuestion}
                     disabled={!newQuestionText.trim()}
-                    className="text-xs font-semibold cursor-pointer"
+                    className="text-xs font-medium cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5 mr-1" />
-                    Add Question
+                    Add question
                   </Button>
                 </div>
               </div>
@@ -754,12 +754,12 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
           </div>
 
           {/* Card: Pipeline Stages Reference */}
-          <div className="rounded-2xl border border-border bg-white p-5 shadow-2xs space-y-3">
-            <h3 className="text-sm font-bold text-surface-900 flex items-center gap-1.5">
+          <div className="rounded-xl border border-border bg-white p-5 shadow-2xs space-y-3">
+            <h3 className="text-sm font-semibold text-surface-900 flex items-center gap-1.5">
               <Layers className="w-4 h-4 text-brand" />
-              Standard ATS Pipeline
+              Standard ATS pipeline
             </h3>
-            <p className="text-[11px] text-surface-500">
+            <p className="text-xs text-surface-500">
               Applications for this requisition flow through the standard 5-stage evaluation:
             </p>
 
@@ -775,11 +775,11 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                   key={s.stage}
                   className="flex items-center gap-2.5 text-xs p-2 rounded-lg bg-surface-50 border border-border/60"
                 >
-                  <span className="w-5 h-5 rounded-full bg-brand/10 text-brand font-bold text-[10px] flex items-center justify-center shrink-0">
+                  <span className="w-5 h-5 rounded-md bg-surface-100 text-surface-700 font-medium font-mono text-xs flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
                   <span className="font-semibold text-surface-800">{s.stage}</span>
-                  <span className="text-[11px] text-surface-400 ml-auto">{s.desc}</span>
+                  <span className="text-xs text-surface-400 ml-auto">{s.desc}</span>
                 </div>
               ))}
             </div>

@@ -104,7 +104,7 @@ export default function Sidebar() {
   const renderUserCard = () => (
     <div className="p-3.5 border-t border-border bg-surface-50/60 shrink-0">
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="h-8 w-8 rounded-full bg-brand-100 text-brand font-bold text-xs flex items-center justify-center shrink-0 border border-brand-200">
+        <div className="h-8 w-8 rounded-full bg-surface-100 text-surface-700 font-medium text-xs flex items-center justify-center shrink-0 border border-border">
           {user?.name?.[0]?.toUpperCase() || "U"}
         </div>
         <div className="min-w-0 flex-1">
@@ -113,7 +113,7 @@ export default function Sidebar() {
           </p>
           <div className="mt-0.5">
             <span
-              className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold border ${roleInfo.badgeClass}`}
+              className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium border ${roleInfo.badgeClass}`}
             >
               {roleInfo.label}
             </span>
@@ -130,10 +130,10 @@ export default function Sidebar() {
         {/* Brand header */}
         <div className="h-14 px-5 flex items-center border-b border-border/60 shrink-0">
           <Link href={ROUTES.JOBS} className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-lg bg-brand text-white font-bold text-sm flex items-center justify-center shadow-xs">
+            <div className="h-7 w-7 rounded-md bg-brand text-white font-semibold text-sm flex items-center justify-center shadow-xs">
               S
             </div>
-            <span className="font-bold text-surface-900 text-sm tracking-tight">Suffescom ATS</span>
+            <span className="font-semibold text-surface-900 text-sm">Suffescom ATS</span>
           </Link>
         </div>
 
@@ -156,10 +156,10 @@ export default function Sidebar() {
           <div className="relative flex-1 flex flex-col max-w-xs w-full bg-white border-r border-border z-50">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="h-7 w-7 rounded-lg bg-brand text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                <div className="h-7 w-7 rounded-md bg-brand text-white font-semibold text-sm flex items-center justify-center shadow-xs">
                   S
                 </div>
-                <span className="font-bold text-sm text-surface-900">Suffescom ATS</span>
+                <span className="font-semibold text-sm text-surface-900">Suffescom ATS</span>
               </div>
             </div>
             <div className="flex-1 overflow-y-auto">{renderNavLinks()}</div>

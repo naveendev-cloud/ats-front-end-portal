@@ -57,8 +57,8 @@ export default function StaffInterviewsPage() {
       {/* Page Title */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-surface-900 tracking-tight">
-            Interviews & Scorecards
+          <h1 className="text-xl font-semibold text-surface-900">
+            Interviews & scorecards
           </h1>
           <p className="text-xs text-surface-500 mt-1">
             Conduct scheduled candidate assessments, evaluate competencies, and submit feedback.
@@ -67,8 +67,8 @@ export default function StaffInterviewsPage() {
         <div className="flex items-center gap-2.5 shrink-0">
           {calendarStatus?.connected ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Google Calendar Active</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span>Google Calendar active</span>
             </div>
           ) : calendarStatus?.authUrl ? (
             <a
@@ -138,17 +138,17 @@ export default function StaffInterviewsPage() {
                               : "brand"
                         }
                       >
-                        {item.status.toUpperCase()}
+                        {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
                       </Badge>
                       {item.feedbackCount > 0 && (
-                        <span className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                        <span className="text-xs text-emerald-700 font-medium flex items-center gap-1 font-mono tabular-nums">
                           <CheckCircle2 className="w-3 h-3" />
-                          Feedback In ({item.feedbackCount})
+                          Feedback submitted ({item.feedbackCount})
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-base font-bold text-surface-900">{item.candidateName}</h3>
+                    <h3 className="text-base font-semibold text-surface-900">{item.candidateName}</h3>
                     <p className="text-xs text-surface-500">
                       Position: <strong className="text-surface-700">{item.jobTitle}</strong>
                     </p>
@@ -160,7 +160,7 @@ export default function StaffInterviewsPage() {
                       </span>
                       <span className="flex items-center gap-1">
                         <Video className="w-3.5 h-3.5 text-surface-400" />
-                        {item.mode.toUpperCase()}
+                        {item.mode}
                       </span>
                       {item.panelMembers?.length > 0 && (
                         <span className="flex items-center gap-1 text-surface-600">
@@ -236,7 +236,7 @@ export default function StaffInterviewsPage() {
             {submitSuccess && (
               <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Scorecard feedback saved successfully!</span>
+                <span>Scorecard feedback saved successfully</span>
               </div>
             )}
 
@@ -249,8 +249,8 @@ export default function StaffInterviewsPage() {
             {activeScorecard ? (
               <form onSubmit={handleSubmitScorecard} className="space-y-4 text-xs">
                 <div className="p-2.5 rounded-lg bg-surface-50 border border-border space-y-0.5">
-                  <div className="font-bold text-surface-900">{activeScorecard.title}</div>
-                  <div className="text-[11px] text-surface-500">
+                  <div className="font-semibold text-surface-900">{activeScorecard.title}</div>
+                  <div className="text-xs text-surface-500">
                     Position: {activeScorecard.jobTitle}
                   </div>
                 </div>

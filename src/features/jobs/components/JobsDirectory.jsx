@@ -46,7 +46,7 @@ export default function JobsDirectory({
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-surface-900 tracking-tight">Jobs & Pipelines</h1>
+          <h1 className="text-2xl font-semibold text-surface-900">Jobs & Pipelines</h1>
           <p className="text-xs text-surface-500 mt-1">
             Manage active job requisitions, hiring pipelines, and applicant workflows across
             departments.
@@ -57,55 +57,55 @@ export default function JobsDirectory({
           variant="primary"
           size="md"
           onClick={onOpenAddJob}
-          className="shadow-2xs text-xs font-semibold cursor-pointer"
+          className="shadow-2xs text-xs font-medium cursor-pointer"
         >
           <Plus className="w-4 h-4 mr-1.5" />
-          Add Job
+          Add job
         </Button>
       </div>
 
       {/* Quick Metrics Ribbon */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="rounded-xl border border-border bg-white p-3.5 shadow-2xs">
-          <span className="text-xs font-medium text-surface-500 block">Active Openings</span>
+          <span className="text-xs font-medium text-surface-500 block">Active openings</span>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-xl font-bold text-surface-900">
+            <span className="text-xl font-medium font-mono tabular-nums text-surface-900">
               {jobs.filter((j) => j.status === "Active").length}
             </span>
-            <span className="text-[11px] text-surface-400">positions</span>
+            <span className="text-xs text-surface-400">positions</span>
           </div>
         </div>
 
         <div className="rounded-xl border border-border bg-white p-3.5 shadow-2xs">
-          <span className="text-xs font-medium text-surface-500 block">Total in Pipelines</span>
+          <span className="text-xs font-medium text-surface-500 block">Total in pipelines</span>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-xl font-bold text-brand">
+            <span className="text-xl font-medium font-mono tabular-nums text-brand">
               {jobs.reduce((acc, j) => acc + (j.activeCandidates || 0), 0)}
             </span>
-            <span className="text-[11px] text-surface-400">candidates</span>
+            <span className="text-xs text-surface-400">candidates</span>
           </div>
         </div>
 
         <div className="rounded-xl border border-border bg-white p-3.5 shadow-2xs">
-          <span className="text-xs font-medium text-surface-500 block">Total Openings Count</span>
+          <span className="text-xs font-medium text-surface-500 block">Total vacancies</span>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-xl font-bold text-surface-900">
+            <span className="text-xl font-medium font-mono tabular-nums text-surface-900">
               {jobs.reduce((acc, j) => acc + (j.openings || 1), 0)}
             </span>
-            <span className="text-[11px] text-surface-400">vacancies</span>
+            <span className="text-xs text-surface-400">openings</span>
           </div>
         </div>
 
         <div className="rounded-xl border border-border bg-white p-3.5 shadow-2xs">
-          <span className="text-xs font-medium text-surface-500 block">Interviews Active</span>
+          <span className="text-xs font-medium text-surface-500 block">Interviews scheduled</span>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-xl font-bold text-amber-700">
+            <span className="text-xl font-medium font-mono tabular-nums text-surface-900">
               {jobs.reduce(
                 (acc, j) => acc + (j.pipelineCounts?.tech || 0) + (j.pipelineCounts?.hr || 0),
                 0,
               )}
             </span>
-            <span className="text-[11px] text-surface-400">scheduled</span>
+            <span className="text-xs text-surface-400">scheduled</span>
           </div>
         </div>
       </div>
@@ -238,13 +238,13 @@ export default function JobsDirectory({
                   {job.mustHaveSkills.slice(0, 4).map((skill) => (
                     <span
                       key={skill}
-                      className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-surface-50 text-surface-600 border border-border"
+                      className="text-xs font-medium px-2 py-0.5 rounded-md bg-surface-50 text-surface-600 border border-border"
                     >
                       {skill}
                     </span>
                   ))}
                   {job.mustHaveSkills.length > 4 && (
-                    <span className="text-[10px] text-surface-400 self-center">
+                    <span className="text-xs text-surface-400 self-center font-mono tabular-nums">
                       +{job.mustHaveSkills.length - 4} more
                     </span>
                   )}
@@ -254,7 +254,7 @@ export default function JobsDirectory({
               {/* Pipeline summary pill breakdown */}
               <div className="mt-4 pt-3 border-t border-border/70 flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="font-semibold text-brand">{job.activeCandidates} Active</span>
+                  <span className="font-medium text-brand font-mono tabular-nums">{job.activeCandidates} Active</span>
                   <span className="text-surface-400">in pipeline</span>
                 </div>
 
@@ -265,15 +265,15 @@ export default function JobsDirectory({
                       e.stopPropagation();
                       onSelectJob(job.id, "details");
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-surface-600 hover:text-brand px-2 py-1 rounded-md hover:bg-surface-100 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-surface-600 hover:text-brand px-2 py-1 rounded-md hover:bg-surface-100 transition-colors cursor-pointer"
                     title="View & Edit Job Details & Screening Questions"
                   >
                     <SlidersHorizontal className="w-3 h-3 text-surface-400" />
-                    Details & Screening
+                    Details & screening
                   </button>
 
-                  <span className="text-[11px] text-surface-400">&bull;</span>
-                  <span className="text-[11px] text-surface-400">Posted {job.posted}</span>
+                  <span className="text-xs text-surface-400">&bull;</span>
+                  <span className="text-xs text-surface-400">Posted {job.posted}</span>
                 </div>
               </div>
             </div>

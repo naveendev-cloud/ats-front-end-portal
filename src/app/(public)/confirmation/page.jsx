@@ -19,8 +19,8 @@ function ConfirmationContent() {
       </div>
 
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold text-surface-900 tracking-tight">
-          Application Received!
+        <h1 className="text-2xl font-semibold text-surface-900">
+          Application submitted
         </h1>
         <p className="text-sm text-surface-500">
           Thank you for applying to Suffescom. We have received your application and resume.
@@ -29,14 +29,14 @@ function ConfirmationContent() {
 
       <Card className="p-6 text-left space-y-4 bg-white border-border">
         <div className="flex items-center justify-between border-b border-border pb-3">
-          <span className="text-xs text-surface-500 font-medium">Application Reference</span>
-          <span className="text-xs font-mono font-bold text-surface-900 bg-surface-100 px-2.5 py-1 rounded-md">
+          <span className="text-xs text-surface-500 font-medium">Application reference</span>
+          <span className="text-xs font-mono font-medium text-surface-900 bg-surface-100 px-2.5 py-1 rounded-md tabular-nums">
             {refNumber}
           </span>
         </div>
 
         <div className="space-y-3 pt-1">
-          <h2 className="text-xs font-bold text-surface-900">What Happens Next?</h2>
+          <h2 className="text-xs font-semibold text-surface-900">Next steps</h2>
           <div className="space-y-2.5 text-xs text-surface-600">
             <div className="flex items-start gap-2.5">
               <Mail className="w-4 h-4 text-brand shrink-0 mt-0.5" />
@@ -56,7 +56,7 @@ function ConfirmationContent() {
       <div>
         <Link href={ROUTES.CAREERS}>
           <Button variant="outline" size="md">
-            <span>Explore Other Openings</span>
+            <span>Explore other openings</span>
             <ArrowRight className="w-4 h-4 ml-1.5" />
           </Button>
         </Link>

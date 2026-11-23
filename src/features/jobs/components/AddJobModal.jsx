@@ -284,9 +284,9 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5" />
-            5. Knockout Questions
+            5. Knockout questions
             {form.screeningQuestions.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-full bg-brand-50 text-[10px] text-brand font-bold">
+              <span className="ml-1 px-2 py-0.5 rounded-md bg-brand-50 text-xs text-brand font-medium font-mono tabular-nums">
                 {form.screeningQuestions.length}
               </span>
             )}
@@ -505,8 +505,8 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
               {/* Must-have skills */}
               <div>
                 <label className="block text-xs font-semibold text-surface-900 mb-1">
-                  Must-Have Skills <span className="text-rose-500">*</span>
-                  <span className="text-[11px] font-normal text-surface-500 ml-1.5">
+                  Must-have skills <span className="text-rose-500">*</span>
+                  <span className="text-xs font-normal text-surface-500 ml-1.5">
                     (Candidates without these will be flagged for review)
                   </span>
                 </label>
@@ -540,7 +540,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                     form.mustHaveSkills.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 text-brand text-xs font-semibold border border-brand/20"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 text-brand text-xs font-medium border border-brand/20"
                       >
                         {skill}
                         <button
@@ -559,8 +559,8 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
               {/* Good-to-have skills */}
               <div>
                 <label className="block text-xs font-semibold text-surface-900 mb-1">
-                  Good-to-Have Skills
-                  <span className="text-[11px] font-normal text-surface-500 ml-1.5">
+                  Good-to-have skills
+                  <span className="text-xs font-normal text-surface-500 ml-1.5">
                     (Bonus points for candidates possessing these)
                   </span>
                 </label>
@@ -658,7 +658,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                     className="flex items-center justify-between p-3 rounded-xl border border-border bg-white shadow-2xs gap-3"
                   >
                     <div className="flex items-center gap-2 flex-1">
-                      <span className="w-5 h-5 rounded-full bg-surface-100 text-surface-600 text-[10px] font-bold flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-md bg-surface-100 text-surface-700 text-xs font-medium font-mono tabular-nums flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <span className="text-xs text-surface-900 font-medium">{q.question}</span>
@@ -666,11 +666,11 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
 
                     <div className="flex items-center gap-2 shrink-0">
                       {q.isKnockout ? (
-                        <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold border border-rose-200">
-                          Knockout Flag
+                        <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 text-xs font-medium border border-rose-200/60">
+                          Knockout flag
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-surface-100 text-surface-600 text-[10px] font-medium">
+                        <span className="px-2 py-0.5 rounded-md bg-surface-100 text-surface-600 text-xs font-medium border border-border/50">
                           Informational
                         </span>
                       )}
@@ -689,7 +689,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
               {/* Add New Question Bar */}
               <div className="p-3 bg-surface-50 rounded-xl border border-border space-y-3">
                 <label className="block text-xs font-semibold text-surface-900">
-                  Add New Screening Question
+                  Add screening question
                 </label>
                 <Input
                   placeholder="e.g. Do you have experience with Redis caching in production?"

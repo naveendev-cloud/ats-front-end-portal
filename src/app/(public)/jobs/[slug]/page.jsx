@@ -215,19 +215,19 @@ export default function JobDetailPage({ params }) {
           {copiedLink ? (
             <>
               <Check className="w-3.5 h-3.5 text-emerald-600" />
-              <span className="text-emerald-700">Link Copied!</span>
+              <span className="text-emerald-700">Link copied</span>
             </>
           ) : (
             <>
               <Share2 className="w-3.5 h-3.5 text-surface-500" />
-              <span>Share Position</span>
+              <span>Share position</span>
             </>
           )}
         </button>
       </div>
 
       {/* Hero Header Card */}
-      <div className="rounded-2xl border border-border bg-white p-6 sm:p-8 shadow-2xs space-y-4">
+      <div className="rounded-xl border border-border bg-white p-6 sm:p-8 shadow-2xs space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="brand">{job.category || job.department || "Engineering"}</Badge>
           <Badge variant="neutral">{job.type || "Full-time"}</Badge>
@@ -235,7 +235,7 @@ export default function JobDetailPage({ params }) {
           <span className="text-xs text-surface-500 font-medium">Posted {job.posted}</span>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-surface-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-surface-900">
           {job.title}
         </h1>
 
@@ -260,10 +260,10 @@ export default function JobDetailPage({ params }) {
         {/* LEFT COLUMN: Detailed Job Description & Requirements (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Card 1: Overview & Responsibilities */}
-          <div className="rounded-2xl border border-border bg-white p-6 sm:p-7 shadow-2xs space-y-4">
-            <h2 className="text-base font-bold text-surface-900 flex items-center gap-2">
+          <div className="rounded-xl border border-border bg-white p-6 sm:p-7 shadow-2xs space-y-4">
+            <h2 className="text-base font-semibold text-surface-900 flex items-center gap-2">
               <Briefcase className="w-4 h-4 text-brand" />
-              About the Role
+              About the role
             </h2>
             <div className="text-xs sm:text-sm text-surface-700 leading-relaxed whitespace-pre-line space-y-3">
               {job.description}
@@ -341,10 +341,10 @@ export default function JobDetailPage({ params }) {
               ].map((s) => (
                 <div
                   key={s.stage}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-surface-50 border border-border/60 text-xs"
+                  className="flex items-center justify-between p-2.5 rounded-lg bg-surface-50 border border-border/60 text-xs"
                 >
-                  <span className="font-semibold text-surface-900">{s.stage}</span>
-                  <span className="text-surface-500 text-[11px]">{s.desc}</span>
+                  <span className="font-medium text-surface-900">{s.stage}</span>
+                  <span className="text-surface-500 text-xs">{s.desc}</span>
                 </div>
               ))}
             </div>
@@ -353,10 +353,10 @@ export default function JobDetailPage({ params }) {
 
         {/* RIGHT COLUMN: Sticky Application Form (5 cols) */}
         <div className="lg:col-span-5 lg:sticky lg:top-6 space-y-4">
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-md space-y-5">
+          <div className="rounded-xl border border-border bg-white p-6 shadow-sm space-y-5">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-surface-900">Apply for this Position</h2>
+                <h2 className="text-base font-semibold text-surface-900">Apply for this position</h2>
                 <Badge variant="brand" size="sm">
                   Direct Apply
                 </Badge>
@@ -388,7 +388,7 @@ export default function JobDetailPage({ params }) {
                   className="w-full rounded-xl border border-border px-3.5 py-2.5 text-surface-900 placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                 />
                 {formErrors.name && (
-                  <span className="text-[11px] text-rose-600 mt-0.5 block">{formErrors.name}</span>
+                  <span className="text-xs text-rose-600 mt-0.5 block">{formErrors.name}</span>
                 )}
               </div>
 
@@ -407,7 +407,7 @@ export default function JobDetailPage({ params }) {
                     className="w-full rounded-xl border border-border px-3.5 py-2.5 text-surface-900 placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                   />
                   {formErrors.email && (
-                    <span className="text-[11px] text-rose-600 mt-0.5 block">
+                    <span className="text-xs text-rose-600 mt-0.5 block">
                       {formErrors.email}
                     </span>
                   )}
@@ -426,7 +426,7 @@ export default function JobDetailPage({ params }) {
                     className="w-full rounded-xl border border-border px-3.5 py-2.5 text-surface-900 placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
                   />
                   {formErrors.phone && (
-                    <span className="text-[11px] text-rose-600 mt-0.5 block">
+                    <span className="text-xs text-rose-600 mt-0.5 block">
                       {formErrors.phone}
                     </span>
                   )}
@@ -524,7 +524,7 @@ export default function JobDetailPage({ params }) {
                           <p className="font-semibold text-surface-900 text-xs truncate max-w-[200px]">
                             {selectedFile.name}
                           </p>
-                          <p className="text-[10px] text-surface-400">
+                          <p className="text-xs text-surface-400 font-mono tabular-nums">
                             {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
                           </p>
                         </div>
@@ -546,21 +546,21 @@ export default function JobDetailPage({ params }) {
                       <p className="font-semibold text-surface-700 text-xs">
                         Click or drag resume file here
                       </p>
-                      <p className="text-[10px] text-surface-400">PDF or DOCX, up to 5 MB</p>
+                      <p className="text-xs text-surface-400">PDF or DOCX, up to 5 MB</p>
                     </div>
                   )}
                 </div>
                 {fileError && (
-                  <span className="text-[11px] text-rose-600 mt-1 block">{fileError}</span>
+                  <span className="text-xs text-rose-600 mt-1 block">{fileError}</span>
                 )}
               </div>
 
               {/* Dynamic Screening Questions */}
               {job.screeningQuestions && job.screeningQuestions.length > 0 && (
                 <div className="pt-2 border-t border-border space-y-3">
-                  <span className="font-bold text-surface-900 block flex items-center gap-1.5">
+                  <span className="font-semibold text-surface-900 block flex items-center gap-1.5 text-xs">
                     <HelpCircle className="w-3.5 h-3.5 text-brand" />
-                    Screening Questions
+                    Screening questions
                   </span>
 
                   {job.screeningQuestions.map((q, idx) => (
@@ -620,13 +620,13 @@ export default function JobDetailPage({ params }) {
                     onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
                     className="rounded border-border text-brand focus:ring-brand mt-0.5"
                   />
-                  <span className="text-[11px] text-surface-600 leading-snug">
+                  <span className="text-xs text-surface-600 leading-snug">
                     I agree to allow Suffescom ATS to process my application and resume for hiring
                     evaluation.
                   </span>
                 </label>
                 {formErrors.consent && (
-                  <span className="text-[11px] text-rose-600 mt-1 block">{formErrors.consent}</span>
+                  <span className="text-xs text-rose-600 mt-1 block">{formErrors.consent}</span>
                 )}
               </div>
 
@@ -636,22 +636,22 @@ export default function JobDetailPage({ params }) {
                 variant="primary"
                 size="lg"
                 disabled={isSubmitting}
-                className="w-full text-xs font-semibold py-3 cursor-pointer shadow-md"
+                className="w-full text-xs font-medium py-2.5 cursor-pointer"
               >
                 {isSubmitting ? (
                   <div className="flex items-center justify-center gap-2">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Submitting Application...</span>
+                    <span>Submitting application...</span>
                   </div>
                 ) : (
                   <div className="flex items-center justify-center gap-1.5">
                     <Send className="w-3.5 h-3.5" />
-                    <span>Submit Application</span>
+                    <span>Submit application</span>
                   </div>
                 )}
               </Button>
 
-              <div className="flex items-center justify-center gap-1.5 text-[10px] text-surface-400 pt-1">
+              <div className="flex items-center justify-center gap-1.5 text-xs text-surface-400 pt-1">
                 <Lock className="w-3 h-3 text-surface-400" />
                 <span>Your application is encrypted and sent directly to HR.</span>
               </div>

@@ -64,8 +64,8 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
               <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-surface-900">Submit Candidate Scorecard</h2>
-              <p className="text-[11px] text-surface-500">
+              <h2 className="text-sm font-semibold text-surface-900">Submit candidate scorecard</h2>
+              <p className="text-xs text-surface-500">
                 {interview.candidateName || "Candidate"} &middot;{" "}
                 <strong className="text-surface-700">{interview.title}</strong>
               </p>
@@ -128,7 +128,7 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
                   key={opt.key}
                   type="button"
                   onClick={() => setRecommendation(opt.key)}
-                  className={`p-2 rounded-lg border text-center font-bold text-[11px] cursor-pointer transition-all ${
+                  className={`p-2 rounded-lg border text-center font-medium text-xs cursor-pointer transition-colors ${
                     recommendation === opt.key
                       ? "bg-brand text-white border-brand shadow-xs"
                       : "bg-surface-50 border-border text-surface-700 hover:bg-surface-100"
@@ -142,8 +142,8 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
 
           {/* Competency Rubric */}
           <div className="p-3.5 rounded-xl bg-surface-50 border border-border space-y-2.5">
-            <span className="block font-bold text-surface-900 text-xs">
-              Competency Rubric Scores
+            <span className="block font-semibold text-surface-900 text-xs">
+              Competency rubric scores
             </span>
             {[
               { key: "technicalKnowledge", label: "Technical Competence & Architecture" },
@@ -161,7 +161,7 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
                       key={score}
                       type="button"
                       onClick={() => setRubric({ ...rubric, [comp.key]: score })}
-                      className={`w-6 h-6 rounded-md text-[11px] font-bold cursor-pointer transition-colors ${
+                      className={`w-6 h-6 rounded-md text-xs font-medium font-mono tabular-nums cursor-pointer transition-colors ${
                         rubric[comp.key] === score
                           ? "bg-brand text-white"
                           : "bg-white border border-border text-surface-600 hover:bg-surface-100"

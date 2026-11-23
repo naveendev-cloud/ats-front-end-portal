@@ -18,7 +18,7 @@ export default function CandidatesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-surface-900 tracking-tight">Candidate Pipeline</h1>
+          <h1 className="text-xl font-semibold text-surface-900">Candidate Pipeline</h1>
           <p className="text-xs text-surface-500 mt-1">
             Track candidates across screening, interviews, and offer stages.
           </p>

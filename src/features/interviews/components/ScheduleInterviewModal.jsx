@@ -123,16 +123,16 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl border border-border shadow-xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-white rounded-xl border border-border shadow-xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0 bg-surface-50/50">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-brand-50 text-brand flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-surface-100 text-surface-700 flex items-center justify-center">
               <Calendar className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-surface-900">Schedule Assessment Interview</h2>
-              <p className="text-[11px] text-surface-500">
+              <h2 className="text-sm font-semibold text-surface-900">Schedule assessment interview</h2>
+              <p className="text-xs text-surface-500">
                 Candidate:{" "}
                 <strong className="text-surface-700">
                   {activeCandidate?.name || "Select Candidate"}
@@ -214,7 +214,7 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
 
           {/* Title Presets */}
           <div className="flex flex-wrap gap-1.5 items-center">
-            <span className="text-[11px] text-surface-400">Presets:</span>
+            <span className="text-xs text-surface-400">Presets:</span>
             {[
               "Technical Round 1",
               "System Design & Coding",
@@ -225,7 +225,7 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
                 key={preset}
                 type="button"
                 onClick={() => setForm({ ...form, title: preset })}
-                className="px-2 py-0.5 rounded-md bg-surface-100 hover:bg-surface-200 text-surface-700 text-[11px] transition-colors cursor-pointer"
+                className="px-2 py-0.5 rounded-md bg-surface-100 hover:bg-surface-200 text-surface-700 text-xs transition-colors cursor-pointer"
               >
                 {preset}
               </button>
@@ -264,44 +264,44 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
           {/* Meeting Link Options */}
           <div className="p-3.5 rounded-xl bg-surface-50 border border-border space-y-2.5">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold text-surface-900 flex items-center gap-1.5">
+              <label className="block text-xs font-semibold text-surface-900 flex items-center gap-1.5">
                 <Video className="w-3.5 h-3.5 text-brand" />
-                <span>Meeting Link Generation</span>
+                <span>Meeting link generation</span>
               </label>
               <a
                 href="https://meet.google.com/new"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[11px] font-semibold text-brand hover:underline inline-flex items-center gap-1"
+                className="text-xs font-medium text-brand hover:underline inline-flex items-center gap-1"
                 title="Launch Google Meet in a new tab to create an instant room"
               >
-                <span>Create Meet Room</span>
+                <span>Create Meet room</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
 
             {/* Google Calendar Automated Status */}
             {calendarStatus?.connected ? (
-              <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between text-[11px]">
+              <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1.5 font-medium">
                   <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Google Calendar API Active ({calendarStatus.email})</span>
+                  <span>Google Calendar API active ({calendarStatus.email})</span>
                 </div>
-                <span className="text-[10px] text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-full font-semibold">
+                <span className="text-xs text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md font-medium border border-emerald-200/60">
                   Auto-invites & Google Meet
                 </span>
               </div>
             ) : calendarStatus?.authUrl ? (
-              <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 flex items-center justify-between text-[11px]">
+              <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1.5 font-medium">
                   <Calendar className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                  <span>Automated Google Calendar & Meet Sync</span>
+                  <span>Automated Google Calendar & Meet sync</span>
                 </div>
                 <a
                   href={calendarStatus.authUrl}
-                  className="px-2.5 py-1 rounded-md bg-brand text-white font-semibold text-[11px] hover:bg-brand-600 transition-colors inline-flex items-center gap-1 shrink-0"
+                  className="px-2.5 py-1 rounded-md bg-brand text-white font-medium text-xs hover:bg-brand-600 transition-colors inline-flex items-center gap-1 shrink-0"
                 >
-                  <span>Connect Calendar</span>
+                  <span>Connect calendar</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
@@ -309,17 +309,17 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label
-                className={`p-2.5 rounded-lg border flex flex-col gap-0.5 cursor-pointer text-left transition-all ${
+                className={`p-2.5 rounded-lg border flex flex-col gap-0.5 cursor-pointer text-left transition-colors ${
                   form.linkType === "google_meet"
                     ? "bg-brand-50 border-brand text-brand"
                     : "bg-white border-border text-surface-700 hover:border-surface-300"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[11px]">Google Meet (Auto-Generate)</span>
+                  <span className="font-semibold text-xs">Google Meet (Auto-Generate)</span>
                   {form.linkType === "google_meet" && <Check className="w-3 h-3 text-brand" />}
                 </div>
-                <span className="text-[10px] text-surface-500">
+                <span className="text-xs text-surface-500">
                   Auto-generates Google Meet room code
                 </span>
                 <input
@@ -333,17 +333,17 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
               </label>
 
               <label
-                className={`p-2.5 rounded-lg border flex flex-col gap-0.5 cursor-pointer text-left transition-all ${
+                className={`p-2.5 rounded-lg border flex flex-col gap-0.5 cursor-pointer text-left transition-colors ${
                   form.linkType === "manual"
                     ? "bg-brand-50 border-brand text-brand"
                     : "bg-white border-border text-surface-700 hover:border-surface-300"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[11px]">Paste Custom Google Meet</span>
+                  <span className="font-semibold text-xs">Paste Custom Google Meet</span>
                   {form.linkType === "manual" && <Check className="w-3 h-3 text-brand" />}
                 </div>
-                <span className="text-[10px] text-surface-500">
+                <span className="text-xs text-surface-500">
                   Paste your active Google Meet link
                 </span>
                 <input
@@ -372,11 +372,11 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
           {/* Panel Interviewers Selection */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold text-surface-900 flex items-center gap-1.5">
+              <label className="block text-xs font-semibold text-surface-900 flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-surface-600" />
-                <span>Assign Interview Panel / Staff Members</span>
+                <span>Assign interview panel</span>
               </label>
-              <span className="text-[11px] text-surface-500">
+              <span className="text-xs text-surface-500 font-mono tabular-nums">
                 {form.panelUserIds.length} selected
               </span>
             </div>
@@ -402,7 +402,7 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
                     >
                       <div className="flex items-center gap-2">
                         <div
-                          className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${
                             isSelected ? "bg-brand text-white" : "bg-surface-200 text-surface-700"
                           }`}
                         >
@@ -410,7 +410,7 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
                         </div>
                         <div>
                           <div className="text-xs font-semibold text-surface-900">{user.name}</div>
-                          <div className="text-[10px] text-surface-400">{user.email}</div>
+                          <div className="text-xs text-surface-400">{user.email}</div>
                         </div>
                       </div>
                       <Badge

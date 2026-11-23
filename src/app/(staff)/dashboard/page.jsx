@@ -25,19 +25,18 @@ export default function StaffDashboardPage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-surface-900 tracking-tight">
-              Workspace Overview
+            <h1 className="text-xl font-semibold text-surface-900">
+              Workspace overview
             </h1>
             <p className="text-xs text-surface-500 mt-1">
-              Welcome, <strong>{user?.name || "Staff"}</strong>. Here is your team recruitment
-              summary.
+              Active recruitment status and candidate pipeline metrics.
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Link href={ROUTES.JOBS}>
               <Button variant="primary" size="md">
                 <Plus className="w-4 h-4 mr-1.5" />
-                Manage Requisitions
+                Manage requisitions
               </Button>
             </Link>
           </div>
@@ -50,14 +49,14 @@ export default function StaffDashboardPage() {
             return (
               <Card key={stat.label} className="p-5 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-surface-500">{stat.label}</span>
-                  <div className="h-8 w-8 rounded-lg bg-brand-50 text-brand flex items-center justify-center">
+                  <span className="text-xs font-medium text-surface-500">{stat.label}</span>
+                  <div className="h-8 w-8 rounded-lg bg-surface-100 text-surface-700 flex items-center justify-center">
                     <Icon className="w-4 h-4" />
                   </div>
                 </div>
                 <div className="mt-3">
-                  <div className="text-2xl font-bold text-surface-900">{stat.value}</div>
-                  <div className="text-[11px] text-surface-400 mt-1">{stat.change}</div>
+                  <div className="text-2xl font-semibold font-mono tabular-nums text-surface-900">{stat.value}</div>
+                  <div className="text-xs text-surface-400 mt-1">{stat.change}</div>
                 </div>
               </Card>
             );
@@ -66,7 +65,7 @@ export default function StaffDashboardPage() {
 
         {/* Recent Pipeline Activity */}
         <Card className="p-6">
-          <h2 className="text-sm font-bold text-surface-900 mb-3">Recent Candidate Activity</h2>
+          <h2 className="text-sm font-semibold text-surface-900 mb-3">Recent candidate activity</h2>
           <p className="text-xs text-surface-500">
             Candidates submitting applications through the careers portal will populate your
             pipeline board in real time.

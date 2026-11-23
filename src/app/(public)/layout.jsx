@@ -11,7 +11,7 @@ export default function PublicLayout({ children }) {
       {/* Public Header matching PDF Page 1 */}
       <header className="h-16 border-b border-border px-6 md:px-12 flex items-center justify-between">
         <Link href={ROUTES.CAREERS} className="flex items-center">
-          <span className="font-bold text-surface-900 text-lg tracking-tight">Suffescom</span>
+          <span className="font-semibold text-surface-900 text-base">Suffescom</span>
         </Link>
 
         <div className="flex items-center gap-6">

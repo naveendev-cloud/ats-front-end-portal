@@ -43,35 +43,35 @@ export default function StaffUsersPage() {
     switch (status) {
       case "active":
         return (
-          <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-[11px]">
+          <span className="inline-flex items-center gap-1 text-emerald-700 font-medium bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md text-xs">
             <UserCheck className="w-3 h-3 text-emerald-600" />
             Active
           </span>
         );
       case "pending":
         return (
-          <span className="inline-flex items-center gap-1 text-amber-700 font-semibold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded text-[11px] motion-safe:animate-pulse">
+          <span className="inline-flex items-center gap-1 text-amber-800 font-medium bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-md text-xs">
             <Clock className="w-3 h-3 text-amber-600" />
-            Pending Approval
+            Pending approval
           </span>
         );
       case "suspended":
         return (
-          <span className="inline-flex items-center gap-1 text-red-700 font-semibold bg-red-50 border border-red-200 px-2 py-0.5 rounded text-[11px]">
+          <span className="inline-flex items-center gap-1 text-red-700 font-medium bg-red-50 border border-red-200/70 px-2 py-0.5 rounded-md text-xs">
             <Ban className="w-3 h-3 text-red-600" />
             Suspended
           </span>
         );
       case "rejected":
         return (
-          <span className="inline-flex items-center gap-1 text-rose-700 font-semibold bg-rose-50 border border-rose-200 px-2 py-0.5 rounded text-[11px]">
+          <span className="inline-flex items-center gap-1 text-rose-700 font-medium bg-rose-50 border border-rose-200/70 px-2 py-0.5 rounded-md text-xs">
             <XCircle className="w-3 h-3 text-rose-600" />
             Rejected
           </span>
         );
       default:
         return (
-          <span className="text-surface-500 font-medium capitalize text-[11px]">{status}</span>
+          <span className="text-surface-500 font-medium capitalize text-xs">{status}</span>
         );
     }
   };
@@ -151,10 +151,9 @@ export default function StaffUsersPage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-surface-900 tracking-tight">Staff & Roles</h1>
+            <h1 className="text-xl font-semibold text-surface-900">Staff & Roles</h1>
             <p className="text-xs text-surface-500 mt-1">
-              Enterprise User Directory & RBAC Security Governance. Restrict unauthorized personal
-              emails and verify corporate SSO accounts.
+              Enterprise user directory and role-based permissions governance.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -177,7 +176,7 @@ export default function StaffUsersPage() {
             <button
               type="button"
               onClick={() => setFeedbackMsg(null)}
-              className="text-[11px] font-bold underline ml-2 cursor-pointer"
+              className="text-xs font-medium underline ml-2 cursor-pointer"
             >
               Dismiss
             </button>
@@ -186,18 +185,18 @@ export default function StaffUsersPage() {
 
         {/* Section 1: Pending Approvals Queue (Highlighted when users register via SSO) */}
         {pendingUsers.length > 0 && (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 space-y-3">
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-5 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="h-6 w-6 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">
+                <span className="h-6 w-6 rounded-md bg-amber-500 text-white flex items-center justify-center font-medium font-mono tabular-nums text-xs">
                   {pendingUsers.length}
                 </span>
-                <h2 className="text-sm font-bold text-amber-950">
-                  Pending Staff Verifications & Approvals
+                <h2 className="text-sm font-semibold text-amber-950">
+                  Pending staff verifications
                 </h2>
               </div>
-              <span className="text-[11px] text-amber-800 font-medium">
-                New SSO Sign-ins waiting for authorization
+              <span className="text-xs text-amber-800 font-medium">
+                New SSO sign-ins waiting for authorization
               </span>
             </div>
 
@@ -209,13 +208,13 @@ export default function StaffUsersPage() {
                 >
                   <div className="flex items-start justify-between">
                     <div>
-                      <h3 className="text-xs font-bold text-surface-900">{user.name}</h3>
-                      <p className="text-[11px] text-surface-500">{user.email}</p>
+                      <h3 className="text-xs font-semibold text-surface-900">{user.name}</h3>
+                      <p className="text-xs text-surface-500">{user.email}</p>
                     </div>
                     {getStatusBadge(user.status)}
                   </div>
 
-                  <div className="pt-2 border-t border-border flex items-center justify-between text-[11px]">
+                  <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
                     <span className="text-surface-600 font-medium">Approve as:</span>
                     <div className="flex items-center gap-1.5">
                       <Button
@@ -273,10 +272,10 @@ export default function StaffUsersPage() {
         {/* Section 2: All Active & Verified Staff Members */}
         <Card className="p-0 overflow-hidden">
           <div className="p-4 bg-surface-50/50 border-b border-border flex items-center justify-between">
-            <h2 className="text-xs font-bold text-surface-900">
-              Registered Staff Directory ({activeStaff.length})
+            <h2 className="text-xs font-semibold text-surface-900">
+              Registered staff directory ({activeStaff.length})
             </h2>
-            <span className="text-[11px] text-surface-500">
+            <span className="text-xs text-surface-500">
               Only verified company emails can sign in
             </span>
           </div>
@@ -285,10 +284,10 @@ export default function StaffUsersPage() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border bg-surface-50 text-surface-600 font-semibold">
-                  <th className="p-3.5 pl-5">Staff Member</th>
+                  <th className="p-3.5 pl-5">Staff member</th>
                   <th className="p-3.5">Email</th>
-                  <th className="p-3.5">Assigned Role</th>
-                  <th className="p-3.5">Account Status</th>
+                  <th className="p-3.5">Assigned role</th>
+                  <th className="p-3.5">Account status</th>
                   <th className="p-3.5 pr-5 text-right">Actions</th>
                 </tr>
               </thead>
@@ -308,8 +307,8 @@ export default function StaffUsersPage() {
                 ) : (
                   activeStaff.map((member) => (
                     <tr key={member.id} className="hover:bg-surface-50/80 transition-colors">
-                      <td className="p-3.5 pl-5 font-bold text-surface-900 flex items-center gap-2.5">
-                        <div className="h-7 w-7 rounded-full bg-brand-50 border border-brand-200 flex items-center justify-center font-bold text-[11px] text-brand shrink-0">
+                      <td className="p-3.5 pl-5 font-medium text-surface-900 flex items-center gap-2.5">
+                        <div className="h-7 w-7 rounded-full bg-surface-100 border border-border flex items-center justify-center font-medium text-xs text-surface-700 shrink-0">
                           {member.name?.charAt(0) || "U"}
                         </div>
                         <span>{member.name}</span>

@@ -318,10 +318,10 @@ export default function CandidateDetailPage() {
               <span>{tab}</span>
               {badgeCount !== null && (
                 <span
-                  className={`text-[11px] px-1.5 py-0.2 rounded-full ${
+                  className={`text-xs px-2 py-0.5 rounded-md font-mono tabular-nums ${
                     activeTab === tab
-                      ? "bg-brand-100 text-brand font-bold"
-                      : "bg-surface-100 text-surface-500 font-medium"
+                      ? "bg-brand-50 text-brand font-medium border border-brand/20"
+                      : "bg-surface-100 text-surface-600 font-medium border border-border/50"
                   }`}
                 >
                   {badgeCount}
@@ -408,13 +408,13 @@ export default function CandidateDetailPage() {
 
             {/* Card: Basic & Professional Info */}
             <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
-              <h2 className="text-base font-bold text-surface-900 flex items-center gap-2">
+              <h2 className="text-base font-semibold text-surface-900 flex items-center gap-2">
                 <User className="w-4 h-4 text-surface-500" />
-                Candidate Information
+                Candidate information
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <span className="text-surface-400 block text-[11px]">Email Address</span>
+                  <span className="text-surface-400 block text-xs">Email address</span>
                   <a
                     href={`mailto:${candidate.email}`}
                     className="font-medium text-surface-900 hover:text-brand"
@@ -424,7 +424,7 @@ export default function CandidateDetailPage() {
                 </div>
 
                 <div>
-                  <span className="text-surface-400 block text-[11px]">Phone Number</span>
+                  <span className="text-surface-400 block text-xs">Phone number</span>
                   <a
                     href={`tel:${candidate.phone}`}
                     className="font-medium text-surface-900 hover:text-brand"
@@ -434,25 +434,25 @@ export default function CandidateDetailPage() {
                 </div>
 
                 <div>
-                  <span className="text-surface-400 block text-[11px]">Current Organization</span>
+                  <span className="text-surface-400 block text-xs">Current organization</span>
                   <span className="font-semibold text-surface-900">{candidate.currentCompany}</span>
                 </div>
 
                 <div>
-                  <span className="text-surface-400 block text-[11px]">Notice Period</span>
+                  <span className="text-surface-400 block text-xs">Notice period</span>
                   <span className="font-semibold text-surface-900">{candidate.noticePeriod}</span>
                 </div>
 
                 <div>
-                  <span className="text-surface-400 block text-[11px]">Total Experience</span>
+                  <span className="text-surface-400 block text-xs">Total experience</span>
                   <span className="font-semibold text-surface-900">{candidate.experience}</span>
                 </div>
 
                 <div>
-                  <span className="text-surface-400 block text-[11px]">Current & Expected CTC</span>
+                  <span className="text-surface-400 block text-xs">Current & expected CTC</span>
                   <span className="font-semibold text-surface-900">
                     {candidate.currentCtc || "Masked"} &rarr;{" "}
-                    <strong className="text-brand">{candidate.expectedCtc || "Masked"}</strong>
+                    <strong className="text-brand font-mono tabular-nums">{candidate.expectedCtc || "Masked"}</strong>
                   </span>
                 </div>
               </div>
@@ -461,12 +461,12 @@ export default function CandidateDetailPage() {
             {/* Card: Screening Questions & Knockout Verification */}
             <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-surface-900 flex items-center gap-2">
+                <h2 className="text-base font-semibold text-surface-900 flex items-center gap-2">
                   <FileCheck className="w-4 h-4 text-surface-500" />
-                  Screening Answers
+                  Screening answers
                 </h2>
-                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
-                  All Passed
+                <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-md">
+                  All passed
                 </span>
               </div>
 
@@ -489,7 +489,7 @@ export default function CandidateDetailPage() {
           <div className="space-y-6">
             {/* Card: Resume preview shortcut */}
             <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
-              <h2 className="text-base font-bold text-surface-900">Candidate Resume</h2>
+              <h2 className="text-base font-semibold text-surface-900">Candidate resume</h2>
               <button
                 type="button"
                 onClick={() => setIsResumeModalOpen(true)}
@@ -500,7 +500,7 @@ export default function CandidateDetailPage() {
                 <span className="text-xs font-semibold text-surface-700 group-hover:text-brand transition-colors">
                   {candidate.name.replace(/\s+/g, "_")}_Resume.pdf
                 </span>
-                <span className="text-[11px] text-surface-400 mt-0.5">Click to view in modal</span>
+                <span className="text-xs text-surface-400 mt-0.5">Click to view in modal</span>
               </button>
               <div className="flex items-center gap-2 pt-1 text-xs">
                 <Button
@@ -527,11 +527,11 @@ export default function CandidateDetailPage() {
             {/* Card: Recent Timeline snapshot */}
             <Card className="p-6 border border-border rounded-xl bg-white space-y-3.5">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-surface-900">Recent Activity</h2>
+                <h2 className="text-base font-semibold text-surface-900">Recent activity</h2>
                 <button
                   type="button"
                   onClick={() => setActiveTab("Activity")}
-                  className="text-xs text-brand font-semibold hover:underline"
+                  className="text-xs text-brand font-medium hover:underline"
                 >
                   View all
                 </button>
@@ -541,14 +541,14 @@ export default function CandidateDetailPage() {
                   <div key={act.id} className="relative pl-4 space-y-0.5">
                     <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-brand ring-4 ring-white" />
                     <p className="text-surface-900 font-medium">{act.title}</p>
-                    <p className="text-[11px] text-surface-400">{act.timestamp}</p>
+                    <p className="text-xs text-surface-400 font-mono tabular-nums">{act.timestamp}</p>
                   </div>
                 ))}
                 {activitiesList.length === 0 && (
                   <div className="relative pl-4 space-y-0.5">
                     <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-brand ring-4 ring-white" />
                     <p className="text-surface-900 font-medium">Application received</p>
-                    <p className="text-[11px] text-surface-400">Recently</p>
+                    <p className="text-xs text-surface-400">Recently</p>
                   </div>
                 )}
               </div>
@@ -677,7 +677,7 @@ export default function CandidateDetailPage() {
           {/* Extracted Professional Experience & Education */}
           <Card className="p-6 border border-border rounded-xl bg-white space-y-5">
             <div>
-              <h3 className="text-sm font-bold text-surface-900">Parsed Experience Summary</h3>
+              <h3 className="text-sm font-semibold text-surface-900">Parsed experience summary</h3>
               <p className="text-xs text-surface-500 mt-0.5">
                 Structured resume content extracted from uploaded candidate document
               </p>
@@ -687,15 +687,15 @@ export default function CandidateDetailPage() {
               <div className="p-4 rounded-xl bg-surface-50 border border-border space-y-2">
                 <div className="flex items-start justify-between">
                   <div>
-                    <h4 className="text-xs font-bold text-surface-900">
+                    <h4 className="text-xs font-semibold text-surface-900">
                       Senior Backend Engineer &bull; {candidate.currentCompany}
                     </h4>
-                    <span className="text-[11px] text-surface-500">
+                    <span className="text-xs text-surface-500">
                       {candidate.experience} &bull; Full-time
                     </span>
                   </div>
                   <Badge variant="neutral" size="sm">
-                    Current Role
+                    Current role
                   </Badge>
                 </div>
                 <ul className="text-xs text-surface-700 list-disc list-inside space-y-1 mt-2">
@@ -713,10 +713,10 @@ export default function CandidateDetailPage() {
               </div>
 
               <div className="p-4 rounded-xl bg-surface-50 border border-border space-y-1.5">
-                <h4 className="text-xs font-bold text-surface-900">
+                <h4 className="text-xs font-semibold text-surface-900">
                   Bachelor of Technology in Computer Science & Engineering
                 </h4>
-                <p className="text-[11px] text-surface-500">Graduated with First Class Honors</p>
+                <p className="text-xs text-surface-500">Graduated with First Class Honors</p>
               </div>
             </div>
           </Card>
@@ -793,9 +793,9 @@ export default function CandidateDetailPage() {
 
                     <div className="p-4 rounded-xl bg-surface-50 border border-border grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                       <div>
-                        <span className="text-surface-400 block text-[11px] flex items-center gap-1">
+                        <span className="text-surface-400 block text-xs flex items-center gap-1">
                           <Calendar className="w-3 h-3 text-brand" />
-                          Scheduled Date & Time
+                          Scheduled date & time
                         </span>
                         <span className="font-semibold text-surface-900 mt-1 block">
                           {formattedTime}
@@ -803,9 +803,9 @@ export default function CandidateDetailPage() {
                       </div>
 
                       <div>
-                        <span className="text-surface-400 block text-[11px] flex items-center gap-1">
+                        <span className="text-surface-400 block text-xs flex items-center gap-1">
                           <User className="w-3 h-3 text-brand" />
-                          Assigned Interview Panel
+                          Assigned interview panel
                         </span>
                         <div className="flex flex-wrap gap-1 mt-1">
                           {item.panelMembers?.length > 0 ? (
@@ -821,9 +821,9 @@ export default function CandidateDetailPage() {
                       </div>
 
                       <div>
-                        <span className="text-surface-400 block text-[11px] flex items-center gap-1">
+                        <span className="text-surface-400 block text-xs flex items-center gap-1">
                           <Video className="w-3 h-3 text-brand" />
-                          Meeting Link
+                          Meeting link
                         </span>
                         {item.meetingLink ? (
                           <a
@@ -1055,15 +1055,15 @@ export default function CandidateDetailPage() {
                     key={n.id}
                     className="p-4 rounded-xl bg-surface-50 border border-border text-xs space-y-2"
                   >
-                    <div className="flex items-center justify-between text-surface-500 text-[11px]">
+                    <div className="flex items-center justify-between text-surface-500 text-xs">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-surface-900">{n.author}</span>
+                        <span className="font-semibold text-surface-900">{n.author}</span>
                         <span className="inline-flex items-center gap-1 text-surface-400">
                           <Lock className="w-3 h-3" />
                           Private
                         </span>
                       </div>
-                      <span>{n.timestamp}</span>
+                      <span className="font-mono tabular-nums">{n.timestamp}</span>
                     </div>
                     <p className="text-surface-800 leading-relaxed">{n.text}</p>
                   </div>
@@ -1085,9 +1085,9 @@ export default function CandidateDetailPage() {
       {activeTab === "Activity" && (
         <Card className="p-6 border border-border rounded-xl bg-white space-y-4">
           <div>
-            <h2 className="text-base font-bold text-surface-900 flex items-center gap-2">
+            <h2 className="text-base font-semibold text-surface-900 flex items-center gap-2">
               <Clock className="w-4 h-4 text-surface-500" />
-              Application Activity Timeline
+              Application activity timeline
             </h2>
             <p className="text-xs text-surface-500 mt-0.5">
               Append-only chronological audit log of all events and stage movements
@@ -1099,10 +1099,10 @@ export default function CandidateDetailPage() {
               <div key={act.id} className="relative pl-5 space-y-1">
                 <div className="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-brand ring-4 ring-white" />
                 <div className="flex items-center justify-between">
-                  <p className="text-surface-900 font-bold">{act.title}</p>
-                  <span className="text-[11px] text-surface-400">{act.timestamp}</span>
+                  <p className="text-surface-900 font-semibold">{act.title}</p>
+                  <span className="text-xs text-surface-400 font-mono tabular-nums">{act.timestamp}</span>
                 </div>
-                <p className="text-[11px] text-surface-500">
+                <p className="text-xs text-surface-500">
                   Recorded by <strong>{act.author || "Admin Lead"}</strong>
                 </p>
               </div>
@@ -1112,10 +1112,10 @@ export default function CandidateDetailPage() {
             <div className="relative pl-5 space-y-1">
               <div className="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-emerald-600 ring-4 ring-white" />
               <div className="flex items-center justify-between">
-                <p className="text-surface-900 font-bold">Candidate Application Submitted</p>
-                <span className="text-[11px] text-surface-400">Initial Event</span>
+                <p className="text-surface-900 font-semibold">Candidate application submitted</p>
+                <span className="text-xs text-surface-400">Initial event</span>
               </div>
-              <p className="text-[11px] text-surface-500">
+              <p className="text-xs text-surface-500">
                 Applied to <strong>{candidate.role || "Senior Node.js developer"}</strong> via
                 LinkedIn Jobs
               </p>
