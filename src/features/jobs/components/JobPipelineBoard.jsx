@@ -5,6 +5,7 @@ import { DEFAULT_DEPARTMENT, DEFAULT_JOB_TITLE } from "@/constants/pipeline.cons
 import CandidateDetailDrawer from "@/features/jobs/components/CandidateDetailDrawer";
 import JobDetailsView from "@/features/jobs/components/JobDetailsView";
 import {
+  Archive,
   ArrowLeft,
   Briefcase,
   Check,
@@ -17,6 +18,7 @@ import {
   MoreHorizontal,
   Plus,
   SlidersHorizontal,
+  User,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -29,6 +31,7 @@ export default function JobPipelineBoard({
   pipeline,
   onBack,
   onOpenAddCandidate,
+  onOpenArchiveJob,
   onRefetchJob,
 }) {
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -90,12 +93,44 @@ export default function JobPipelineBoard({
         <div className="flex items-center gap-2 text-xs">
           <span className="text-slate-400">Requisition:</span>
           <span className="font-semibold text-slate-900 font-mono">{activeJob?.id}</span>
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          <span className="text-emerald-700 font-semibold text-[11px] bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.2 rounded">
-            Published
-          </span>
+          {activeJob?.status === "Archived" ? (
+            <>
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              <span className="text-amber-700 font-semibold text-[11px] bg-amber-50 border border-amber-200/60 px-1.5 py-0.5 rounded flex items-center gap-1">
+                <Archive className="w-3 h-3" />
+                Archived
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="text-emerald-700 font-semibold text-[11px] bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.5 rounded">
+                Published
+              </span>
+            </>
+          )}
         </div>
       </div>
+
+      {/* Archived Job Notice Banner */}
+      {activeJob?.status === "Archived" && (
+        <div className="rounded-xl bg-amber-50 border border-amber-200/80 p-4 flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <Archive className="w-4 h-4" />
+          </div>
+          <div>
+            <h4 className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+              <span>This Job Requisition is Archived</span>
+            </h4>
+            <p className="text-xs text-amber-900/90 mt-1">
+              <strong>Archive Reason:</strong> {activeJob.archiveReason || fullJob?.archiveReason || "Position filled / canceled"}
+            </p>
+            <p className="text-[11px] text-amber-800/80 mt-1">
+              This job is unpublished and no longer accepts candidate applications from the public careers site. All existing pipeline cards and notes remain accessible for your records.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Requisition Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -115,10 +150,38 @@ export default function JobPipelineBoard({
             <span className="font-mono text-slate-700 font-semibold">
               {activeJob?.activeCandidates || 21} Active Candidates
             </span>
+            {(activeJob?.owner || fullJob?.owner) && (
+              <>
+                <span className="text-slate-300">&bull;</span>
+                <span className="inline-flex items-center gap-1 bg-slate-50 text-slate-700 px-2 py-0.5 rounded border border-slate-200 text-xs font-medium">
+                  <User className="w-3 h-3 text-slate-400" />
+                  <span className="text-slate-500">Created by:</span>
+                  <strong className="text-slate-900">
+                    {(activeJob?.owner || fullJob?.owner).name || (activeJob?.owner || fullJob?.owner).email}
+                  </strong>
+                  <span className="text-[10px] font-mono uppercase bg-blue-50 text-blue-700 border border-blue-200/60 px-1 py-0.2 rounded font-semibold">
+                    {(activeJob?.owner || fullJob?.owner).role}
+                  </span>
+                </span>
+              </>
+            )}
           </div>
         </div>
 
         <div className="flex items-center gap-2.5">
+          {activeJob?.status !== "Archived" && (
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => onOpenArchiveJob?.(activeJob)}
+              className="text-xs font-semibold text-amber-800 border-amber-300 hover:bg-amber-50 cursor-pointer"
+              title="Archive this job requisition with an explicit reason"
+            >
+              <Archive className="w-3.5 h-3.5 mr-1 text-amber-600" />
+              Archive Job
+            </Button>
+          )}
+
           <Button
             variant="outline"
             size="md"

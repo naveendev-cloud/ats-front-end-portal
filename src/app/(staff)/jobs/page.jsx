@@ -5,10 +5,12 @@ import { DEFAULT_JOB_ID } from "@/constants/pipeline.constant";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 import AddCandidateModal from "@/features/jobs/components/AddCandidateModal";
 import AddJobModal from "@/features/jobs/components/AddJobModal";
+import ArchiveJobModal from "@/features/jobs/components/ArchiveJobModal";
 import JobPipelineBoard from "@/features/jobs/components/JobPipelineBoard";
 import JobsDirectory from "@/features/jobs/components/JobsDirectory";
 import {
   useAddCandidateMutation,
+  useArchiveJobMutation,
   useCreateJobMutation,
   useGetJobByIdQuery,
   useGetJobPipelineQuery,
@@ -34,6 +36,7 @@ function JobsContent() {
   // Modal visibility states
   const [isAddJobOpen, setIsAddJobOpen] = useState(false);
   const [isAddCandidateOpen, setIsAddCandidateOpen] = useState(false);
+  const [jobToArchive, setJobToArchive] = useState(null);
 
   // RTK Query: Live Jobs from MySQL Database
   const { data: jobsData, isLoading: isJobsLoading } = useGetJobsQuery({
@@ -68,6 +71,7 @@ function JobsContent() {
   // RTK Mutations
   const [createJobMutation] = useCreateJobMutation();
   const [addCandidateMutation] = useAddCandidateMutation();
+  const [archiveJobMutation, { isLoading: isArchiving }] = useArchiveJobMutation();
 
   // Navigation handlers
   const handleSelectJob = (jobId, tab = "pipeline") => {
@@ -107,6 +111,17 @@ function JobsContent() {
     }
   };
 
+  // Archive job with explicit reason via live API
+  const handleArchiveJob = async ({ id, reason }) => {
+    try {
+      await archiveJobMutation({ id, reason }).unwrap();
+      setJobToArchive(null);
+      refetchJobDetails();
+    } catch (err) {
+      alert(err?.data?.error?.message || "Failed to archive job");
+    }
+  };
+
   if (!selectedJobId && isJobsLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -128,6 +143,7 @@ function JobsContent() {
           onStatusChange={setStatusFilter}
           onSelectJob={handleSelectJob}
           onOpenAddJob={() => setIsAddJobOpen(true)}
+          onOpenArchiveJob={(job) => setJobToArchive(job)}
         />
       ) : isPipelineLoading ? (
         <div className="flex items-center justify-center min-h-[400px]">
@@ -141,6 +157,7 @@ function JobsContent() {
           pipeline={pipeline}
           onBack={handleBackToJobs}
           onOpenAddCandidate={() => setIsAddCandidateOpen(true)}
+          onOpenArchiveJob={(job) => setJobToArchive(job)}
           onRefetchJob={refetchJobDetails}
         />
       )}
@@ -158,6 +175,15 @@ function JobsContent() {
         onClose={() => setIsAddCandidateOpen(false)}
         activeJob={activeJob}
         onAddCandidate={handleAddCandidate}
+      />
+
+      {/* Archive Job with Reason Modal */}
+      <ArchiveJobModal
+        isOpen={Boolean(jobToArchive)}
+        onClose={() => setJobToArchive(null)}
+        job={jobToArchive}
+        onArchive={handleArchiveJob}
+        isArchiving={isArchiving}
       />
     </>
   );

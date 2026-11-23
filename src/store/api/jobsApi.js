@@ -53,6 +53,20 @@ export const jobsApi = apiSlice.injectEndpoints({
       ],
     }),
 
+    // 4c. Archive Job with Reason
+    archiveJob: builder.mutation({
+      query: ({ id, reason }) => ({
+        url: `/api/v1/jobs/${id}/archive`,
+        method: "POST",
+        body: { reason },
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        "Jobs",
+        { type: "Jobs", id },
+        { type: "Jobs", id: `pipeline-${id}` },
+      ],
+    }),
+
     // 5. Job Pipeline Kanban Board
     getJobPipeline: builder.query({
       query: (id) => `/api/v1/jobs/${id}/pipeline`,
@@ -164,6 +178,7 @@ export const {
   useGetJobByIdQuery,
   useCreateJobMutation,
   useUpdateJobMutation,
+  useArchiveJobMutation,
   useUpdateJobStatusMutation,
   useGetJobPipelineQuery,
   useAddCandidateMutation,
