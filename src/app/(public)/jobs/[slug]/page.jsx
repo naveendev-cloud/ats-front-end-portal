@@ -5,7 +5,11 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { COMPANY_INFO } from "@/constants/company.constant";
 import { ROUTES } from "@/constants/routes.constant";
-import { useApplyPublicJobMutation, useGetPublicJobBySlugQuery } from "@/store/api/jobsApi";
+import {
+  useApplyPublicJobMutation,
+  useGetPublicJobBySlugQuery,
+  useUploadResumeMutation,
+} from "@/store/api/jobsApi";
 import {
   AlertCircle,
   ArrowLeft,
@@ -43,7 +47,9 @@ export default function JobDetailPage({ params }) {
     skip: !slug,
   });
 
-  const [applyMutation, { isLoading: isSubmitting }] = useApplyPublicJobMutation();
+  const [applyMutation, { isLoading: isSubmittingApplication }] = useApplyPublicJobMutation();
+  const [uploadResumeMutation, { isLoading: isUploadingResume }] = useUploadResumeMutation();
+  const isSubmitting = isSubmittingApplication || isUploadingResume;
 
   // Form State
   const [formData, setFormData] = useState({
@@ -123,12 +129,22 @@ export default function JobDetailPage({ params }) {
     setFormErrors({});
 
     try {
-      // Map screening questions answers
+      // Step 1: Upload real resume file to S3 Floci if selected
+      let resumeUrl = undefined;
+      if (selectedFile) {
+        const uploadData = new FormData();
+        uploadData.append("resume", selectedFile);
+        const uploadRes = await uploadResumeMutation(uploadData).unwrap();
+        resumeUrl = uploadRes?.url;
+      }
+
+      // Step 2: Map screening questions answers
       const answersPayload = Object.entries(answers).map(([questionId, answer]) => ({
         questionId,
         answer: String(answer),
       }));
 
+      // Step 3: Submit application with verified S3 resume URL
       const res = await applyMutation({
         jobId: job.id,
         name: formData.name.trim(),
@@ -139,9 +155,7 @@ export default function JobDetailPage({ params }) {
         currentCtc: formData.currentCtc ? Number(formData.currentCtc) : undefined,
         expectedCtc: formData.expectedCtc ? Number(formData.expectedCtc) : undefined,
         noticePeriod: formData.noticePeriod ? Number(formData.noticePeriod) : 30,
-        resumeUrl: selectedFile
-          ? `https://candidiatescvs.s3.amazonaws.com/${encodeURIComponent(selectedFile.name)}`
-          : undefined,
+        resumeUrl,
         source: "Careers page",
         answers: answersPayload,
       }).unwrap();

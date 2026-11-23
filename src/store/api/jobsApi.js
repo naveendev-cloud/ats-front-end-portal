@@ -146,6 +146,16 @@ export const jobsApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Jobs", "Applications", "Candidates", "PublicJobs"],
     }),
+
+    // 15. Public Careers: Upload Resume to S3 Storage
+    uploadResume: builder.mutation({
+      query: (formData) => ({
+        url: "/api/v1/jobs/public/upload-resume",
+        method: "POST",
+        body: formData,
+      }),
+      transformResponse: (response) => response.data,
+    }),
   }),
 });
 
@@ -165,4 +175,5 @@ export const {
   useGetPublicJobsQuery,
   useGetPublicJobBySlugQuery,
   useApplyPublicJobMutation,
+  useUploadResumeMutation,
 } = jobsApi;

@@ -8,4 +8,3 @@ export const COMPANY_INFO = {
   state: "Punjab",
   postalCode: "140308",
 };
-
