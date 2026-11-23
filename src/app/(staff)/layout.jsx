@@ -16,7 +16,7 @@ export default function StaffWorkspaceLayout({ children }) {
 
   return (
     <ProtectedRoute>
-      <div className="h-screen flex bg-surface-50 text-surface-900 font-sans overflow-hidden">
+      <div className="h-screen flex bg-slate-50 text-slate-900 font-sans overflow-hidden">
         {/* Dynamic RBAC Sidebar */}
         <Sidebar />
 

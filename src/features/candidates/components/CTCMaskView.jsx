@@ -17,10 +17,10 @@ export default function CTCMaskView({ currentCtc, expectedCtc, className = "" })
   if (!isAuthorized) {
     return (
       <div
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-100 text-surface-500 text-xs font-medium border border-surface-200 select-none ${className}`}
-        title="Compensation details are restricted to HR and Admin"
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 text-xs font-medium border border-slate-200/80 select-none ${className}`}
+        title="Compensation details are strictly restricted to HR and Admin roles"
       >
-        <Lock className="w-3.5 h-3.5 text-surface-400" />
+        <Lock className="w-3.5 h-3.5 text-slate-400" />
         <span>Confidential (Masked)</span>
       </div>
     );
@@ -28,19 +28,19 @@ export default function CTCMaskView({ currentCtc, expectedCtc, className = "" })
 
   const formatAmount = (val) => {
     if (val === null || val === undefined || val === "") return "Not Specified";
-    if (typeof val === "number") return `INR ${val.toLocaleString()}`;
+    if (typeof val === "number") return `₹${(val / 100000).toFixed(1)} LPA`;
     return val;
   };
 
   return (
-    <div className={`flex flex-col gap-1 text-xs text-surface-800 ${className}`}>
+    <div className={`flex flex-col gap-1 text-xs text-slate-800 ${className}`}>
       <div className="flex items-center justify-between gap-3">
-        <span className="text-surface-500 font-medium">Current CTC:</span>
-        <span className="font-semibold">{formatAmount(currentCtc)}</span>
+        <span className="text-slate-500 font-medium">Current:</span>
+        <span className="font-bold font-mono text-slate-900">{formatAmount(currentCtc)}</span>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <span className="text-surface-500 font-medium">Expected CTC:</span>
-        <span className="font-semibold text-brand-700">{formatAmount(expectedCtc)}</span>
+        <span className="text-slate-500 font-medium">Expected:</span>
+        <span className="font-bold font-mono text-blue-600">{formatAmount(expectedCtc)}</span>
       </div>
     </div>
   );

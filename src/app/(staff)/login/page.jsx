@@ -8,6 +8,7 @@ import { useGetSessionQuery, useLoginMutation, useSignInSocialMutation } from "@
 import { selectCurrentRole, selectIsAuthenticated } from "@/store/slices/authSlice";
 import {
   AlertCircle,
+  ArrowRight,
   Check,
   Eye,
   EyeOff,
@@ -58,24 +59,16 @@ const DEMO_ACCOUNTS = [
   },
   {
     role: ROLES.HR,
-    label: "HR Recruiter",
-    email: "hr@suffescom.com",
+    label: "Naveen HR",
+    email: "naveen.dev@suffescom.co.in",
     password: "Password@12345",
-    accessHint: "Dashboard, Jobs, Full CTC Candidates, Interviews, Reports",
+    accessHint: "Full HR access (Dashboard, Jobs, Full CTC Candidates, Interviews, Reports)",
     badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
   },
   {
-    role: ROLES.HIRING_MANAGER,
-    label: "Hiring Manager",
-    email: "manager@suffescom.com",
-    password: "Password@12345",
-    accessHint: "Jobs review, Candidates (CTC Masked), Interviews, Reports",
-    badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  },
-  {
     role: ROLES.INTERVIEWER,
-    label: "Interviewer",
-    email: "interviewer@suffescom.com",
+    label: "Naveen Int",
+    email: "mynameisnaveensingh@gmail.com",
     password: "Password@12345",
     accessHint: "Assigned Candidates (CTC Masked), Interview scorecards only",
     badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
@@ -120,7 +113,6 @@ function StaffLoginContent() {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errorMessage) setErrorMessage("");
-    if (ssoPendingNotice) setSsoPendingNotice(false);
   };
 
   const handleSelectDemo = (acc) => {
@@ -130,20 +122,12 @@ function StaffLoginContent() {
       password: acc.password,
     });
     if (errorMessage) setErrorMessage("");
-    if (ssoPendingNotice) setSsoPendingNotice(false);
   };
 
   const handleSSOLogin = async () => {
-    setErrorMessage("");
-    setSsoPendingNotice(false);
     try {
-      const callbackURL = `${window.location.origin}/dashboard`;
-      const res = await signInSocial({ provider: "google", callbackURL }).unwrap();
-      if (res?.url) {
-        window.location.href = res.url;
-      } else {
-        setErrorMessage("SSO provider did not return an authorization URL.");
-      }
+      const callbackURL = `${window.location.origin}${ROUTES.JOBS}`;
+      await signInSocial({ provider: "google", callbackURL }).unwrap();
     } catch (err) {
       const code = err?.data?.code;
       const msg = err?.data?.message || err?.message;
@@ -183,31 +167,37 @@ function StaffLoginContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center bg-surface-muted/60 px-4 py-10 font-sans">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen flex flex-col justify-center items-center bg-slate-50/70 px-4 py-12 font-sans selection:bg-blue-100 selection:text-blue-900 relative">
+      {/* Ambient Radial Mesh Lighting */}
+      <div className="fixed top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[550px] bg-gradient-to-tr from-blue-600/10 via-indigo-500/5 to-transparent blur-3xl pointer-events-none" />
+      <div className="fixed inset-0 bg-dot-pattern opacity-30 pointer-events-none" />
+
+      <div className="relative z-10 w-full max-w-md">
         {/* Brand Header */}
-        <div className="text-center mb-6">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-brand text-white font-semibold text-xl shadow-xs mb-3">
+        <div className="text-center mb-7">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 text-white font-extrabold text-xl shadow-lg shadow-blue-600/25 mb-3.5 transform hover:scale-105 transition-transform">
             S
           </div>
-          <h1 className="text-2xl font-semibold text-surface-900">Suffescom ATS</h1>
-          <p className="text-xs text-surface-500 mt-1">Staff workspace & recruitment portal</p>
-          <div className="inline-flex items-center gap-1.5 mt-2.5 px-2.5 py-1 rounded-md bg-surface-100 border border-border text-surface-600 text-xs font-medium">
-            <Shield className="w-3.5 h-3.5" />
-            Internal company staff only
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Suffescom ATS</h1>
+          <p className="text-xs text-slate-500 mt-1.5 font-medium">Enterprise recruitment &amp; pipeline operations</p>
+          <div className="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-slate-100/80 border border-slate-200/80 text-slate-600 text-[11px] font-semibold">
+            <Shield className="w-3.5 h-3.5 text-blue-600" />
+            <span>Authorized staff environment</span>
           </div>
         </div>
 
-        {/* Login Card */}
-        <div className="rounded-xl border border-border bg-white p-7 shadow-xs">
-          <h2 className="text-base font-semibold text-surface-900 mb-1">Sign in to workspace</h2>
-          <p className="text-xs text-surface-500 mb-5">
-            Enter your staff credentials to access role-specific pipelines and modules.
+        {/* Modern Login Card */}
+        <div className="rounded-3xl border border-slate-200/90 bg-white/95 p-7 sm:p-9 shadow-xl shadow-slate-900/5 backdrop-blur-xl">
+          <h2 className="text-base font-bold text-slate-900 tracking-tight mb-1">
+            Sign in to workspace
+          </h2>
+          <p className="text-xs text-slate-500 mb-5 font-normal">
+            Enter your credentials to access role-specific pipelines and candidate evaluations.
           </p>
 
           {errorMessage && (
-            <div className="mb-5 rounded-lg bg-red-50 border border-red-200 p-3 flex items-start gap-2.5 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+            <div className="mb-5 rounded-xl bg-rose-50 border border-rose-200 p-3.5 flex items-start gap-2.5 text-xs text-rose-700">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
               <span>{errorMessage}</span>
             </div>
           )}
@@ -218,7 +208,7 @@ function StaffLoginContent() {
               type="button"
               onClick={handleSSOLogin}
               disabled={isSSOLoading}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 border border-surface-300 rounded-lg bg-white hover:bg-surface-50 active:bg-surface-100 text-xs font-medium text-surface-800 shadow-2xs transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 border border-slate-200 rounded-xl bg-slate-50/60 hover:bg-slate-100/80 active:scale-[0.99] text-xs font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <GoogleIcon className="w-4 h-4 shrink-0" />
               <span>
@@ -234,48 +224,23 @@ function StaffLoginContent() {
               <div className="flex items-start gap-2.5">
                 <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div className="space-y-1.5 flex-1">
-                  <p className="font-semibold text-amber-950">SSO configured and ready</p>
+                  <p className="font-semibold text-amber-950">SSO configured</p>
                   <p className="text-xs text-amber-800 leading-relaxed">
-                    Google OAuth is wired via Better Auth. To enable live Google login in
-                    production, supply{" "}
-                    <code className="bg-amber-100/80 px-1.5 py-0.5 rounded font-mono text-xs">
-                      GOOGLE_CLIENT_ID
-                    </code>{" "}
-                    and{" "}
-                    <code className="bg-amber-100/80 px-1.5 py-0.5 rounded font-mono text-xs">
-                      GOOGLE_CLIENT_SECRET
-                    </code>{" "}
-                    in the backend{" "}
-                    <code className="bg-amber-100/80 px-1.5 py-0.5 rounded font-mono text-xs">
-                      .env
-                    </code>
-                    .
+                    Google OAuth is wired via Better Auth. Supply credentials in backend .env to enable.
                   </p>
-                  <div className="pt-2 border-t border-amber-200/80 flex items-center justify-between">
-                    <span className="text-xs text-amber-800 font-medium">
-                      Or simulate SSO login:
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectDemo(DEMO_ACCOUNTS[0])}
-                      className="text-xs font-medium text-amber-950 underline hover:text-black cursor-pointer"
-                    >
-                      Autofill admin SSO account
-                    </button>
-                  </div>
                 </div>
               </div>
             </div>
           )}
 
           {/* Divider */}
-          <div className="relative mb-5">
+          <div className="relative my-5">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border" />
+              <div className="w-full border-t border-slate-200" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-white px-2.5 text-surface-400 font-medium">
-                Or continue with password
+              <span className="bg-white px-2.5 text-slate-400 font-medium">
+                Or continue with email
               </span>
             </div>
           </div>
@@ -286,11 +251,10 @@ function StaffLoginContent() {
               name="email"
               type="email"
               required
-              autoComplete="email"
-              placeholder="name@suffescom.com"
+              placeholder="e.g. naveen.dev@suffescom.co.in"
               value={formData.email}
               onChange={handleChange}
-              leftIcon={<Mail className="w-4 h-4" />}
+              leftIcon={<Mail className="w-4 h-4 text-slate-400" />}
             />
 
             <div>
@@ -299,17 +263,16 @@ function StaffLoginContent() {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 required
-                autoComplete="current-password"
-                placeholder="Password@12345"
+                placeholder="Enter workspace password"
                 value={formData.password}
                 onChange={handleChange}
-                leftIcon={<Lock className="w-4 h-4" />}
+                leftIcon={<Lock className="w-4 h-4 text-slate-400" />}
                 rightIcon={
                   <button
                     type="button"
+                    tabIndex={-1}
                     onClick={() => setShowPassword(!showPassword)}
-                    className="cursor-pointer text-surface-400 hover:text-surface-700 focus:outline-none"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -322,24 +285,25 @@ function StaffLoginContent() {
                 type="submit"
                 variant="primary"
                 size="md"
-                className="w-full text-xs font-medium py-2.5"
                 isLoading={isLoading}
+                className="w-full font-semibold shadow-sm active:scale-[0.99] cursor-pointer"
               >
                 Sign in to workspace
+                <ArrowRight className="w-3.5 h-3.5 ml-1.5 text-white/90" />
               </Button>
             </div>
           </form>
 
           {/* Quick Demo Role Switcher */}
-          <div className="mt-6 pt-5 border-t border-border/80">
+          <div className="mt-6 pt-5 border-t border-slate-100">
             <div className="flex items-center justify-between mb-2.5">
-              <span className="text-xs font-medium text-surface-500">
+              <span className="text-xs font-semibold text-slate-700">
                 Quick test accounts
               </span>
-              <span className="text-xs text-surface-400">Click to autofill</span>
+              <span className="text-[11px] text-slate-400 font-medium">Click to autofill</span>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {DEMO_ACCOUNTS.map((acc) => {
                 const isSelected = selectedDemoRole === acc.role;
                 return (
@@ -347,20 +311,20 @@ function StaffLoginContent() {
                     key={acc.role}
                     type="button"
                     onClick={() => handleSelectDemo(acc)}
-                    className={`p-2 rounded-lg text-left border transition-colors cursor-pointer ${
+                    className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
                       isSelected
-                        ? "border-brand bg-brand-50/60 ring-1 ring-brand"
-                        : "border-border bg-surface-50/50 hover:bg-surface-100 hover:border-surface-300"
+                        ? "border-blue-600 bg-blue-50/80 shadow-xs ring-1 ring-blue-600"
+                        : "border-slate-200 bg-slate-50/60 hover:bg-slate-100 hover:border-slate-300"
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-surface-900 block leading-tight">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-bold text-slate-900 block leading-tight truncate">
                         {acc.label}
                       </span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-brand shrink-0" />}
+                      {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
                     </div>
                     <span
-                      className={`inline-block mt-1 px-2 py-0.5 rounded-md text-xs font-medium border ${acc.badgeClass}`}
+                      className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${acc.badgeClass}`}
                     >
                       {acc.role}
                     </span>
@@ -370,8 +334,8 @@ function StaffLoginContent() {
             </div>
 
             {selectedDemoRole && (
-              <div className="mt-3 p-2.5 rounded-lg bg-surface-100/70 border border-surface-200 text-xs text-surface-600 leading-normal">
-                <span className="font-semibold text-surface-900">Module access: </span>
+              <div className="mt-3 p-2.5 rounded-xl bg-slate-100/80 border border-slate-200 text-xs text-slate-600 leading-normal">
+                <span className="font-semibold text-slate-900">Module access: </span>
                 {DEMO_ACCOUNTS.find((a) => a.role === selectedDemoRole)?.accessHint}
               </div>
             )}
@@ -379,9 +343,9 @@ function StaffLoginContent() {
         </div>
 
         {/* Footer Link to public careers */}
-        <p className="text-center text-xs text-surface-500 mt-6">
+        <p className="text-center text-xs text-slate-500 mt-6">
           Looking for job openings?{" "}
-          <Link href={ROUTES.CAREERS} className="text-brand font-medium hover:underline">
+          <Link href={ROUTES.CAREERS} className="text-blue-600 font-semibold hover:underline">
             Visit public careers
           </Link>
         </p>
@@ -394,7 +358,7 @@ export default function StaffLoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center text-xs text-surface-400">
+        <div className="min-h-screen flex items-center justify-center text-xs text-slate-400">
           Loading workspace portal...
         </div>
       }

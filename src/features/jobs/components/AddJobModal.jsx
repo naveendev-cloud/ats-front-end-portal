@@ -201,16 +201,16 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl border border-border shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-surface-50">
+        <div className="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
               <Briefcase className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-surface-900">Create Job Requisition</h2>
-              <p className="text-xs text-surface-500">
+              <h2 className="text-base font-bold text-slate-900">Create Job Requisition</h2>
+              <p className="text-xs text-slate-500">
                 Configure role parameters, compensation bands, required skills, and knockout rules.
               </p>
             </div>
@@ -218,21 +218,21 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1 px-6 border-b border-border bg-white overflow-x-auto">
+        <div className="flex items-center gap-1 px-6 border-b border-slate-200/80 bg-white overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab("basic")}
             className={`py-3 px-3 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
               activeTab === "basic"
-                ? "border-brand text-brand"
-                : "border-transparent text-surface-500 hover:text-surface-900"
+                ? "border-blue-600 text-blue-600"
+                : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             <Briefcase className="w-3.5 h-3.5" />
@@ -243,8 +243,8 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
             onClick={() => setActiveTab("compensation")}
             className={`py-3 px-3 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
               activeTab === "compensation"
-                ? "border-brand text-brand"
-                : "border-transparent text-surface-500 hover:text-surface-900"
+                ? "border-blue-600 text-blue-600"
+                : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             <DollarSign className="w-3.5 h-3.5" />
@@ -255,8 +255,8 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
             onClick={() => setActiveTab("skills")}
             className={`py-3 px-3 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
               activeTab === "skills"
-                ? "border-brand text-brand"
-                : "border-transparent text-surface-500 hover:text-surface-900"
+                ? "border-blue-600 text-blue-600"
+                : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -267,8 +267,8 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
             onClick={() => setActiveTab("description")}
             className={`py-3 px-3 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
               activeTab === "description"
-                ? "border-brand text-brand"
-                : "border-transparent text-surface-500 hover:text-surface-900"
+                ? "border-blue-600 text-blue-600"
+                : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -279,14 +279,14 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
             onClick={() => setActiveTab("screening")}
             className={`py-3 px-3 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors cursor-pointer ${
               activeTab === "screening"
-                ? "border-brand text-brand"
-                : "border-transparent text-surface-500 hover:text-surface-900"
+                ? "border-blue-600 text-blue-600"
+                : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5" />
             5. Knockout questions
             {form.screeningQuestions.length > 0 && (
-              <span className="ml-1 px-2 py-0.5 rounded-md bg-brand-50 text-xs text-brand font-medium font-mono tabular-nums">
+              <span className="ml-1 px-2 py-0.5 rounded-md bg-brand-50 text-xs text-blue-600 font-medium font-mono tabular-nums">
                 {form.screeningQuestions.length}
               </span>
             )}
@@ -299,7 +299,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
           {activeTab === "basic" && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-surface-900 mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Job Position Title <span className="text-rose-500">*</span>
                 </label>
                 <Input
@@ -312,13 +312,13 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Department / Vertical <span className="text-rose-500">*</span>
                   </label>
                   <select
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-border bg-white px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+                    className="w-full text-xs rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-blue-600"
                   >
                     {DEPARTMENTS.map((dept) => (
                       <option key={dept} value={dept}>
@@ -329,13 +329,13 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Workplace Arrangement
                   </label>
                   <select
                     value={form.workplaceType}
                     onChange={(e) => setForm({ ...form, workplaceType: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-border bg-white px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+                    className="w-full text-xs rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-blue-600"
                   >
                     {WORKPLACE_TYPES.map((wp) => (
                       <option key={wp.value} value={wp.value}>
@@ -348,7 +348,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Office Location
                   </label>
                   <Input
@@ -359,13 +359,13 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Employment Type
                   </label>
                   <select
                     value={form.type}
                     onChange={(e) => setForm({ ...form, type: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-border bg-white px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+                    className="w-full text-xs rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-blue-600"
                   >
                     {EMPLOYMENT_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -376,7 +376,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Open Vacancies
                   </label>
                   <Input
@@ -390,13 +390,13 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Hiring Manager / Team Lead
                   </label>
                   <select
                     value={form.hiringManager}
                     onChange={(e) => setForm({ ...form, hiringManager: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-border bg-white px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+                    className="w-full text-xs rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-blue-600"
                   >
                     {HIRING_MANAGERS.map((hm) => (
                       <option key={hm.id} value={`${hm.name} (${hm.role})`}>
@@ -407,13 +407,13 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Hiring Priority
                   </label>
                   <select
                     value={form.priority}
                     onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-border bg-white px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+                    className="w-full text-xs rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-blue-600"
                   >
                     <option value="Normal">Normal Priority</option>
                     <option value="High">High Priority</option>
@@ -438,7 +438,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Min Experience (Years)
                   </label>
                   <Input
@@ -450,7 +450,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Max Experience (Years)
                   </label>
                   <Input
@@ -465,7 +465,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Min Budget / CTC (₹ LPA)
                   </label>
                   <Input
@@ -475,7 +475,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-surface-900 mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Max Budget / CTC (₹ LPA)
                   </label>
                   <Input
@@ -487,7 +487,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-surface-900 mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Education / Minimum Qualification
                 </label>
                 <Input
@@ -504,9 +504,9 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
             <div className="space-y-5">
               {/* Must-have skills */}
               <div>
-                <label className="block text-xs font-semibold text-surface-900 mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Must-have skills <span className="text-rose-500">*</span>
-                  <span className="text-xs font-normal text-surface-500 ml-1.5">
+                  <span className="text-xs font-normal text-slate-500 ml-1.5">
                     (Candidates without these will be flagged for review)
                   </span>
                 </label>
@@ -533,14 +533,14 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                     Add
                   </Button>
                 </div>
-                <div className="flex flex-wrap gap-1.5 min-h-[36px] p-2 bg-surface-50 rounded-xl border border-border">
+                <div className="flex flex-wrap gap-1.5 min-h-[36px] p-2 bg-slate-50 rounded-xl border border-slate-200/80">
                   {form.mustHaveSkills.length === 0 ? (
-                    <span className="text-xs text-surface-400">No must-have skills added yet.</span>
+                    <span className="text-xs text-slate-400">No must-have skills added yet.</span>
                   ) : (
                     form.mustHaveSkills.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 text-brand text-xs font-medium border border-brand/20"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 text-blue-600 text-xs font-medium border border-blue-600/20"
                       >
                         {skill}
                         <button
@@ -558,9 +558,9 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
 
               {/* Good-to-have skills */}
               <div>
-                <label className="block text-xs font-semibold text-surface-900 mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Good-to-have skills
-                  <span className="text-xs font-normal text-surface-500 ml-1.5">
+                  <span className="text-xs font-normal text-slate-500 ml-1.5">
                     (Bonus points for candidates possessing these)
                   </span>
                 </label>
@@ -587,14 +587,14 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                     Add
                   </Button>
                 </div>
-                <div className="flex flex-wrap gap-1.5 min-h-[36px] p-2 bg-surface-50 rounded-xl border border-border">
+                <div className="flex flex-wrap gap-1.5 min-h-[36px] p-2 bg-slate-50 rounded-xl border border-slate-200/80">
                   {form.goodToHaveSkills.length === 0 ? (
-                    <span className="text-xs text-surface-400">No bonus skills added yet.</span>
+                    <span className="text-xs text-slate-400">No bonus skills added yet.</span>
                   ) : (
                     form.goodToHaveSkills.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-100 text-surface-700 text-xs font-medium border border-surface-200"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200"
                       >
                         {skill}
                         <button
@@ -616,7 +616,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
           {activeTab === "description" && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-surface-900 mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Role Overview & Responsibilities
                 </label>
                 <textarea
@@ -624,14 +624,14 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                   placeholder="Describe key responsibilities, day-to-day impact, engineering standards, and team structure..."
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full text-xs rounded-xl border border-border bg-white p-3 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand font-mono"
+                  className="w-full text-xs rounded-xl border border-slate-200/80 bg-white p-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-blue-600 font-mono"
                 />
               </div>
 
-              <div className="p-3 bg-surface-50 rounded-xl border border-border text-xs text-surface-600">
-                <span className="font-semibold text-surface-900">Careers Portal Preview:</span> This
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 text-xs text-slate-600">
+                <span className="font-semibold text-slate-900">Careers Portal Preview:</span> This
                 description will be publicly visible to applicants on the careers portal at{" "}
-                <code className="text-brand font-mono">/careers</code>.
+                <code className="text-blue-600 font-mono">/careers</code>.
               </div>
             </div>
           )}
@@ -649,19 +649,19 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
               </div>
 
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-surface-900">
+                <label className="block text-xs font-semibold text-slate-900">
                   Current Application Questions ({form.screeningQuestions.length})
                 </label>
                 {form.screeningQuestions.map((q, idx) => (
                   <div
                     key={q.id}
-                    className="flex items-center justify-between p-3 rounded-xl border border-border bg-white shadow-2xs gap-3"
+                    className="flex items-center justify-between p-3 rounded-xl border border-slate-200/80 bg-white shadow-2xs gap-3"
                   >
                     <div className="flex items-center gap-2 flex-1">
-                      <span className="w-5 h-5 rounded-md bg-surface-100 text-surface-700 text-xs font-medium font-mono tabular-nums flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium font-mono tabular-nums flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
-                      <span className="text-xs text-surface-900 font-medium">{q.question}</span>
+                      <span className="text-xs text-slate-900 font-medium">{q.question}</span>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
@@ -670,14 +670,14 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                           Knockout flag
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-md bg-surface-100 text-surface-600 text-xs font-medium border border-border/50">
+                        <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200/80/50">
                           Informational
                         </span>
                       )}
                       <button
                         type="button"
                         onClick={() => handleRemoveQuestion(q.id)}
-                        className="p-1 text-surface-400 hover:text-rose-600 transition-colors"
+                        className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -687,8 +687,8 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
               </div>
 
               {/* Add New Question Bar */}
-              <div className="p-3 bg-surface-50 rounded-xl border border-border space-y-3">
-                <label className="block text-xs font-semibold text-surface-900">
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
+                <label className="block text-xs font-semibold text-slate-900">
                   Add screening question
                 </label>
                 <Input
@@ -697,12 +697,12 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
                   onChange={(e) => setForm({ ...form, newQuestionText: e.target.value })}
                 />
                 <div className="flex items-center justify-between pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs text-surface-700 select-none">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 select-none">
                     <input
                       type="checkbox"
                       checked={form.newQuestionKnockout}
                       onChange={(e) => setForm({ ...form, newQuestionKnockout: e.target.checked })}
-                      className="rounded text-brand focus:ring-brand"
+                      className="rounded text-blue-600 focus:ring-brand"
                     />
                     <span>Mark as Knockout Question (Flags non-conforming applications)</span>
                   </label>
@@ -716,13 +716,13 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
           )}
 
           {/* Publication Status & Action Footer inside scroll or sticky */}
-          <div className="pt-4 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="pt-4 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-surface-700">Initial Status:</span>
+              <span className="text-xs font-semibold text-slate-700">Initial Status:</span>
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="text-xs rounded-lg border border-border bg-white px-2.5 py-1.5 text-surface-900 font-semibold"
+                className="text-xs rounded-lg border border-slate-200/80 bg-white px-2.5 py-1.5 text-slate-900 font-semibold"
               >
                 <option value="Active">Active & Published</option>
                 <option value="Draft">Save as Internal Draft</option>

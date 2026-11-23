@@ -1,26 +1,34 @@
-/* Hallmark · modern-minimal · Suffescom ATS */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --brand: #2f5bea;
-  --brand-light: #eff4fe;
-  --text-primary: #1a1a1a;
-  --text-secondary: #5f6368;
+  --brand: #2563eb;
+  --brand-light: #eff6ff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
   --surface: #ffffff;
-  --surface-muted: #f5f6f8;
-  --surface-canvas: #f8f9fb;
-  --kanban-track: #ebedf0;
-  --border: #e3e5e8;
-  --success: #1e8e3e;
-  --warning: #b06a00;
-  --danger: #c5221f;
-  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --surface-muted: #f8fafc;
+  --surface-canvas: #f8fafc;
+  --kanban-track: #f1f5f9;
+  --border: #e2e8f0;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --font-system: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+::selection {
+  background-color: #dbeafe;
+  color: #1e40af;
 }
 
 html {
   overflow-wrap: break-word;
+  letter-spacing: -0.012em;
 }
 
 * {
@@ -34,19 +42,15 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   color: var(--text-primary);
-  background-color: var(--surface);
+  background-color: var(--surface-canvas);
   font-family: var(--font-system);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .break-words {
   overflow-wrap: break-word;
   word-break: break-word;
-}
-
-h2 {
-  overflow-wrap: break-word;
-  min-width: 0;
 }
 
 h1,
@@ -57,5 +61,38 @@ h5,
 h6 {
   overflow-wrap: break-word;
   min-width: 0;
-  text-wrap: balance;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+}
+
+/* Ambient glow and subtle modern textures */
+.bg-ambient-glow {
+  background: radial-gradient(1000px circle at 50% -10%, rgba(37, 99, 235, 0.08), transparent 70%);
+}
+
+.bg-dot-pattern {
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.glass-panel {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

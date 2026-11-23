@@ -211,15 +211,15 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-surface-600 hover:text-brand transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to pipeline
         </button>
 
-        <span className="text-xs text-surface-400">
+        <span className="text-xs text-slate-400">
           Job requisition settings &middot;{" "}
-          <strong className="text-surface-700">{form.title || job?.title}</strong>
+          <strong className="text-slate-700">{form.title || job?.title}</strong>
         </span>
       </div>
 
@@ -259,7 +259,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
       )}
 
       {/* Top Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 rounded-2xl border border-border bg-white shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 rounded-2xl border border-slate-200/80 bg-white shadow-2xs">
         <div>
           <div className="flex items-center gap-2">
             <Badge
@@ -274,19 +274,19 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
             >
               {form.status}
             </Badge>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-surface-100 text-surface-700">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
               {form.category}
             </span>
-            <span className="text-xs text-surface-400">&bull;</span>
-            <span className="text-xs text-surface-500">{form.type}</span>
+            <span className="text-xs text-slate-400">&bull;</span>
+            <span className="text-xs text-slate-500">{form.type}</span>
           </div>
-          <h2 className="text-xl font-bold text-surface-900 mt-1">
+          <h2 className="text-xl font-bold text-slate-900 mt-1">
             {isEditing ? (
               <input
                 type="text"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="text-xl font-bold text-surface-900 border border-brand rounded-lg px-2 py-1 w-full max-w-lg focus:outline-none focus:ring-2 focus:ring-brand/20"
+                className="text-xl font-bold text-slate-900 border border-blue-600 rounded-lg px-2 py-1 w-full max-w-lg focus:outline-none focus:ring-2 focus:ring-brand/20"
                 placeholder="Job Title"
               />
             ) : (
@@ -343,26 +343,26 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
         {/* Left Column: Job Details & Requirements (8 cols) */}
         <div className="lg:col-span-8 space-y-6">
           {/* Card 1: Requisition Overview */}
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-2xs space-y-5">
-            <h3 className="text-sm font-bold text-surface-900 flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-brand" />
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-5">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Briefcase className="w-4 h-4 text-blue-600" />
               Requisition & Experience Criteria
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {/* Location */}
               <div>
-                <label className="block text-xs font-medium text-surface-700 mb-1">Location</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Location</label>
                 {isEditing ? (
                   <input
                     type="text"
                     value={form.location}
                     onChange={(e) => setForm({ ...form, location: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-border px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    className="w-full text-xs rounded-xl border border-slate-200/80 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                 ) : (
-                  <div className="text-xs font-semibold text-surface-900 flex items-center gap-1.5 mt-0.5">
-                    <MapPin className="w-3.5 h-3.5 text-surface-400" />
+                  <div className="text-xs font-semibold text-slate-900 flex items-center gap-1.5 mt-0.5">
+                    <MapPin className="w-3.5 h-3.5 text-slate-400" />
                     {form.location}
                   </div>
                 )}
@@ -370,14 +370,14 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
 
               {/* Employment Type */}
               <div>
-                <label className="block text-xs font-medium text-surface-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Employment Type
                 </label>
                 {isEditing ? (
                   <select
                     value={form.type}
                     onChange={(e) => setForm({ ...form, type: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-border px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 cursor-pointer"
+                    className="w-full text-xs rounded-xl border border-slate-200/80 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 cursor-pointer"
                   >
                     {EMPLOYMENT_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -386,33 +386,33 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                     ))}
                   </select>
                 ) : (
-                  <div className="text-xs font-semibold text-surface-900 mt-0.5">{form.type}</div>
+                  <div className="text-xs font-semibold text-slate-900 mt-0.5">{form.type}</div>
                 )}
               </div>
 
               {/* Status */}
               <div>
-                <label className="block text-xs font-medium text-surface-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Publication Status
                 </label>
                 {isEditing ? (
                   <select
                     value={form.status}
                     onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full text-xs rounded-xl border border-border px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 cursor-pointer"
+                    className="w-full text-xs rounded-xl border border-slate-200/80 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 cursor-pointer"
                   >
                     <option value="Active">Active (Accepting Applicants)</option>
                     <option value="Draft">Draft (Internal Only)</option>
                     <option value="Closed">Closed (Position Filled)</option>
                   </select>
                 ) : (
-                  <div className="text-xs font-semibold text-surface-900 mt-0.5">{form.status}</div>
+                  <div className="text-xs font-semibold text-slate-900 mt-0.5">{form.status}</div>
                 )}
               </div>
 
               {/* Experience Range */}
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-surface-700 mb-1">
+                <label className="block text-xs font-medium text-slate-700 mb-1">
                   Experience Requirement (Years)
                 </label>
                 {isEditing ? (
@@ -423,23 +423,23 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                       max="30"
                       value={form.minExp}
                       onChange={(e) => setForm({ ...form, minExp: e.target.value })}
-                      className="w-24 text-xs rounded-xl border border-border px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      className="w-24 text-xs rounded-xl border border-slate-200/80 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
                       placeholder="Min"
                     />
-                    <span className="text-xs text-surface-400">to</span>
+                    <span className="text-xs text-slate-400">to</span>
                     <input
                       type="number"
                       min="0"
                       max="30"
                       value={form.maxExp}
                       onChange={(e) => setForm({ ...form, maxExp: e.target.value })}
-                      className="w-24 text-xs rounded-xl border border-border px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
+                      className="w-24 text-xs rounded-xl border border-slate-200/80 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
                       placeholder="Max"
                     />
-                    <span className="text-xs text-surface-500">years</span>
+                    <span className="text-xs text-slate-500">years</span>
                   </div>
                 ) : (
-                  <div className="text-xs font-semibold text-surface-900 mt-0.5">
+                  <div className="text-xs font-semibold text-slate-900 mt-0.5">
                     {form.minExp} - {form.maxExp} years
                   </div>
                 )}
@@ -448,22 +448,22 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
           </div>
 
           {/* Card 2: Required & Preferred Skills */}
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-2xs space-y-5">
-            <h3 className="text-sm font-bold text-surface-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-brand" />
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-5">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-blue-600" />
               Technical Skills & Competencies
             </h3>
 
             {/* Must-have skills */}
             <div className="space-y-2">
-              <label className="block text-xs font-medium text-surface-700">
+              <label className="block text-xs font-medium text-slate-700">
                 Must-Have Skills (Core Criteria)
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {form.mustHaveSkills.map((skill) => (
                   <span
                     key={skill}
-                    className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-50 text-brand border border-brand/20"
+                    className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-brand-50 text-blue-600 border border-blue-600/20"
                   >
                     {skill}
                     {isEditing && (
@@ -478,7 +478,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                   </span>
                 ))}
                 {form.mustHaveSkills.length === 0 && (
-                  <span className="text-xs text-surface-400 italic">No must-have skills added</span>
+                  <span className="text-xs text-slate-400 italic">No must-have skills added</span>
                 )}
               </div>
 
@@ -495,7 +495,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                       }
                     }}
                     placeholder="Add must-have skill and press Enter"
-                    className="w-full text-xs rounded-xl border border-border px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    className="w-full text-xs rounded-xl border border-slate-200/80 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   <Button
                     type="button"
@@ -511,15 +511,15 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
             </div>
 
             {/* Good-to-have skills */}
-            <div className="space-y-2 pt-3 border-t border-border/70">
-              <label className="block text-xs font-medium text-surface-700">
+            <div className="space-y-2 pt-3 border-t border-slate-200/80/70">
+              <label className="block text-xs font-medium text-slate-700">
                 Good-to-Have Skills (Preferred / Bonus)
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {form.goodToHaveSkills.map((skill) => (
                   <span
                     key={skill}
-                    className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-surface-100 text-surface-700 border border-border"
+                    className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200/80"
                   >
                     {skill}
                     {isEditing && (
@@ -534,7 +534,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                   </span>
                 ))}
                 {form.goodToHaveSkills.length === 0 && (
-                  <span className="text-xs text-surface-400 italic">
+                  <span className="text-xs text-slate-400 italic">
                     No good-to-have skills added
                   </span>
                 )}
@@ -553,7 +553,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                       }
                     }}
                     placeholder="Add bonus skill and press Enter"
-                    className="w-full text-xs rounded-xl border border-border px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    className="w-full text-xs rounded-xl border border-slate-200/80 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
                   />
                   <Button
                     type="button"
@@ -570,18 +570,18 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
           </div>
 
           {/* Card 3: Job Description */}
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-2xs space-y-3">
-            <h3 className="text-sm font-bold text-surface-900">Job Description</h3>
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-3">
+            <h3 className="text-sm font-bold text-slate-900">Job Description</h3>
             {isEditing ? (
               <textarea
                 rows={6}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className="w-full text-xs rounded-xl border border-border p-3.5 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 font-sans leading-relaxed"
+                className="w-full text-xs rounded-xl border border-slate-200/80 p-3.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 font-sans leading-relaxed"
                 placeholder="Detailed description of the role, team responsibilities, and qualifications..."
               />
             ) : (
-              <p className="text-xs text-surface-600 whitespace-pre-line leading-relaxed">
+              <p className="text-xs text-slate-600 whitespace-pre-line leading-relaxed">
                 {form.description || "No description provided."}
               </p>
             )}
@@ -590,14 +590,14 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
 
         {/* Right Column: Screening Questions & Knockout Criteria (4 cols) */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="rounded-2xl border border-border bg-white p-5 shadow-2xs space-y-4">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-surface-900 flex items-center gap-1.5">
-                  <HelpCircle className="w-4 h-4 text-brand" />
+                <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+                  <HelpCircle className="w-4 h-4 text-blue-600" />
                   Screening questions
                 </h3>
-                <p className="text-xs text-surface-500 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Screen applicants and set knockout rules for automated flagging.
                 </p>
               </div>
@@ -609,10 +609,10 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
             {/* Questions List */}
             <div className="space-y-3">
               {form.screeningQuestions.length === 0 ? (
-                <div className="text-center py-6 border border-dashed border-border rounded-xl">
-                  <HelpCircle className="w-6 h-6 text-surface-300 mx-auto mb-1.5" />
-                  <p className="text-xs font-medium text-surface-500">No screening questions</p>
-                  <p className="text-xs text-surface-400 mt-0.5">
+                <div className="text-center py-6 border border-dashed border-slate-200/80 rounded-xl">
+                  <HelpCircle className="w-6 h-6 text-slate-300 mx-auto mb-1.5" />
+                  <p className="text-xs font-medium text-slate-500">No screening questions</p>
+                  <p className="text-xs text-slate-400 mt-0.5">
                     Click edit to add questions for applicants.
                   </p>
                 </div>
@@ -620,14 +620,14 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                 form.screeningQuestions.map((q, idx) => (
                   <div
                     key={q.id || idx}
-                    className="rounded-xl border border-border bg-surface-50/70 p-3.5 space-y-2"
+                    className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2">
-                        <span className="w-5 h-5 rounded-md bg-surface-100 text-surface-700 font-medium font-mono text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-5 h-5 rounded-md bg-slate-100 text-slate-700 font-medium font-mono text-xs flex items-center justify-center shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
-                        <p className="text-xs font-semibold text-surface-900 leading-snug">
+                        <p className="text-xs font-semibold text-slate-900 leading-snug">
                           {q.question}
                         </p>
                       </div>
@@ -636,7 +636,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                         <button
                           type="button"
                           onClick={() => handleRemoveQuestion(idx)}
-                          className="text-surface-400 hover:text-rose-600 transition-colors cursor-pointer shrink-0"
+                          className="text-slate-400 hover:text-rose-600 transition-colors cursor-pointer shrink-0"
                           title="Remove question"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -645,7 +645,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                      <span className="px-2 py-0.5 rounded-md bg-surface-100 text-surface-700 font-medium text-xs">
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium text-xs">
                         {q.type === "yes_no"
                           ? "Yes/no question"
                           : q.type === "text"
@@ -659,7 +659,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                           Knockout rule (Expected: {q.expectedAnswer || "Yes"})
                         </span>
                       ) : (
-                        <span className="px-2 py-0.5 rounded-md bg-surface-100 text-surface-500 text-xs">
+                        <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-xs">
                           Standard question
                         </span>
                       )}
@@ -668,7 +668,7 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                         <button
                           type="button"
                           onClick={() => handleToggleKnockout(idx)}
-                          className="text-brand hover:underline font-medium ml-auto cursor-pointer text-xs"
+                          className="text-blue-600 hover:underline font-medium ml-auto cursor-pointer text-xs"
                         >
                           {q.isKnockout ? "Unset knockout" : "Set knockout"}
                         </button>
@@ -681,8 +681,8 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
 
             {/* Add New Question Section (When in editing mode) */}
             {isEditing && (
-              <div className="pt-3 border-t border-border space-y-3">
-                <span className="text-xs font-semibold text-surface-900 block">
+              <div className="pt-3 border-t border-slate-200/80 space-y-3">
+                <span className="text-xs font-semibold text-slate-900 block">
                   Add screening question
                 </span>
 
@@ -691,18 +691,18 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                   value={newQuestionText}
                   onChange={(e) => setNewQuestionText(e.target.value)}
                   placeholder="e.g. Do you have hands-on experience in production environments?"
-                  className="w-full text-xs rounded-xl border border-border p-2.5 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
+                  className="w-full text-xs rounded-xl border border-slate-200/80 p-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20"
                 />
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <label className="block text-xs font-medium text-surface-600 mb-0.5">
+                    <label className="block text-xs font-medium text-slate-600 mb-0.5">
                       Question type
                     </label>
                     <select
                       value={newQuestionType}
                       onChange={(e) => setNewQuestionType(e.target.value)}
-                      className="w-full text-xs rounded-lg border border-border p-1.5 text-surface-900 focus:outline-none"
+                      className="w-full text-xs rounded-lg border border-slate-200/80 p-1.5 text-slate-900 focus:outline-none"
                     >
                       <option value="yes_no">Yes / No</option>
                       <option value="text">Short Text</option>
@@ -711,13 +711,13 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
 
                   {newQuestionType === "yes_no" && (
                     <div>
-                      <label className="block text-xs font-medium text-surface-600 mb-0.5">
+                      <label className="block text-xs font-medium text-slate-600 mb-0.5">
                         Expected answer
                       </label>
                       <select
                         value={newQuestionExpected}
                         onChange={(e) => setNewQuestionExpected(e.target.value)}
-                        className="w-full text-xs rounded-lg border border-border p-1.5 text-surface-900 focus:outline-none"
+                        className="w-full text-xs rounded-lg border border-slate-200/80 p-1.5 text-slate-900 focus:outline-none"
                       >
                         <option value="yes">Yes</option>
                         <option value="no">No</option>
@@ -727,12 +727,12 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
                 </div>
 
                 <div className="flex items-center justify-between pt-1">
-                  <label className="flex items-center gap-1.5 text-xs text-surface-700 cursor-pointer">
+                  <label className="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={newQuestionKnockout}
                       onChange={(e) => setNewQuestionKnockout(e.target.checked)}
-                      className="rounded border-border text-brand focus:ring-brand"
+                      className="rounded border-slate-200/80 text-blue-600 focus:ring-brand"
                     />
                     <span className="font-medium text-amber-800">Knockout question</span>
                   </label>
@@ -754,12 +754,12 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
           </div>
 
           {/* Card: Pipeline Stages Reference */}
-          <div className="rounded-xl border border-border bg-white p-5 shadow-2xs space-y-3">
-            <h3 className="text-sm font-semibold text-surface-900 flex items-center gap-1.5">
-              <Layers className="w-4 h-4 text-brand" />
+          <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-3">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-blue-600" />
               Standard ATS pipeline
             </h3>
-            <p className="text-xs text-surface-500">
+            <p className="text-xs text-slate-500">
               Applications for this requisition flow through the standard 5-stage evaluation:
             </p>
 
@@ -773,13 +773,13 @@ export default function JobDetailsView({ job, onBack, onSaved }) {
               ].map((s, idx) => (
                 <div
                   key={s.stage}
-                  className="flex items-center gap-2.5 text-xs p-2 rounded-lg bg-surface-50 border border-border/60"
+                  className="flex items-center gap-2.5 text-xs p-2 rounded-lg bg-slate-50 border border-slate-200/80/60"
                 >
-                  <span className="w-5 h-5 rounded-md bg-surface-100 text-surface-700 font-medium font-mono text-xs flex items-center justify-center shrink-0">
+                  <span className="w-5 h-5 rounded-md bg-slate-100 text-slate-700 font-medium font-mono text-xs flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
-                  <span className="font-semibold text-surface-800">{s.stage}</span>
-                  <span className="text-xs text-surface-400 ml-auto">{s.desc}</span>
+                  <span className="font-semibold text-slate-800">{s.stage}</span>
+                  <span className="text-xs text-slate-400 ml-auto">{s.desc}</span>
                 </div>
               ))}
             </div>

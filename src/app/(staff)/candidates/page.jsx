@@ -6,7 +6,7 @@ import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import CTCMaskView from "@/features/candidates/components/CTCMaskView";
 import { useGetCandidatesQuery } from "@/store/api/jobsApi";
-import { Download, Eye, Filter, Search, UserCheck, X } from "lucide-react";
+import { ArrowRight, Download, Eye, Filter, Search, UserCheck, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -29,17 +29,17 @@ export default function StaffCandidatesPage() {
     <div className="space-y-6 relative">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-surface-900">
-            Candidates directory
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Candidates Directory
           </h1>
-          <p className="text-xs text-surface-500 mt-1">
-            Global talent pool with strict role-based CTC confidentiality enforcement.
+          <p className="text-xs text-slate-500 mt-1">
+            Global applicant directory with automated role-based CTC confidentiality enforcement.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="neutral" size="md">
-            Total candidates: {candidates.length}
-          </Badge>
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 border border-blue-200/60 font-mono">
+            {candidates.length} Profiles
+          </span>
         </div>
       </div>
 
@@ -48,34 +48,34 @@ export default function StaffCandidatesPage() {
           placeholder="Search candidates by name, email, or organization..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          leftIcon={<Search className="w-4 h-4" />}
+          leftIcon={<Search className="w-4 h-4 text-slate-400" />}
         />
       </div>
 
       {/* Candidates Table */}
-      <Card className="p-0 overflow-hidden">
+      <Card className="p-0 overflow-hidden border border-slate-200 shadow-xs">
         <div className="overflow-x-auto">
           {isLoading ? (
             <div className="flex items-center justify-center py-16">
-              <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin" />
+              <div className="w-8 h-8 rounded-full border-2 border-blue-600 border-t-transparent animate-spin" />
             </div>
           ) : candidates.length === 0 ? (
-            <div className="py-16 text-center text-xs text-surface-500">
+            <div className="py-16 text-center text-xs text-slate-500">
               No candidates found matching your search.
             </div>
           ) : (
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-border bg-surface-50 text-surface-600 font-semibold">
-                  <th className="p-3.5 pl-5">Candidate name</th>
-                  <th className="p-3.5">Recent requisition</th>
+                <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+                  <th className="p-3.5 pl-5">Candidate Name</th>
+                  <th className="p-3.5">Recent Requisition</th>
                   <th className="p-3.5">Experience</th>
-                  <th className="p-3.5">Compensation (guarded)</th>
-                  <th className="p-3.5">Pipeline stage</th>
+                  <th className="p-3.5">Compensation (Guarded)</th>
+                  <th className="p-3.5">Pipeline Stage</th>
                   <th className="p-3.5 pr-5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border text-surface-800">
+              <tbody className="divide-y divide-slate-100 text-slate-800">
                 {candidates.map((candidate) => (
                   <tr
                     key={candidate.id}
@@ -86,16 +86,16 @@ export default function StaffCandidatesPage() {
                         setSelectedCandidate(candidate);
                       }
                     }}
-                    className="hover:bg-surface-50/80 transition-colors cursor-pointer"
+                    className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
                   >
-                    <td className="p-3.5 pl-5 font-semibold text-surface-900">
+                    <td className="p-3.5 pl-5 font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                       <div>{candidate.name}</div>
-                      <div className="text-xs font-normal text-surface-400">
+                      <div className="text-[11px] font-normal text-slate-400 font-mono">
                         {candidate.email} &bull; {candidate.currentCompany}
                       </div>
                     </td>
-                    <td className="p-3.5 font-medium text-surface-700">{candidate.recentJob}</td>
-                    <td className="p-3.5 text-surface-600">{candidate.experience}</td>
+                    <td className="p-3.5 font-medium text-slate-700">{candidate.recentJob}</td>
+                    <td className="p-3.5 text-slate-600 font-mono">{candidate.experience}</td>
                     <td className="p-3.5">
                       <CTCMaskView
                         currentCtc={candidate.currentCtc}
@@ -109,9 +109,9 @@ export default function StaffCandidatesPage() {
                       <Link
                         href={`/candidates/${candidate.id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-surface-700 hover:bg-surface-100 hover:text-brand transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-blue-600 transition-colors shadow-2xs"
                       >
-                        <Eye className="w-3.5 h-3.5 mr-0.5" />
+                        <Eye className="w-3.5 h-3.5 mr-0.5 text-slate-400" />
                         Full Profile
                       </Link>
                     </td>
@@ -130,21 +130,21 @@ export default function StaffCandidatesPage() {
           <div className="fixed inset-0 z-[100] flex justify-end overflow-hidden animate-in fade-in duration-200">
             <button
               type="button"
-              className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity border-none cursor-default"
+              className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity border-none cursor-default"
               onClick={() => setSelectedCandidate(null)}
               aria-label="Close candidate drawer backdrop"
             />
-            <div className="relative w-full max-w-lg bg-white shadow-xl h-full flex flex-col z-10 border-l border-border overflow-y-auto">
+            <div className="relative w-full max-w-lg bg-white shadow-xl h-full flex flex-col z-10 border-l border-slate-200 overflow-y-auto">
               {/* Drawer Header */}
-              <div className="p-5 border-b border-border flex items-center justify-between sticky top-0 bg-white z-10">
+              <div className="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
                 <div>
-                  <h2 className="text-base font-bold text-surface-900">{selectedCandidate.name}</h2>
-                  <p className="text-xs text-surface-500">{selectedCandidate.recentJob}</p>
+                  <h2 className="text-base font-bold text-slate-900">{selectedCandidate.name}</h2>
+                  <p className="text-xs text-slate-500 font-medium">{selectedCandidate.recentJob}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedCandidate(null)}
-                  className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
                   aria-label="Close candidate drawer"
                 >
                   <X className="w-5 h-5" />
@@ -152,79 +152,45 @@ export default function StaffCandidatesPage() {
               </div>
 
               {/* Drawer Body */}
-              <div className="p-6 space-y-6 flex-1 text-xs">
-                {/* Stage & Full Page Link */}
-                <div className="flex items-center justify-between bg-surface-50 p-4 rounded-xl border border-border">
-                  <div>
-                    <span className="text-xs text-surface-400 block mb-0.5">Current stage</span>
-                    <div className="flex items-center gap-1.5 font-semibold text-surface-900">
-                      <UserCheck className="w-4 h-4 text-brand" />
-                      <span>{selectedCandidate.recentStage}</span>
-                    </div>
-                  </div>
-                  <Link
-                    href={`/candidates/${selectedCandidate.id}`}
-                    className="px-3 py-1.5 rounded-lg bg-brand text-white text-xs font-medium hover:bg-brand-600 transition-colors"
-                  >
-                    Open full profile
-                  </Link>
-                </div>
-
-                {/* Profile Details */}
-                <div className="space-y-3">
-                  <h3 className="font-semibold text-surface-900 border-b border-border pb-1.5">
-                    Contact & company
-                  </h3>
-                  <div className="grid grid-cols-2 gap-3 text-surface-600">
+              <div className="p-6 space-y-6 flex-1">
+                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                  <span className="text-xs font-bold text-slate-900 block">Candidate Dossier</span>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
                     <div>
-                      <span className="text-surface-400 block">Email:</span>
-                      <span className="font-medium text-surface-900">
-                        {selectedCandidate.email}
-                      </span>
+                      <span className="text-slate-500 block">Email</span>
+                      <span className="font-semibold text-slate-900 font-mono">{selectedCandidate.email}</span>
                     </div>
                     <div>
-                      <span className="text-surface-400 block">Phone:</span>
-                      <span className="font-medium text-surface-900">
-                        {selectedCandidate.phone}
-                      </span>
+                      <span className="text-slate-500 block">Company</span>
+                      <span className="font-semibold text-slate-900">{selectedCandidate.currentCompany}</span>
                     </div>
                     <div>
-                      <span className="text-surface-400 block">Current Organization:</span>
-                      <span className="font-medium text-surface-900">
-                        {selectedCandidate.currentCompany}
-                      </span>
+                      <span className="text-slate-500 block">Experience</span>
+                      <span className="font-semibold text-slate-900 font-mono">{selectedCandidate.experience}</span>
                     </div>
                     <div>
-                      <span className="text-surface-400 block">Notice Period:</span>
-                      <span className="font-medium text-surface-900">
-                        {selectedCandidate.noticePeriod} days
-                      </span>
+                      <span className="text-slate-500 block">Current Stage</span>
+                      <span className="font-semibold text-slate-900">{selectedCandidate.recentStage}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Compensation Details Guarded */}
-                <div className="space-y-3">
-                  <h3 className="font-bold text-surface-900 border-b border-border pb-1.5">
-                    Compensation (HR Confidential)
-                  </h3>
+                <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2 shadow-2xs">
+                  <span className="text-xs font-bold text-slate-900 block">Compensation (Confidential)</span>
                   <CTCMaskView
                     currentCtc={selectedCandidate.currentCtc}
                     expectedCtc={selectedCandidate.expectedCtc}
                   />
                 </div>
 
-                {/* Resume Download */}
-                <div className="p-4 rounded-xl border border-border bg-surface-50 flex items-center justify-between">
-                  <span className="font-semibold text-surface-900">Candidate Resume (PDF)</span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => alert("Downloading resume from secure S3...")}
+                <div className="pt-2">
+                  <Link
+                    href={`/candidates/${selectedCandidate.id}`}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors"
                   >
-                    <Download className="w-3.5 h-3.5 mr-1.5" />
-                    Download
-                  </Button>
+                    <span>Open Comprehensive Profile</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
                 </div>
               </div>
             </div>

@@ -70,37 +70,37 @@ export default function ProtectedRoute({ allowedRoles, children }) {
               <span className="inline-block px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/70">
                 Awaiting verification
               </span>
-              <h2 className="text-base font-semibold text-surface-900 mt-1">
+              <h2 className="text-base font-semibold text-slate-900 mt-1">
                 Account pending approval
               </h2>
             </div>
           </div>
 
-          <p className="text-xs text-surface-600 leading-relaxed mb-4">
+          <p className="text-xs text-slate-600 leading-relaxed mb-4">
             Welcome to Suffescom ATS! Your corporate staff account has been registered via Single
             Sign-On, but your workspace access is currently pending administrator verification.
           </p>
 
-          <div className="rounded-xl bg-surface-50 border border-surface-200 p-3.5 space-y-2 text-xs mb-5">
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs mb-5">
             <div className="flex items-center justify-between">
-              <span className="text-surface-500 font-medium">Corporate Email:</span>
-              <span className="font-semibold text-surface-900">{currentUser.email}</span>
+              <span className="text-slate-500 font-medium">Corporate Email:</span>
+              <span className="font-semibold text-slate-900">{currentUser.email}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-surface-500 font-medium">Default Role:</span>
-              <span className="font-semibold text-surface-900 capitalize">
+              <span className="text-slate-500 font-medium">Default Role:</span>
+              <span className="font-semibold text-slate-900 capitalize">
                 {currentUser.role || "Interviewer"}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-surface-500 font-medium">Account Status:</span>
+              <span className="text-slate-500 font-medium">Account Status:</span>
               <span className="font-medium text-amber-800 bg-amber-50 border border-amber-200/70 px-2 py-0.5 rounded-md text-xs">
                 Pending Admin Approval
               </span>
             </div>
           </div>
 
-          <p className="text-xs text-surface-500 mb-6">
+          <p className="text-xs text-slate-500 mb-6">
             An ATS Administrator or HR Lead has been notified to assign your official permissions.
             Once approved, you can access your recruitment pipelines.
           </p>
@@ -145,31 +145,31 @@ export default function ProtectedRoute({ allowedRoles, children }) {
               <span className="inline-block px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800 border border-red-200">
                 Access Declined
               </span>
-              <h2 className="text-base font-bold text-surface-900 mt-1">
+              <h2 className="text-base font-bold text-slate-900 mt-1">
                 Account Request Rejected
               </h2>
             </div>
           </div>
 
-          <p className="text-xs text-surface-600 leading-relaxed mb-4">
+          <p className="text-xs text-slate-600 leading-relaxed mb-4">
             Your request to access the Suffescom ATS workspace has been reviewed and declined by an
             administrator.
           </p>
 
-          <div className="rounded-xl bg-surface-50 border border-surface-200 p-3.5 space-y-2 text-xs mb-5">
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs mb-5">
             <div className="flex items-center justify-between">
-              <span className="text-surface-500 font-medium">Account Email:</span>
-              <span className="font-semibold text-surface-900">{currentUser.email}</span>
+              <span className="text-slate-500 font-medium">Account Email:</span>
+              <span className="font-semibold text-slate-900">{currentUser.email}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-surface-500 font-medium">Status:</span>
+              <span className="text-slate-500 font-medium">Status:</span>
               <span className="font-medium text-red-700 bg-red-50 border border-red-200/70 px-2 py-0.5 rounded-md text-xs">
                 Rejected by Administrator
               </span>
             </div>
           </div>
 
-          <p className="text-xs text-surface-500 mb-6">
+          <p className="text-xs text-slate-500 mb-6">
             If you believe this was an error or you need access for recruitment duties, please
             contact your HR Administrator or Hiring Lead directly.
           </p>
@@ -178,7 +178,7 @@ export default function ProtectedRoute({ allowedRoles, children }) {
             type="button"
             variant="outline"
             size="md"
-            className="w-full text-xs text-surface-700"
+            className="w-full text-xs text-slate-700"
             onClick={handleSignOut}
           >
             <LogOut className="w-3.5 h-3.5 mr-1.5" />
@@ -197,8 +197,8 @@ export default function ProtectedRoute({ allowedRoles, children }) {
           <div className="h-12 w-12 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mx-auto mb-3">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h2 className="text-base font-bold text-surface-900">Account Suspended</h2>
-          <p className="text-xs text-surface-500 mt-2 leading-relaxed">
+          <h2 className="text-base font-bold text-slate-900">Account Suspended</h2>
+          <p className="text-xs text-slate-500 mt-2 leading-relaxed">
             Your ATS account has been suspended by an administrator. Please reach out to HR or your
             system administrator for assistance.
           </p>
@@ -227,10 +227,10 @@ export default function ProtectedRoute({ allowedRoles, children }) {
         <div className="h-14 w-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 border border-amber-200 shadow-xs">
           <ShieldAlert className="w-7 h-7" />
         </div>
-        <h2 className="text-xl font-semibold text-surface-900">Access Restricted</h2>
-        <p className="text-xs text-surface-500 max-w-md mt-2 leading-relaxed">
+        <h2 className="text-xl font-semibold text-slate-900">Access Restricted</h2>
+        <p className="text-xs text-slate-500 max-w-md mt-2 leading-relaxed">
           Your active role is{" "}
-          <span className="font-semibold text-surface-900 underline decoration-amber-400">
+          <span className="font-semibold text-slate-900 underline decoration-amber-400">
             {roleInfo.label}
           </span>
           . You do not have permission to view or manage this module.

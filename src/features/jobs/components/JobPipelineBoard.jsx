@@ -6,12 +6,16 @@ import CandidateDetailDrawer from "@/features/jobs/components/CandidateDetailDra
 import JobDetailsView from "@/features/jobs/components/JobDetailsView";
 import {
   ArrowLeft,
+  Briefcase,
   Check,
   ChevronDown,
   ChevronUp,
+  Clock,
   Copy,
+  ExternalLink,
   HelpCircle,
   MoreHorizontal,
+  Plus,
   SlidersHorizontal,
   UserPlus,
   Users,
@@ -61,43 +65,60 @@ export default function JobPipelineBoard({
     setTimeout(() => setCopyFeedback(false), 2000);
   };
 
+  // Stage color indicator dots mapping
+  const stageDots = {
+    applied: "bg-blue-600",
+    screening: "bg-sky-500",
+    interview: "bg-indigo-600",
+    offered: "bg-amber-500",
+    hired: "bg-emerald-600",
+  };
+
   return (
     <div className="space-y-6">
-      {/* Breadcrumb Navigation matching reference image */}
-      <div className="flex items-center justify-between">
+      {/* Top Breadcrumb & Job Metadata */}
+      <div className="flex items-center justify-between border-b border-slate-200 pb-3">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-surface-600 hover:text-brand transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to all jobs
         </button>
 
-        <span className="text-xs text-surface-400">
-          Pipeline workspace &middot;{" "}
-          <strong className="text-surface-700">{activeJob?.title}</strong>
-        </span>
+        <div className="flex items-center gap-2 text-xs">
+          <span className="text-slate-400">Requisition:</span>
+          <span className="font-semibold text-slate-900 font-mono">{activeJob?.id}</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="text-emerald-700 font-semibold text-[11px] bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.2 rounded">
+            Published
+          </span>
+        </div>
       </div>
 
-      {/* Top Header Bar matching reference image */}
+      {/* Requisition Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-surface-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             {activeJob?.title || DEFAULT_JOB_TITLE}
           </h1>
-          <p className="text-xs text-surface-500 mt-1 flex flex-wrap items-center gap-1.5">
-            <span>{activeJob?.category || DEFAULT_DEPARTMENT}</span>
-            <span className="text-surface-300">/</span>
+          <div className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-2 font-medium">
+            <span className="text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200/60">
+              {activeJob?.category || DEFAULT_DEPARTMENT}
+            </span>
+            <span className="text-slate-300">&bull;</span>
             <span>{activeJob?.location || "Remote"}</span>
-            <span className="text-surface-300">/</span>
-            <span>{activeJob?.openings || 2} openings</span>
-            <span className="text-surface-300">/</span>
-            <span>{activeJob?.activeCandidates || 21} active candidates</span>
-          </p>
+            <span className="text-slate-300">&bull;</span>
+            <span>{activeJob?.openings || 2} Openings</span>
+            <span className="text-slate-300">&bull;</span>
+            <span className="font-mono text-slate-700 font-semibold">
+              {activeJob?.activeCandidates || 21} Active Candidates
+            </span>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <Button
             variant="outline"
             size="md"
@@ -111,8 +132,8 @@ export default function JobPipelineBoard({
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 mr-1 text-surface-500" />
-                Copy job link
+                <Copy className="w-3.5 h-3.5 mr-1 text-slate-400" />
+                Copy public link
               </>
             )}
           </Button>
@@ -121,17 +142,17 @@ export default function JobPipelineBoard({
             variant={activeTab === "details" ? "primary" : "outline"}
             size="md"
             onClick={() => setActiveTab(activeTab === "pipeline" ? "details" : "pipeline")}
-            className="text-xs font-semibold cursor-pointer"
+            className="text-xs font-semibold"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 mr-1" />
-            {activeTab === "pipeline" ? "Job Details & Questions" : "View Pipeline"}
+            {activeTab === "pipeline" ? "Job details & questions" : "View pipeline"}
           </Button>
 
           <Button
             variant="primary"
             size="md"
             onClick={onOpenAddCandidate}
-            className="text-xs font-semibold cursor-pointer"
+            className="text-xs font-semibold"
           >
             <UserPlus className="w-3.5 h-3.5 mr-1" />
             Add candidate
@@ -139,20 +160,20 @@ export default function JobPipelineBoard({
         </div>
       </div>
 
-      {/* Tab Switcher: Pipeline Board vs Job Details & Screening */}
-      <div className="flex items-center gap-2 border-b border-border">
+      {/* Tab Switcher */}
+      <div className="flex items-center gap-2 border-b border-slate-200">
         <button
           type="button"
           onClick={() => setActiveTab("pipeline")}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
             activeTab === "pipeline"
-              ? "border-brand text-brand"
-              : "border-transparent text-surface-500 hover:text-surface-800"
+              ? "border-blue-600 text-blue-700 bg-blue-50/40 rounded-t-lg"
+              : "border-transparent text-slate-500 hover:text-slate-900"
           }`}
         >
           <Users className="w-3.5 h-3.5" />
-          Candidates pipeline
-          <span className="text-xs px-2 py-0.5 rounded-md bg-surface-100 text-surface-600 font-medium font-mono tabular-nums">
+          Pipeline Board
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold font-mono tabular-nums border border-slate-200">
             {activeJob?.activeCandidates ?? 0}
           </span>
         </button>
@@ -160,16 +181,16 @@ export default function JobPipelineBoard({
         <button
           type="button"
           onClick={() => setActiveTab("details")}
-          className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all cursor-pointer ${
             activeTab === "details"
-              ? "border-brand text-brand"
-              : "border-transparent text-surface-500 hover:text-surface-800"
+              ? "border-blue-600 text-blue-700 bg-blue-50/40 rounded-t-lg"
+              : "border-transparent text-slate-500 hover:text-slate-900"
           }`}
         >
           <SlidersHorizontal className="w-3.5 h-3.5" />
-          Job details & screening questions
+          Requisition Specs &amp; Screening
           {fullJob?.screeningQuestions && fullJob.screeningQuestions.length > 0 && (
-            <span className="text-xs px-2 py-0.5 rounded-md bg-brand-50 text-brand font-medium border border-brand/20">
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200 font-mono">
               {fullJob.screeningQuestions.length} questions
             </span>
           )}
@@ -184,51 +205,46 @@ export default function JobPipelineBoard({
         />
       ) : (
         <>
-          {/* Filter Row matching reference image */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+          {/* Filter Row */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 p-3.5 rounded-xl border border-slate-200/90 bg-white shadow-2xs">
             <div className="md:col-span-6">
-              <label className="block text-xs font-medium text-surface-900 mb-1">
-                Search candidates
-              </label>
               <input
                 type="text"
-                placeholder="Name, skill, or company"
+                placeholder="Search candidates by name, company, or skills..."
                 value={candidateSearch}
                 onChange={(e) => setCandidateSearch(e.target.value)}
-                className="w-full text-xs rounded-xl border border-border bg-white px-3.5 py-2.5 text-surface-900 placeholder-surface-400 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-colors"
+                className="w-full text-xs rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all font-medium"
               />
             </div>
 
             <div className="md:col-span-3">
-              <label className="block text-xs font-medium text-surface-900 mb-1">Source</label>
               <select
                 value={sourceFilter}
                 onChange={(e) => setSourceFilter(e.target.value)}
-                className="w-full text-xs rounded-xl border border-border bg-white px-3.5 py-2.5 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-colors cursor-pointer"
+                className="w-full text-xs rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 cursor-pointer font-medium"
               >
-                <option value="all">All sources</option>
+                <option value="all">All Sources</option>
                 <option value="linkedin">LinkedIn</option>
                 <option value="referral">Referral</option>
                 <option value="naukri">Naukri</option>
-                <option value="careers">Careers page</option>
+                <option value="careers">Careers portal</option>
               </select>
             </div>
 
             <div className="md:col-span-3">
-              <label className="block text-xs font-medium text-surface-900 mb-1">Show</label>
               <select
                 value={showFilter}
                 onChange={(e) => setShowFilter(e.target.value)}
-                className="w-full text-xs rounded-xl border border-border bg-white px-3.5 py-2.5 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-colors cursor-pointer"
+                className="w-full text-xs rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 cursor-pointer font-medium"
               >
-                <option value="all">All candidates</option>
+                <option value="all">All Candidates</option>
                 <option value="action_needed">Action needed</option>
                 <option value="interview_scheduled">Interview scheduled</option>
               </select>
             </div>
           </div>
 
-          {/* Kanban Pipeline Columns 5-Column Grid with Distinct Track Background */}
+          {/* Kanban Pipeline Columns 5-Column Grid with Distinct Slate-Track Background */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-start">
             {pipeline.map((col) => {
               // Filter candidate cards based on search and source
@@ -247,15 +263,22 @@ export default function JobPipelineBoard({
               const isExpanded = Boolean(expandedStages[col.id]);
               const visibleCards = isExpanded ? filteredCards : filteredCards.slice(0, 3);
               const hiddenCount = filteredCards.length - 3;
+              const dotColor = stageDots[col.id] || "bg-blue-600";
 
               return (
-                <div key={col.id} className="rounded-xl bg-surface-track p-3 flex flex-col">
-                  {/* Column Header matching reference with white pill count */}
-                  <div className="flex items-center justify-between pb-2.5 mb-2.5">
-                    <span className="text-xs font-semibold text-surface-900">
-                      {col.name || col.title}
-                    </span>
-                    <span className="bg-white text-surface-600 text-xs font-medium px-2 py-0.5 rounded-md border border-border/50 font-mono tabular-nums shadow-2xs">
+                <div
+                  key={col.id}
+                  className="rounded-xl bg-slate-100/75 border border-slate-200/80 p-3 flex flex-col shadow-2xs"
+                >
+                  {/* Column Header */}
+                  <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-200/70">
+                    <div className="flex items-center gap-2">
+                      <span className={`h-2 w-2 rounded-full ${dotColor}`} />
+                      <span className="text-xs font-bold text-slate-900 tracking-tight">
+                        {col.name || col.title}
+                      </span>
+                    </div>
+                    <span className="bg-white text-slate-700 text-xs font-semibold px-2 py-0.5 rounded-md border border-slate-200 font-mono tabular-nums shadow-2xs">
                       {col.count || colCards.length}
                     </span>
                   </div>
@@ -267,14 +290,13 @@ export default function JobPipelineBoard({
                         card.meta ||
                         `${card.experience || "3+ yrs"} · ${card.source || "LinkedIn"}`;
                       return (
-                        // biome-ignore lint/a11y/useKeyWithClickEvents: Clickable candidate card
                         <div
                           key={card.id}
                           onClick={() => setSelectedCandidate(card)}
-                          className="bg-white rounded-xl p-3.5 shadow-2xs border border-border/50 hover:border-brand/60 hover:shadow-xs transition-colors cursor-pointer relative group"
+                          className="bg-white rounded-xl p-3.5 shadow-2xs border border-slate-200/90 hover:border-blue-500 hover:shadow-xs transition-all duration-150 cursor-pointer relative group"
                         >
                           <div className="flex items-start justify-between">
-                            <span className="text-xs font-semibold text-surface-900 group-hover:text-brand transition-colors">
+                            <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                               {card.name}
                             </span>
                             <button
@@ -283,21 +305,21 @@ export default function JobPipelineBoard({
                                 e.stopPropagation();
                                 setSelectedCandidate(card);
                               }}
-                              className="text-surface-400 hover:text-surface-600 transition-colors p-0.5 cursor-pointer"
+                              className="text-slate-400 hover:text-slate-700 transition-colors p-0.5 cursor-pointer"
                               aria-label="Candidate options"
                             >
                               <MoreHorizontal className="w-3.5 h-3.5" />
                             </button>
                           </div>
 
-                          <p className="text-xs text-surface-500 mt-0.5">{cardMeta}</p>
+                          <p className="text-xs text-slate-500 mt-1 font-medium">{cardMeta}</p>
 
-                          {/* EITHER Status Badge OR Timing, NEVER mixed together */}
+                          {/* Status Badge OR Timing */}
                           {card.badge ? (
                             <div className="mt-2.5">
                               <span
-                                className={`inline-block text-xs font-medium px-2 py-0.5 rounded-md ${
-                                  card.badge.className || "bg-amber-50 text-amber-700"
+                                className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
+                                  card.badge.className || "bg-amber-50 text-amber-800 border-amber-200/80"
                                 }`}
                               >
                                 {card.badge.text}
@@ -306,11 +328,11 @@ export default function JobPipelineBoard({
                           ) : card.stageTime ? (
                             <div className="mt-2.5">
                               {card.stageTimeWarning ? (
-                                <span className="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60 inline-block font-mono tabular-nums">
+                                <span className="text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 font-mono tabular-nums inline-block">
                                   {card.stageTime}
                                 </span>
                               ) : (
-                                <span className="text-xs text-surface-400 block font-mono tabular-nums">
+                                <span className="text-[11px] text-slate-400 block font-mono tabular-nums">
                                   {card.stageTime}
                                 </span>
                               )}
@@ -326,7 +348,7 @@ export default function JobPipelineBoard({
                         <button
                           type="button"
                           onClick={() => toggleStageExpand(col.id)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-surface-500 hover:text-brand transition-colors cursor-pointer py-1"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-blue-600 transition-colors cursor-pointer py-1"
                         >
                           <ChevronDown className="w-3 h-3" />
                           {hiddenCount} more candidates
@@ -340,7 +362,7 @@ export default function JobPipelineBoard({
                         <button
                           type="button"
                           onClick={() => toggleStageExpand(col.id)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-surface-400 hover:text-surface-700 transition-colors cursor-pointer py-1"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-slate-700 transition-colors cursor-pointer py-1"
                         >
                           <ChevronUp className="w-3 h-3" />
                           Show fewer candidates

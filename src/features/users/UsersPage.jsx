@@ -7,8 +7,8 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-surface-900">Staff & Roles</h1>
-          <p className="text-xs text-surface-500 mt-1">
+          <h1 className="text-xl font-semibold text-slate-900">Staff & Roles</h1>
+          <p className="text-xs text-slate-500 mt-1">
             Manage ATS staff members and assign RBAC roles (Admin, HR, Hiring Manager, Interviewer).
           </p>
         </div>
@@ -19,11 +19,11 @@ export default function UsersPage() {
       </div>
 
       <Card className="flex flex-col items-center justify-center p-12 text-center border-dashed">
-        <div className="h-12 w-12 rounded-full bg-surface-100 text-surface-700 flex items-center justify-center mb-3">
+        <div className="h-12 w-12 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center mb-3">
           <ShieldAlert className="w-6 h-6" />
         </div>
-        <h3 className="text-sm font-semibold text-surface-900">Staff management console</h3>
-        <p className="text-xs text-surface-500 max-w-sm mt-1">
+        <h3 className="text-sm font-semibold text-slate-900">Staff management console</h3>
+        <p className="text-xs text-slate-500 max-w-sm mt-1">
           Authorized administrators can view all staff users and update their system permissions.
         </p>
       </Card>

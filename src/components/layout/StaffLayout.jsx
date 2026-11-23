@@ -5,12 +5,12 @@ import Sidebar from "./Sidebar";
 
 export default function StaffLayout({ children }) {
   return (
-    <div className="h-screen flex bg-surface-50 text-surface-900 font-sans overflow-hidden">
+    <div className="h-screen flex bg-slate-50 text-slate-900 font-sans overflow-hidden">
       {/* Full-Height Desktop & Mobile Sidebar */}
       <Sidebar />
 
       {/* Main Content Workspace Column */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-50/60">
         {/* Header sits above page content only */}
         <AppHeader />
 

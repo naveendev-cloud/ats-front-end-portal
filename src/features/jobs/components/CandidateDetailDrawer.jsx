@@ -69,25 +69,19 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen || !candidate || !mounted) return null;
+  if (!mounted || !isOpen || !candidate) return null;
 
+  // Use rich database data if available, fallback to Kanban card props
   const displayCandidate = {
     ...candidate,
     ...dbCandidate,
   };
 
   const handleDownloadResume = () => {
-    const candId = displayCandidate?.id || candidateLookupId;
-    if (!candId) return;
-    const downloadEndpoint = `/api/v1/candidates/${candId}/resume?download=1${
-      token ? `&token=${encodeURIComponent(token)}` : ""
-    }`;
-    const link = document.createElement("a");
-    link.href = downloadEndpoint;
-    link.download = `${displayCandidate?.name?.replace(/\s+/g, "_") || "Candidate"}_Resume.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const downloadUrl = `/api/v1/candidates/${
+      displayCandidate?.id || candidateLookupId
+    }/resume?download=true${token ? `&token=${encodeURIComponent(token)}` : ""}`;
+    window.open(downloadUrl, "_blank");
   };
 
   const initials = displayCandidate.name
@@ -95,8 +89,8 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
         .split(" ")
         .map((n) => n[0])
         .join("")
+        .substring(0, 2)
         .toUpperCase()
-        .slice(0, 2)
     : "CD";
 
   const applicationId = displayCandidate.applicationId || candidate.id;
@@ -157,28 +151,28 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
       <button
         type="button"
         onClick={onClose}
-        className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity border-none cursor-default z-0"
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity border-none cursor-default z-0"
         aria-label="Close candidate details drawer"
       />
 
       {/* Slide-over Content Drawer */}
-      <div className="relative w-full max-w-xl bg-white h-full shadow-2xl flex flex-col z-10 border-l border-border animate-in slide-in-from-right duration-200">
+      <div className="relative w-full max-w-xl bg-white h-full shadow-2xl flex flex-col z-10 border-l border-slate-200 animate-in slide-in-from-right duration-200">
         {/* Drawer Header */}
-        <div className="p-5 border-b border-border bg-surface-50/50 flex items-start justify-between gap-4">
+        <div className="p-5 border-b border-slate-200 bg-slate-50/70 flex items-start justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="h-11 w-11 rounded-full bg-brand-50 text-brand font-bold flex items-center justify-center text-sm shrink-0 border border-brand-200">
+            <div className="h-11 w-11 rounded-full bg-blue-50 text-blue-700 font-bold flex items-center justify-center text-sm shrink-0 border border-blue-200">
               {initials}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-surface-900 truncate">
+                <h2 className="text-base font-bold text-slate-900 truncate tracking-tight">
                   {displayCandidate.name}
                 </h2>
-                <Badge variant="neutral" size="sm">
+                <Badge variant="brand" size="sm">
                   {displayCandidate.stage || "Applied"}
                 </Badge>
               </div>
-              <p className="text-xs text-surface-500 mt-0.5 truncate">
+              <p className="text-xs text-slate-500 mt-0.5 truncate font-medium">
                 {displayCandidate.role || DEFAULT_JOB_TITLE} &bull;{" "}
                 {displayCandidate.experience || "3+ yrs"}
               </p>
@@ -188,7 +182,7 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               href={`/candidates/${displayCandidate.candidateId || displayCandidate.id}`}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-surface-700 hover:bg-surface-100 hover:text-brand transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-blue-600 transition-colors"
               title="Open full page view"
             >
               <span>Full page</span>
@@ -198,7 +192,7 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
               aria-label="Close drawer"
             >
               <X className="w-4 h-4" />
@@ -207,11 +201,11 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
         </div>
 
         {/* Quick Action Bar (Move Stage / Reject) */}
-        <div className="px-5 py-3 border-b border-border bg-white flex items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 text-xs text-surface-500">
-            <Clock className="w-3.5 h-3.5 text-surface-400" />
+        <div className="px-5 py-3 border-b border-slate-200 bg-white flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+            <Clock className="w-3.5 h-3.5 text-slate-400" />
             <span>Time in stage:</span>
-            <strong className="text-surface-900 font-semibold">
+            <strong className="text-slate-900 font-semibold font-mono">
               {displayCandidate.stageTime || "1 day in stage"}
             </strong>
           </div>
@@ -222,7 +216,7 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
               size="sm"
               onClick={handleReject}
               isLoading={isRejecting}
-              className="text-xs text-rose-600 hover:bg-rose-50 hover:border-rose-200 cursor-pointer"
+              className="text-xs text-rose-600 hover:bg-rose-50 hover:border-rose-200"
             >
               Reject
             </Button>
@@ -230,9 +224,9 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
               variant="outline"
               size="sm"
               onClick={() => setIsScheduleModalOpen(true)}
-              className="text-xs font-semibold inline-flex items-center gap-1 cursor-pointer text-brand border-brand/40 hover:bg-brand-50"
+              className="text-xs font-semibold inline-flex items-center gap-1 text-blue-600 border-blue-200 hover:bg-blue-50"
             >
-              <Calendar className="w-3.5 h-3.5 text-brand" />
+              <Calendar className="w-3.5 h-3.5 text-blue-600" />
               <span>Schedule</span>
             </Button>
             <Button
@@ -240,7 +234,7 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
               size="sm"
               onClick={handleAdvanceStage}
               isLoading={isMovingStage}
-              className="text-xs cursor-pointer font-semibold"
+              className="text-xs font-semibold"
             >
               Advance Stage
             </Button>
@@ -248,14 +242,14 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-6 px-5 border-b border-border bg-white text-xs">
+        <div className="flex items-center gap-6 px-5 border-b border-slate-200 bg-white text-xs">
           <button
             type="button"
             onClick={() => setActiveTab("overview")}
-            className={`py-3 font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`py-3 font-semibold border-b-2 transition-all cursor-pointer ${
               activeTab === "overview"
-                ? "border-brand text-brand"
-                : "border-transparent text-surface-500 hover:text-surface-900"
+                ? "border-blue-600 text-blue-700"
+                : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             Overview
@@ -263,10 +257,10 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
           <button
             type="button"
             onClick={() => setActiveTab("resume")}
-            className={`py-3 font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`py-3 font-semibold border-b-2 transition-all cursor-pointer ${
               activeTab === "resume"
-                ? "border-brand text-brand"
-                : "border-transparent text-surface-500 hover:text-surface-900"
+                ? "border-blue-600 text-blue-700"
+                : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             Resume
@@ -274,24 +268,24 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
           <button
             type="button"
             onClick={() => setActiveTab("notes")}
-            className={`py-3 font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-1.5 ${
+            className={`py-3 font-semibold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
               activeTab === "notes"
-                ? "border-brand text-brand"
-                : "border-transparent text-surface-500 hover:text-surface-900"
+                ? "border-blue-600 text-blue-700"
+                : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             <span>Notes</span>
-            <span className="px-2 py-0.5 bg-surface-100 rounded-md text-xs text-surface-600 font-medium font-mono tabular-nums">
+            <span className="px-2 py-0.5 bg-slate-100 rounded-md text-xs text-slate-600 font-semibold font-mono tabular-nums">
               {notesList.length}
             </span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("activity")}
-            className={`py-3 font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`py-3 font-semibold border-b-2 transition-all cursor-pointer ${
               activeTab === "activity"
-                ? "border-brand text-brand"
-                : "border-transparent text-surface-500 hover:text-surface-900"
+                ? "border-blue-600 text-blue-700"
+                : "border-transparent text-slate-500 hover:text-slate-900"
             }`}
           >
             Activity timeline
@@ -304,43 +298,43 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
           {activeTab === "overview" && (
             <div className="space-y-5">
               {/* Candidate Info Grid */}
-              <div className="rounded-xl border border-border p-4 bg-surface-50/60 space-y-3">
-                <span className="text-xs font-semibold text-surface-900 flex items-center gap-2">
-                  <User className="w-3.5 h-3.5 text-surface-500" />
-                  Candidate information
+              <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/70 space-y-3">
+                <span className="text-xs font-semibold text-slate-900 flex items-center gap-2">
+                  <User className="w-3.5 h-3.5 text-slate-500" />
+                  Candidate Information
                 </span>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-surface-500 block text-xs">Email</span>
+                    <span className="text-slate-500 block text-xs">Email</span>
                     <a
                       href={`mailto:${displayCandidate.email}`}
-                      className="font-medium text-surface-900 hover:text-brand truncate block"
+                      className="font-medium text-slate-900 hover:text-blue-600 truncate block font-mono"
                     >
                       {displayCandidate.email || "candidate@example.com"}
                     </a>
                   </div>
 
                   <div>
-                    <span className="text-surface-500 block text-xs">Phone</span>
+                    <span className="text-slate-500 block text-xs">Phone</span>
                     <a
                       href={`tel:${displayCandidate.phone}`}
-                      className="font-medium text-surface-900 hover:text-brand"
+                      className="font-medium text-slate-900 hover:text-blue-600 font-mono"
                     >
                       {displayCandidate.phone || "+91 98765 43210"}
                     </a>
                   </div>
 
                   <div>
-                    <span className="text-surface-500 block text-xs">Current company</span>
-                    <span className="font-medium text-surface-900">
+                    <span className="text-slate-500 block text-xs">Current company</span>
+                    <span className="font-semibold text-slate-900">
                       {displayCandidate.company || displayCandidate.currentCompany || "Company"}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-surface-500 block text-xs">Notice period</span>
-                    <span className="font-medium text-surface-900">
+                    <span className="text-slate-500 block text-xs">Notice period</span>
+                    <span className="font-semibold text-slate-900 font-mono">
                       {displayCandidate.noticePeriod
                         ? `${displayCandidate.noticePeriod} days`
                         : "30 days"}
@@ -350,9 +344,9 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
               </div>
 
               {/* Compensation Details with Strict RBAC Check */}
-              <div className="rounded-xl border border-border p-4 bg-white space-y-3">
+              <div className="rounded-xl border border-slate-200 p-4 bg-white space-y-3 shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-surface-900">Compensation (CTC)</span>
+                  <span className="text-xs font-bold text-slate-900">Compensation (CTC)</span>
                   <Badge variant="neutral" size="sm">
                     Confidential &bull; HR only
                   </Badge>
@@ -360,8 +354,8 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-surface-500 block text-xs">Current CTC</span>
-                    <span className="font-medium text-surface-900 font-mono tabular-nums">
+                    <span className="text-slate-500 block text-xs">Current CTC</span>
+                    <span className="font-bold text-slate-900 font-mono tabular-nums">
                       {displayCandidate.currentCtc
                         ? typeof displayCandidate.currentCtc === "number"
                           ? `₹${displayCandidate.currentCtc / 100000} LPA`
@@ -370,8 +364,8 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
                     </span>
                   </div>
                   <div>
-                    <span className="text-surface-500 block text-xs">Expected CTC</span>
-                    <span className="font-medium text-brand font-mono tabular-nums">
+                    <span className="text-slate-500 block text-xs">Expected CTC</span>
+                    <span className="font-bold text-blue-600 font-mono tabular-nums">
                       {displayCandidate.expectedCtc
                         ? typeof displayCandidate.expectedCtc === "number"
                           ? `₹${displayCandidate.expectedCtc / 100000} LPA`
@@ -383,26 +377,26 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
               </div>
 
               {/* Screening & Knockout Answers */}
-              <div className="rounded-xl border border-border p-4 bg-white space-y-3">
+              <div className="rounded-xl border border-slate-200 p-4 bg-white space-y-3 shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-surface-900">
-                    Screening & knockout answers
+                  <span className="text-xs font-bold text-slate-900">
+                    Screening &amp; knockout answers
                   </span>
-                  <span className="text-xs text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60 font-mono tabular-nums">
+                  <span className="text-xs text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60 font-mono tabular-nums">
                     Passed (2/2)
                   </span>
                 </div>
 
-                <div className="space-y-2.5 text-xs">
-                  <div className="p-2.5 rounded-lg bg-surface-50 border border-border/80">
-                    <p className="font-medium text-surface-700">Notice period &le; 30 days?</p>
-                    <p className="font-semibold text-surface-900 mt-1">Yes</p>
+                <div className="space-y-2 text-xs">
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <p className="font-medium text-slate-600">Notice period &le; 30 days?</p>
+                    <p className="font-bold text-slate-900 mt-1">Yes</p>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-surface-50 border border-border/80">
-                    <p className="font-medium text-surface-700">
-                      3+ years production experience with Node.js & TypeScript?
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <p className="font-medium text-slate-600">
+                      3+ years production experience with required tech stack?
                     </p>
-                    <p className="font-semibold text-surface-900 mt-1">
+                    <p className="font-bold text-slate-900 mt-1">
                       Yes ({displayCandidate.experience || "4 yrs"})
                     </p>
                   </div>
@@ -414,16 +408,16 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
           {/* TAB 2: RESUME */}
           {activeTab === "resume" && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl border border-border bg-white flex items-center justify-between shadow-2xs">
+              <div className="p-4 rounded-xl border border-slate-200 bg-white flex items-center justify-between shadow-2xs">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-brand-50 text-brand flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
                     <FileText className="w-5 h-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-surface-900">
+                    <p className="text-xs font-bold text-slate-900 font-mono">
                       {displayCandidate.name.replace(/\s+/g, "_")}_Resume.pdf
                     </p>
-                    <span className="text-xs text-surface-400">PDF Document &bull; 1.4 MB</span>
+                    <span className="text-[11px] text-slate-400 font-medium">PDF Document &bull; S3 Signed</span>
                   </div>
                 </div>
 
@@ -450,7 +444,7 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
               </div>
 
               {/* S3 Secure Preview Window */}
-              <div className="rounded-xl border border-border bg-surface-50 h-80 overflow-hidden relative shadow-2xs">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 h-80 overflow-hidden relative shadow-2xs">
                 <iframe
                   src={`/api/v1/candidates/${displayCandidate?.id || candidateLookupId}/resume${
                     token ? `?token=${encodeURIComponent(token)}` : ""
@@ -466,15 +460,15 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
           {activeTab === "notes" && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-surface-900">
+                <label className="block text-xs font-bold text-slate-900">
                   Add private note
                 </label>
                 <textarea
                   rows={3}
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
-                  placeholder="Type an internal note visible to HR and Hiring Managers only..."
-                  className="w-full text-xs rounded-xl border border-border p-3 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+                  placeholder="Type an internal note visible to HR and Interviewers only..."
+                  className="w-full text-xs rounded-xl border border-slate-200 p-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                 />
                 <div className="flex justify-end">
                   <Button
@@ -482,33 +476,33 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
                     size="sm"
                     onClick={handleSaveNote}
                     isLoading={isAddingNote}
-                    className="text-xs font-medium cursor-pointer"
+                    className="text-xs font-semibold"
                   >
                     Save note
                   </Button>
                 </div>
               </div>
 
-              <div className="space-y-2.5 pt-2 border-t border-border">
-                <span className="text-xs font-semibold text-surface-900 block">
+              <div className="space-y-2.5 pt-2 border-t border-slate-200">
+                <span className="text-xs font-bold text-slate-900 block">
                   Notes history ({notesList.length})
                 </span>
 
                 {notesList.length === 0 ? (
-                  <p className="text-xs text-surface-400 italic">
+                  <p className="text-xs text-slate-400 italic">
                     No notes recorded yet for this candidate.
                   </p>
                 ) : (
                   notesList.map((n) => (
                     <div
                       key={n.id}
-                      className="p-3 rounded-xl bg-surface-50 border border-border text-xs space-y-1"
+                      className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"
                     >
-                      <div className="flex items-center justify-between text-surface-500 text-xs">
-                        <span className="font-semibold text-surface-800">{n.author}</span>
-                        <span>{n.timestamp}</span>
+                      <div className="flex items-center justify-between text-slate-500 text-xs">
+                        <span className="font-semibold text-slate-800">{n.author}</span>
+                        <span className="font-mono">{n.timestamp}</span>
                       </div>
-                      <p className="text-surface-700">{n.text}</p>
+                      <p className="text-slate-700 leading-relaxed">{n.text}</p>
                     </div>
                   ))
                 )}
@@ -519,21 +513,21 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
           {/* TAB 4: ACTIVITY TIMELINE */}
           {activeTab === "activity" && (
             <div className="space-y-3">
-              <h3 className="text-xs font-semibold text-surface-900">Application history</h3>
-              <div className="space-y-3 pl-2 border-l-2 border-border ml-2">
+              <h3 className="text-xs font-bold text-slate-900">Application history</h3>
+              <div className="space-y-3 pl-2 border-l-2 border-slate-200 ml-2">
                 {activitiesList.length > 0 ? (
                   activitiesList.map((act) => (
                     <div key={act.id} className="relative pl-4 text-xs space-y-0.5">
-                      <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-brand ring-4 ring-white" />
-                      <p className="font-semibold text-surface-900">{act.title}</p>
-                      <p className="text-xs text-surface-400 font-mono tabular-nums">{act.timestamp}</p>
+                      <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-blue-600 ring-4 ring-white" />
+                      <p className="font-semibold text-slate-900">{act.title}</p>
+                      <p className="text-xs text-slate-400 font-mono tabular-nums">{act.timestamp}</p>
                     </div>
                   ))
                 ) : (
                   <div className="relative pl-4 text-xs space-y-0.5">
-                    <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-brand ring-4 ring-white" />
-                    <p className="font-semibold text-surface-900">Application initialized</p>
-                    <p className="text-xs text-surface-400">Recently</p>
+                    <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-blue-600 ring-4 ring-white" />
+                    <p className="font-semibold text-slate-900">Application initialized</p>
+                    <p className="text-xs text-slate-400">Recently</p>
                   </div>
                 )}
               </div>

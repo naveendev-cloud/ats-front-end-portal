@@ -56,25 +56,25 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl border border-border shadow-xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
               <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-surface-900">Submit candidate scorecard</h2>
-              <p className="text-xs text-surface-500">
+              <h2 className="text-sm font-semibold text-slate-900">Submit candidate scorecard</h2>
+              <p className="text-xs text-slate-500">
                 {interview.candidateName || "Candidate"} &middot;{" "}
-                <strong className="text-surface-700">{interview.title}</strong>
+                <strong className="text-slate-700">{interview.title}</strong>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -90,7 +90,7 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
 
           {/* Overall Rating (1-5 Stars) */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-surface-900">
+            <label className="block text-xs font-semibold text-slate-900">
               Overall Candidate Rating (1 to 5)
             </label>
             <div className="flex items-center gap-2">
@@ -99,22 +99,22 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
                   key={star}
                   type="button"
                   onClick={() => setRating(star)}
-                  className="p-1.5 rounded-lg hover:bg-surface-100 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <Star
                     className={`w-6 h-6 transition-colors ${
-                      star <= rating ? "fill-amber-400 text-amber-400" : "text-surface-300"
+                      star <= rating ? "fill-amber-400 text-amber-400" : "text-slate-300"
                     }`}
                   />
                 </button>
               ))}
-              <span className="text-xs font-bold text-surface-700 ml-2">{rating} / 5 Stars</span>
+              <span className="text-xs font-bold text-slate-700 ml-2">{rating} / 5 Stars</span>
             </div>
           </div>
 
           {/* Recommendation */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-surface-900">
+            <label className="block text-xs font-semibold text-slate-900">
               Hiring Recommendation <span className="text-rose-500">*</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -130,8 +130,8 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
                   onClick={() => setRecommendation(opt.key)}
                   className={`p-2 rounded-lg border text-center font-medium text-xs cursor-pointer transition-colors ${
                     recommendation === opt.key
-                      ? "bg-brand text-white border-brand shadow-xs"
-                      : "bg-surface-50 border-border text-surface-700 hover:bg-surface-100"
+                      ? "bg-blue-600 text-white border-blue-600 shadow-xs"
+                      : "bg-slate-50 border-slate-200/80 text-slate-700 hover:bg-slate-100"
                   }`}
                 >
                   {opt.label}
@@ -141,8 +141,8 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
           </div>
 
           {/* Competency Rubric */}
-          <div className="p-3.5 rounded-xl bg-surface-50 border border-border space-y-2.5">
-            <span className="block font-semibold text-surface-900 text-xs">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <span className="block font-semibold text-slate-900 text-xs">
               Competency rubric scores
             </span>
             {[
@@ -152,9 +152,9 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
             ].map((comp) => (
               <div
                 key={comp.key}
-                className="flex items-center justify-between text-xs py-1 border-b border-border/50 last:border-none"
+                className="flex items-center justify-between text-xs py-1 border-b border-slate-200/80/50 last:border-none"
               >
-                <span className="text-surface-600">{comp.label}</span>
+                <span className="text-slate-600">{comp.label}</span>
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((score) => (
                     <button
@@ -163,8 +163,8 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
                       onClick={() => setRubric({ ...rubric, [comp.key]: score })}
                       className={`w-6 h-6 rounded-md text-xs font-medium font-mono tabular-nums cursor-pointer transition-colors ${
                         rubric[comp.key] === score
-                          ? "bg-brand text-white"
-                          : "bg-white border border-border text-surface-600 hover:bg-surface-100"
+                          ? "bg-blue-600 text-white"
+                          : "bg-white border border-slate-200/80 text-slate-600 hover:bg-slate-100"
                       }`}
                     >
                       {score}
@@ -177,21 +177,21 @@ export default function ScorecardModal({ isOpen, onClose, interview, onSuccess }
 
           {/* Feedback Comments */}
           <div className="space-y-1">
-            <label className="block text-xs font-semibold text-surface-900">
+            <label className="block text-xs font-semibold text-slate-900">
               Detailed Assessment Remarks <span className="text-rose-500">*</span>
             </label>
             <textarea
               required
               rows={4}
               placeholder="Detail candidate's strengths, potential concerns, algorithm approach, code architecture, and questions asked..."
-              className="w-full p-3 rounded-lg border border-border text-xs bg-white text-surface-900 focus:outline-brand focus:border-brand"
+              className="w-full p-3 rounded-lg border border-slate-200/80 text-xs bg-white text-slate-900 focus:outline-brand focus:border-blue-600"
               value={comments}
               onChange={(e) => setComments(e.target.value)}
             />
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-2 flex items-center justify-end gap-2 border-t border-border">
+          <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-200/80">
             <Button
               type="button"
               variant="outline"

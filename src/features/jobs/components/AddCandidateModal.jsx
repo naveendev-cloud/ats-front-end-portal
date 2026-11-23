@@ -44,24 +44,24 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-xl border border-border shadow-xl max-w-lg w-full overflow-hidden">
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-surface-100 text-surface-700 flex items-center justify-center">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-lg w-full overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 border border-blue-200/60 flex items-center justify-center">
               <UserPlus className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-surface-900">Add candidate to pipeline</h2>
-              <p className="text-xs text-surface-500">
-                Position: <strong className="text-surface-700">{activeJob?.title}</strong>
+              <h2 className="text-sm font-bold text-slate-900">Add candidate to pipeline</h2>
+              <p className="text-xs text-slate-500">
+                Position: <strong className="text-slate-700 font-semibold">{activeJob?.title}</strong>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-surface-400 hover:text-surface-700 hover:bg-surface-100 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -69,7 +69,7 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-surface-900 mb-1">
+            <label className="block text-xs font-semibold text-slate-800 mb-1.5">
               Full Name <span className="text-rose-500">*</span>
             </label>
             <Input
@@ -82,7 +82,7 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-surface-900 mb-1">
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
                 Email Address <span className="text-rose-500">*</span>
               </label>
               <Input
@@ -94,7 +94,7 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-surface-900 mb-1">
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
                 Phone Number
               </label>
               <Input
@@ -107,7 +107,7 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-surface-900 mb-1">
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
                 Total Experience
               </label>
               <Input
@@ -117,7 +117,7 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-surface-900 mb-1">
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
                 Current Company
               </label>
               <Input
@@ -131,13 +131,13 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-surface-900 mb-1">
+            <label className="block text-xs font-semibold text-slate-800 mb-1.5">
               Candidate Source
             </label>
             <select
               value={candidateForm.source}
               onChange={(e) => setCandidateForm({ ...candidateForm, source: e.target.value })}
-              className="w-full text-xs rounded-xl border border-border bg-white px-3 py-2 text-surface-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand"
+              className="w-full text-xs rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors shadow-2xs"
             >
               <option value="LinkedIn">LinkedIn</option>
               <option value="Referral">Internal Employee Referral</option>
@@ -147,7 +147,7 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
             </select>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
             <Button type="button" variant="outline" size="sm" onClick={onClose}>
               Cancel
             </Button>

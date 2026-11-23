@@ -15,10 +15,10 @@ export default function LoadingSpinner({ label = "Loading...", size = "md", clas
 
   return (
     <div
-      className={`flex flex-col items-center justify-center p-6 text-surface-500 gap-2 ${className}`}
+      className={`flex flex-col items-center justify-center p-6 text-slate-500 gap-2 ${className}`}
     >
-      <Loader2 className={`animate-spin text-brand-600 ${sizes[size] || sizes.md}`} />
-      {label && <p className="text-xs font-medium text-surface-500">{label}</p>}
+      <Loader2 className={`animate-spin text-blue-600-600 ${sizes[size] || sizes.md}`} />
+      {label && <p className="text-xs font-medium text-slate-500">{label}</p>}
     </div>
   );
 }

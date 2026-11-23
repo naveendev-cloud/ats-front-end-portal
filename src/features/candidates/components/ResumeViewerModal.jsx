@@ -62,19 +62,19 @@ export default function ResumeViewerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-surface-950/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-border flex flex-col max-h-[92vh] overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200/80 flex flex-col max-h-[92vh] overflow-hidden">
         {/* Modal Top Header */}
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-surface-50/70">
+        <div className="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between bg-slate-50/70">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-brand-50 text-brand flex items-center justify-center border border-brand/20">
+            <div className="w-9 h-9 rounded-xl bg-blue-600-50 text-blue-600 flex items-center justify-center border border-brand/20">
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-surface-900 leading-tight">
+              <h3 className="text-sm font-bold text-slate-900 leading-tight">
                 {candidateName} &mdash; Resume Preview
               </h3>
-              <p className="text-xs text-surface-500 font-mono mt-0.5">{fileName}</p>
+              <p className="text-xs text-slate-500 font-mono mt-0.5">{fileName}</p>
             </div>
           </div>
 
@@ -103,7 +103,7 @@ export default function ResumeViewerModal({
             <button
               type="button"
               onClick={onClose}
-              className="text-surface-400 hover:text-surface-700 p-1.5 rounded-lg hover:bg-surface-100 transition-colors cursor-pointer ml-1"
+              className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer ml-1"
             >
               <X className="w-5 h-5" />
             </button>
@@ -111,13 +111,13 @@ export default function ResumeViewerModal({
         </div>
 
         {/* Modal Body / Viewer */}
-        <div className="relative flex-1 bg-surface-100 p-4 min-h-[500px] flex flex-col items-center justify-center">
+        <div className="relative flex-1 bg-slate-100 p-4 min-h-[500px] flex flex-col items-center justify-center">
           {isDocx ? (
-            <div className="text-center p-8 max-w-md bg-white rounded-xl border border-border shadow-2xs space-y-4">
-              <FileText className="w-12 h-12 text-brand mx-auto" />
+            <div className="text-center p-8 max-w-md bg-white rounded-xl border border-slate-200/80 shadow-2xs space-y-4">
+              <FileText className="w-12 h-12 text-blue-600 mx-auto" />
               <div className="space-y-1">
-                <h4 className="text-sm font-bold text-surface-900">Word Document (.docx)</h4>
-                <p className="text-xs text-surface-500 leading-relaxed">
+                <h4 className="text-sm font-bold text-slate-900">Word Document (.docx)</h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
                   Microsoft Word documents cannot be previewed natively in the browser. Please
                   download the file to view locally.
                 </p>
@@ -130,10 +130,10 @@ export default function ResumeViewerModal({
           ) : (
             <>
               {isLoading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-surface-50/80 z-10">
+                <div className="absolute inset-0 flex items-center justify-center bg-slate-50/80 z-10">
                   <div className="flex flex-col items-center gap-2">
                     <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin" />
-                    <span className="text-xs text-surface-500 font-medium">
+                    <span className="text-xs text-slate-500 font-medium">
                       Loading resume preview...
                     </span>
                   </div>
@@ -143,7 +143,7 @@ export default function ResumeViewerModal({
                 src={previewSrc}
                 title={`${candidateName} Resume`}
                 onLoad={() => setIsLoading(false)}
-                className="w-full h-full min-h-[580px] rounded-xl border border-border bg-white shadow-2xs"
+                className="w-full h-full min-h-[580px] rounded-xl border border-slate-200/80 bg-white shadow-2xs"
               />
             </>
           )}
