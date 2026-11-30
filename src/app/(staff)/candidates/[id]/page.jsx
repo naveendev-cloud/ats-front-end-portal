@@ -9,7 +9,9 @@ import {
   DEFAULT_JOB_TITLE,
   PIPELINE_STAGES,
 } from "@/constants/pipeline.constant";
+import { ROLES } from "@/constants/permissions.constant";
 import { ROUTES } from "@/constants/routes.constant";
+import { selectCurrentRole } from "@/store/slices/authSlice";
 import ResumeViewerModal from "@/features/candidates/components/ResumeViewerModal";
 import ScheduleInterviewModal from "@/features/interviews/components/ScheduleInterviewModal";
 import ScorecardModal from "@/features/interviews/components/ScorecardModal";
@@ -25,6 +27,7 @@ import {
 import {
   AlertCircle,
   ArrowLeft,
+  BadgeIndianRupee,
   Briefcase,
   Calendar,
   Check,
@@ -252,6 +255,19 @@ export default function CandidateDetailPage() {
             <Calendar className="w-3.5 h-3.5 text-blue-600" />
             <span>Schedule Interview</span>
           </Button>
+
+          {candidate.applicationId && (
+            <Link href={`${ROUTES.OFFERS}?applicationId=${candidate.applicationId}`}>
+              <Button
+                variant="outline"
+                size="md"
+                className="text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+              >
+                <BadgeIndianRupee className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Offer</span>
+              </Button>
+            </Link>
+          )}
 
           <Button
             variant="primary"

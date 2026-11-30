@@ -24,7 +24,8 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
 
 const STATUS_BADGES = {
   draft: { label: "Draft", variant: "default" },
@@ -49,11 +50,15 @@ function formatDate(dateStr) {
 }
 
 function OffersContent() {
+  const searchParams = useSearchParams();
+  const applicationIdParam = searchParams.get("applicationId") || "";
+
   const [statusFilter, setStatusFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [editingOffer, setEditingOffer] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const [handledParam, setHandledParam] = useState(false);
 
   const [form, setForm] = useState({
     applicationId: "",
@@ -69,6 +74,25 @@ function OffersContent() {
   });
 
   const { data: candidates = [] } = useGetCandidatesQuery(undefined, { skip: !showModal || Boolean(editingOffer) });
+
+  useEffect(() => {
+    if (!applicationIdParam || isLoading || handledParam) return;
+    const existingOffer = offers.find((o) => o.applicationId === applicationIdParam);
+    if (existingOffer) {
+      openEditModal(existingOffer);
+    } else {
+      setEditingOffer(null);
+      setForm({
+        applicationId: applicationIdParam,
+        offeredCtc: "",
+        joiningDate: "",
+        status: "draft",
+        notes: "",
+      });
+      setShowModal(true);
+    }
+    setHandledParam(true);
+  }, [applicationIdParam, offers, isLoading, handledParam]);
 
   const applicationOptions = useMemo(() => {
     const existingAppIds = new Set(offers.map((o) => o.applicationId));
@@ -448,7 +472,15 @@ function OffersContent() {
 export default function OffersPage() {
   return (
     <ProtectedRoute allowedRoles={[ROLES.ADMIN, ROLES.HR]}>
-      <OffersContent />
+      <Suspense
+        fallback={
+          <div className="flex items-center justify-center min-h-[300px]">
+            <div className="w-8 h-8 rounded-full border-2 border-brand border-t-transparent animate-spin" />
+          </div>
+        }
+      >
+        <OffersContent />
+      </Suspense>
     </ProtectedRoute>
   );
 }

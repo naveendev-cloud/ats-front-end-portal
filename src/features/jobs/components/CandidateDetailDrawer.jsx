@@ -3,6 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { DEFAULT_JOB_TITLE, STAGE_TRANSITION_MAP } from "@/constants/pipeline.constant";
+import { ROUTES } from "@/constants/routes.constant";
 import ResumeViewerModal from "@/features/candidates/components/ResumeViewerModal";
 import ScheduleInterviewModal from "@/features/interviews/components/ScheduleInterviewModal";
 import {
@@ -12,6 +13,7 @@ import {
   useRejectApplicationMutation,
 } from "@/store/api/jobsApi";
 import {
+  BadgeIndianRupee,
   Calendar,
   CheckCircle2,
   Clock,
@@ -243,6 +245,18 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
               <Calendar className="w-3.5 h-3.5 text-blue-600" />
               <span>Schedule</span>
             </Button>
+            {applicationId && (
+              <Link href={`${ROUTES.OFFERS}?applicationId=${applicationId}`}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs font-semibold inline-flex items-center gap-1 text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+                >
+                  <BadgeIndianRupee className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Offer</span>
+                </Button>
+              </Link>
+            )}
             <Button
               variant="primary"
               size="sm"
