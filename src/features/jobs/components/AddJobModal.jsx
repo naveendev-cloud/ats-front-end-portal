@@ -16,6 +16,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { useGetRequisitionsQuery } from "@/store/api/requisitionsApi";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -46,9 +47,13 @@ const HIRING_MANAGERS = [
   { id: "hm-5", name: "Pooja Verma", role: "HR & Talent Head" },
 ];
 
-export default function AddJobModal({ isOpen, onClose, onAddJob }) {
+export default function AddJobModal({ isOpen, onClose, onAddJob, initialRequisitionId = "" }) {
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("basic"); // basic | compensation | description | screening
+  const { data: approvedRequisitions = [] } = useGetRequisitionsQuery(
+    { status: "approved" },
+    { skip: !isOpen },
+  );
 
   useEffect(() => {
     setMounted(true);
@@ -56,6 +61,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
 
   // Form State
   const [form, setForm] = useState({
+    requisitionId: initialRequisitionId || "",
     title: "",
     category: "Engineering",
     workplaceType: "Remote",
@@ -96,6 +102,21 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
     // Status
     status: "Active", // Active | Draft
   });
+
+  useEffect(() => {
+    if (initialRequisitionId && approvedRequisitions.length > 0) {
+      const matched = approvedRequisitions.find((r) => r.id === initialRequisitionId);
+      if (matched) {
+        setForm((prev) => ({
+          ...prev,
+          requisitionId: matched.id,
+          title: prev.title || matched.title,
+          category: matched.departmentName || prev.category,
+          openings: matched.openings || prev.openings,
+        }));
+      }
+    }
+  }, [initialRequisitionId, approvedRequisitions]);
 
   if (!isOpen || !mounted) return null;
 
@@ -170,6 +191,7 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
 
     const newJob = {
       id: `job-${Date.now()}`,
+      requisitionId: form.requisitionId || undefined,
       title: form.title.trim(),
       slug: form.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       category: form.category,
@@ -298,6 +320,40 @@ export default function AddJobModal({ isOpen, onClose, onAddJob }) {
           {/* TAB 1: BASIC DETAILS */}
           {activeTab === "basic" && (
             <div className="space-y-4">
+              {approvedRequisitions.length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
+                    Link Approved Requisition (Optional)
+                  </label>
+                  <select
+                    value={form.requisitionId}
+                    onChange={(e) => {
+                      const reqId = e.target.value;
+                      const selected = approvedRequisitions.find((r) => r.id === reqId);
+                      setForm({
+                        ...form,
+                        requisitionId: reqId,
+                        ...(selected
+                          ? {
+                              title: selected.title,
+                              category: selected.departmentName || form.category,
+                              openings: selected.openings || form.openings,
+                            }
+                          : {}),
+                      });
+                    }}
+                    className="w-full text-xs rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-blue-600"
+                  >
+                    <option value="">Create standalone job (no linked requisition)</option>
+                    {approvedRequisitions.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.title} — {r.departmentName} ({r.openings} openings)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Job Position Title <span className="text-rose-500">*</span>

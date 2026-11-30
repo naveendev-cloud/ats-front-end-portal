@@ -24,6 +24,7 @@ function JobsContent() {
   const searchParams = useSearchParams();
   const view = searchParams.get("view");
   const jobIdParam = searchParams.get("jobId");
+  const requisitionIdParam = searchParams.get("requisitionId") || "";
 
   // Default to showing DEFAULT_JOB_ID pipeline directly, unless user clicked Back to All Jobs
   const selectedJobId = jobIdParam || (view === "directory" ? null : DEFAULT_JOB_ID);
@@ -34,7 +35,7 @@ function JobsContent() {
   const [statusFilter, setStatusFilter] = useState("All");
 
   // Modal visibility states
-  const [isAddJobOpen, setIsAddJobOpen] = useState(false);
+  const [isAddJobOpen, setIsAddJobOpen] = useState(Boolean(requisitionIdParam));
   const [isAddCandidateOpen, setIsAddCandidateOpen] = useState(false);
   const [jobToArchive, setJobToArchive] = useState(null);
 
@@ -167,6 +168,7 @@ function JobsContent() {
         isOpen={isAddJobOpen}
         onClose={() => setIsAddJobOpen(false)}
         onAddJob={handleAddJob}
+        initialRequisitionId={requisitionIdParam}
       />
 
       {/* Add Candidate Modal */}

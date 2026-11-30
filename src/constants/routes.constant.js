@@ -9,6 +9,7 @@ export const ROUTES = {
   // Staff Backoffice Routes
   LOGIN: "/login",
   DASHBOARD: "/dashboard",
+  REQUISITIONS: "/requisitions",
   JOBS: "/jobs",
   CANDIDATES: "/candidates",
   INTERVIEWS: "/interviews",

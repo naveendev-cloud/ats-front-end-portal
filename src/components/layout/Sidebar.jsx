@@ -9,6 +9,7 @@ import {
   BarChart3,
   Briefcase,
   CalendarCheck,
+  ClipboardList,
   LayoutDashboard,
   LogOut,
   ShieldCheck,
@@ -44,6 +45,12 @@ export default function Sidebar() {
       path: ROUTES.DASHBOARD,
       module: "dashboard",
       icon: LayoutDashboard,
+    },
+    {
+      name: "Requisitions",
+      path: ROUTES.REQUISITIONS,
+      module: "requisitions",
+      icon: ClipboardList,
     },
     {
       name: "Jobs & Pipelines",
