@@ -74,7 +74,7 @@ export default function JobsDirectory({
 
       {/* Quick Metrics Ribbon */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
           <span className="text-xs font-semibold text-slate-500 block uppercase tracking-wider">
             Active Openings
           </span>
@@ -82,11 +82,11 @@ export default function JobsDirectory({
             <span className="text-2xl font-bold font-mono tabular-nums text-slate-900">
               {jobs.filter((j) => j.status === "Active").length}
             </span>
-            <span className="text-xs text-slate-400 font-medium">positions</span>
+            <span className="text-xs text-slate-500 font-medium">positions</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
           <span className="text-xs font-semibold text-slate-500 block uppercase tracking-wider">
             Total In Pipeline
           </span>
@@ -94,11 +94,11 @@ export default function JobsDirectory({
             <span className="text-2xl font-bold font-mono tabular-nums text-blue-600">
               {jobs.reduce((acc, j) => acc + (j.activeCandidates || 0), 0)}
             </span>
-            <span className="text-xs text-slate-400 font-medium">candidates</span>
+            <span className="text-xs text-slate-500 font-medium">candidates</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
           <span className="text-xs font-semibold text-slate-500 block uppercase tracking-wider">
             Total Vacancies
           </span>
@@ -106,11 +106,11 @@ export default function JobsDirectory({
             <span className="text-2xl font-bold font-mono tabular-nums text-slate-900">
               {jobs.reduce((acc, j) => acc + (j.openings || 1), 0)}
             </span>
-            <span className="text-xs text-slate-400 font-medium">openings</span>
+            <span className="text-xs text-slate-500 font-medium">openings</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200/90 bg-white p-4 shadow-2xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
           <span className="text-xs font-semibold text-slate-500 block uppercase tracking-wider">
             Interviews Scheduled
           </span>
@@ -121,13 +121,13 @@ export default function JobsDirectory({
                 0,
               )}
             </span>
-            <span className="text-xs text-slate-400 font-medium">scheduled</span>
+            <span className="text-xs text-slate-500 font-medium">scheduled</span>
           </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -135,19 +135,19 @@ export default function JobsDirectory({
             placeholder="Search jobs by title, department, or location..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full text-xs rounded-lg border border-slate-200 bg-white pl-9 pr-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium"
+            className="w-full text-xs rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium transition-colors"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
+          <div className="flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+            <Filter className="w-3.5 h-3.5 text-slate-500" />
             <span className="hidden sm:inline">Department:</span>
           </div>
           <select
             value={departmentFilter}
             onChange={(e) => onDepartmentChange(e.target.value)}
-            className="text-xs rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium cursor-pointer"
+            className="text-xs rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium cursor-pointer transition-colors"
           >
             {departments.map((dept) => (
               <option key={dept} value={dept}>
@@ -159,7 +159,7 @@ export default function JobsDirectory({
           <select
             value={statusFilter}
             onChange={(e) => onStatusChange(e.target.value)}
-            className="text-xs rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium cursor-pointer"
+            className="text-xs rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium cursor-pointer transition-colors"
           >
             <option value="All">All Statuses</option>
             <option value="Active">Active Only</option>
@@ -197,12 +197,12 @@ export default function JobsDirectory({
             <div
               key={job.id}
               onClick={() => onSelectJob(job.id)}
-              className="group text-left rounded-xl border border-slate-200/90 bg-white p-5 shadow-xs hover:shadow-md hover:border-blue-500/80 transition-all cursor-pointer relative overflow-hidden"
+              className="group text-left rounded-xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md hover:border-blue-500 transition-all cursor-pointer relative overflow-hidden"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/60">
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
                       {job.category || "Engineering"}
                     </span>
                     <Badge
@@ -219,7 +219,7 @@ export default function JobsDirectory({
                     </Badge>
                     {job.status === "Archived" && job.archiveReason && (
                       <span
-                        className="text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded truncate max-w-[220px]"
+                        className="text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded truncate max-w-[220px]"
                         title={job.archiveReason}
                       >
                         Reason: {job.archiveReason}
@@ -231,33 +231,36 @@ export default function JobsDirectory({
                   </h3>
                 </div>
 
-                <div className="w-8 h-8 rounded-lg bg-slate-50 text-slate-400 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-all shrink-0 border border-slate-200/80">
+                <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-all shrink-0 border border-slate-200">
                   <ChevronRight className="w-4 h-4" />
                 </div>
               </div>
 
               {/* Meta information */}
-              <div className="flex flex-wrap items-center gap-y-1.5 gap-x-2.5 text-xs text-slate-500 mt-3 pt-3 border-t border-slate-100 font-medium">
+              <div className="flex flex-wrap items-center gap-y-1.5 gap-x-2.5 text-xs text-slate-600 mt-3 pt-3 border-t border-slate-100 font-medium">
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                  <MapPin className="w-3.5 h-3.5 text-slate-500" />
                   {job.location}
                 </span>
                 <span className="text-slate-300">&bull;</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-slate-400" />
-                  <strong className="text-slate-800">{job.openings}</strong>{" "}
+                  <Users className="w-3.5 h-3.5 text-slate-500" />
+                  <strong className="text-slate-900">{job.openings}</strong>{" "}
                   {job.openings === 1 ? "opening" : "openings"}
                 </span>
-                <span className="text-slate-300">&bull;</span>
-                <span>{job.experience}</span>
+                {job.experience && (
+                  <>
+                    <span className="text-slate-300">&bull;</span>
+                    <span>{job.experience}</span>
+                  </>
+                )}
                 {job.owner && (
                   <>
                     <span className="text-slate-300">&bull;</span>
-                    <span className="inline-flex items-center gap-1 bg-slate-50 text-slate-700 px-2 py-0.5 rounded border border-slate-200 text-[11px]">
-                      <User className="w-3 h-3 text-slate-400" />
-                      <span className="text-slate-400">Created by:</span>
-                      <strong className="text-slate-900">{job.owner.name || job.owner.email}</strong>
-                      <span className="text-[10px] font-mono uppercase bg-blue-50 text-blue-700 border border-blue-200/60 px-1 py-0.2 rounded font-semibold">
+                    <span className="inline-flex items-center gap-1.5 text-slate-600 text-xs">
+                      <User className="w-3.5 h-3.5 text-slate-500" />
+                      <span>By: <strong className="text-slate-900 font-semibold">{job.owner.name || job.owner.email}</strong></span>
+                      <span className="text-[10px] font-mono uppercase bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded font-semibold ml-0.5">
                         {job.owner.role}
                       </span>
                     </span>
@@ -271,13 +274,13 @@ export default function JobsDirectory({
                   {job.mustHaveSkills.slice(0, 4).map((skill) => (
                     <span
                       key={skill}
-                      className="text-[11px] font-medium font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/60"
+                      className="text-xs font-medium font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200"
                     >
                       {skill}
                     </span>
                   ))}
                   {job.mustHaveSkills.length > 4 && (
-                    <span className="text-[11px] text-slate-400 self-center font-mono">
+                    <span className="text-xs text-slate-500 self-center font-mono">
                       +{job.mustHaveSkills.length - 4} more
                     </span>
                   )}
@@ -285,15 +288,15 @@ export default function JobsDirectory({
               )}
 
               {/* Pipeline summary pill breakdown */}
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs">
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <span className="font-bold text-blue-600 font-mono tabular-nums">
                     {job.activeCandidates} Active
                   </span>
-                  <span className="text-slate-400">in pipeline</span>
+                  <span className="text-slate-500 font-medium">in pipeline</span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 text-xs">
                   {job.status !== "Archived" ? (
                     <button
                       type="button"
@@ -301,20 +304,18 @@ export default function JobsDirectory({
                         e.stopPropagation();
                         onOpenArchiveJob?.(job);
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-amber-700 px-2 py-1 rounded-md hover:bg-amber-50 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-amber-700 px-2 py-1 rounded hover:bg-amber-50 transition-colors cursor-pointer"
                       title="Archive this job requisition with a reason"
                     >
-                      <Archive className="w-3 h-3 text-slate-400" />
+                      <Archive className="w-3 h-3 text-slate-500" />
                       Archive
                     </button>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 px-1.5 py-0.5 rounded bg-slate-100">
-                      <Archive className="w-3 h-3 text-slate-400" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
+                      <Archive className="w-3 h-3 text-slate-500" />
                       Archived
                     </span>
                   )}
-
-                  <span className="text-slate-300">&bull;</span>
 
                   <button
                     type="button"
@@ -322,15 +323,12 @@ export default function JobsDirectory({
                       e.stopPropagation();
                       onSelectJob(job.id, "details");
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-blue-600 px-2 py-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-blue-600 px-2 py-1 rounded hover:bg-slate-100 transition-colors cursor-pointer"
                     title="View & Edit Job Details & Screening Questions"
                   >
-                    <SlidersHorizontal className="w-3 h-3 text-slate-400" />
-                    Details &amp; screening
+                    <SlidersHorizontal className="w-3 h-3 text-slate-500" />
+                    Details
                   </button>
-
-                  <span className="text-slate-300">&bull;</span>
-                  <span className="text-xs text-slate-400 font-mono">Posted {job.posted}</span>
                 </div>
               </div>
             </div>

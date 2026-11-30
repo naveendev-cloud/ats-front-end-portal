@@ -77,23 +77,16 @@ export default function CareersPage() {
   return (
     <div className="space-y-10">
       {/* Hero Header - Modern Architectural Tech Hero */}
-      <section className="relative rounded-3xl border border-slate-200/90 bg-white/95 p-8 sm:p-12 shadow-sm overflow-hidden backdrop-blur-xs">
-        {/* Ambient Top Diffusion */}
-        <div className="absolute top-0 right-0 w-[500px] h-[300px] bg-gradient-to-bl from-blue-600/8 via-sky-500/4 to-transparent blur-2xl pointer-events-none" />
-        <div className="absolute inset-0 bg-dot-pattern opacity-40 pointer-events-none" />
-
+      <section className="relative rounded-2xl border border-slate-200 bg-white p-8 sm:p-12 shadow-xs overflow-hidden">
         <div className="relative z-10 max-w-3xl space-y-5">
-          <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-blue-50/90 border border-blue-200/80 text-blue-700 text-xs font-semibold tracking-tight shadow-2xs">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600" />
-            </span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold tracking-tight shadow-2xs">
+            <span className="h-2 w-2 rounded-full bg-blue-600" />
             <span>Suffescom Engineering &middot; We are hiring exceptional talent</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
             Build systems that scale. <br />
-            <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            <span className="text-blue-600">
               Work with world-class engineers.
             </span>
           </h1>
@@ -105,25 +98,25 @@ export default function CareersPage() {
 
           {/* Value Pillars Modern Bento Ribbon */}
           <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 border-t border-slate-100 text-xs text-slate-700">
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/60 font-medium">
+            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium">
               <div className="h-7 w-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
               <span className="truncate">4-Stage Fast Track</span>
             </div>
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/60 font-medium">
+            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium">
               <div className="h-7 w-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                 <Users2 className="w-4 h-4" />
               </div>
               <span className="truncate">Staff Eng Panels</span>
             </div>
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/60 font-medium">
+            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium">
               <div className="h-7 w-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                 <Layers className="w-4 h-4" />
               </div>
               <span className="truncate">Hybrid / Remote</span>
             </div>
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/60 font-medium">
+            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium">
               <div className="h-7 w-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                 <Clock className="w-4 h-4" />
               </div>

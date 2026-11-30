@@ -8,13 +8,14 @@
   --brand: #2563eb;
   --brand-light: #eff6ff;
   --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --text-secondary: #334155;
   --text-muted: #64748b;
   --surface: #ffffff;
-  --surface-muted: #f8fafc;
-  --surface-canvas: #f8fafc;
-  --kanban-track: #f1f5f9;
+  --surface-muted: #f1f5f9;
+  --surface-canvas: #f1f5f9;
+  --kanban-track: #e2e8f0;
   --border: #e2e8f0;
+  --border-subtle: #cbd5e1;
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
@@ -65,26 +66,10 @@ h6 {
   color: #0f172a;
 }
 
-/* Ambient glow and subtle modern textures */
-.bg-ambient-glow {
-  background: radial-gradient(1000px circle at 50% -10%, rgba(37, 99, 235, 0.08), transparent 70%);
-}
-
-.bg-dot-pattern {
-  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.glass-panel {
-  background-color: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;

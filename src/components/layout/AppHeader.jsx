@@ -49,7 +49,7 @@ export default function AppHeader() {
   };
 
   return (
-    <header className="h-14 border-b border-slate-200/80 bg-white/85 backdrop-blur-md px-5 md:px-7 flex items-center justify-between shrink-0 z-20 transition-all">
+    <header className="h-14 border-b border-slate-200 bg-white px-5 md:px-7 flex items-center justify-between shrink-0 z-20 transition-all">
       {/* Left: Mobile hamburger & Clean Contextual Breadcrumb */}
       <div className="flex items-center gap-3">
         <button
@@ -63,17 +63,17 @@ export default function AppHeader() {
 
         {/* Clean Contextual Breadcrumb */}
         <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-medium">
-          <span className="text-slate-400">Suffescom ATS</span>
-          <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
+          <span className="text-slate-500 font-semibold">Suffescom ATS</span>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
           <span className="text-slate-900 font-bold tracking-tight">{getPageTitle()}</span>
         </div>
       </div>
 
-      {/* Middle: Modern Command Bar Prompt Mock */}
+      {/* Middle: Command Bar Search Input */}
       <div className="hidden md:flex items-center">
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 text-slate-400 text-xs shadow-2xs hover:border-slate-300 transition-colors w-64 lg:w-80 cursor-default">
-          <span className="truncate">Search jobs, candidates, interviews...</span>
-          <kbd className="ml-auto px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-mono text-slate-400 font-semibold shadow-2xs">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-xs shadow-2xs hover:border-slate-300 hover:bg-white transition-colors w-64 lg:w-80 cursor-default">
+          <span className="truncate text-slate-500 font-medium">Search jobs, candidates, interviews...</span>
+          <kbd className="ml-auto px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-mono text-slate-500 font-semibold shadow-2xs">
             ⌘K
           </kbd>
         </div>
@@ -84,7 +84,7 @@ export default function AppHeader() {
         {user ? (
           <div className="flex items-center gap-3">
             {/* CTC Masking Policy Indicator Tag */}
-            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-50/80 border-slate-200/80 text-slate-600 font-mono shadow-2xs">
+            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-slate-50 border-slate-200 text-slate-700 font-mono shadow-2xs">
               {isHROrAdmin ? (
                 <>
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -114,7 +114,7 @@ export default function AppHeader() {
               size="sm"
               onClick={handleLogout}
               isLoading={isLoading}
-              className="text-xs text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50 shadow-2xs cursor-pointer"
+              className="text-xs text-slate-700 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 shadow-2xs cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5 mr-1" />
               Sign Out

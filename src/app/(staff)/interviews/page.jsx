@@ -122,7 +122,7 @@ export default function StaffInterviewsPage() {
               return (
                 <Card
                   key={item.id}
-                  className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-150 border border-slate-200/90 shadow-xs ${
+                  className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-150 border border-slate-200 bg-white shadow-xs ${
                     isSelected ? "border-blue-600 ring-2 ring-blue-500/20 bg-blue-50/20" : ""
                   }`}
                 >
@@ -149,22 +149,22 @@ export default function StaffInterviewsPage() {
                     </div>
 
                     <h3 className="text-base font-bold text-slate-900 tracking-tight">{item.candidateName}</h3>
-                    <p className="text-xs text-slate-500">
-                      Position: <strong className="text-slate-800">{item.jobTitle}</strong>
+                    <p className="text-xs text-slate-600">
+                      Position: <strong className="text-slate-900">{item.jobTitle}</strong>
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-1 font-medium">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 pt-1 font-medium">
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
+                        <Clock className="w-3.5 h-3.5 text-slate-500" />
                         <span className="font-mono">{formattedDate}</span> ({item.durationMinutes}m)
                       </span>
                       <span className="flex items-center gap-1">
-                        <Video className="w-3.5 h-3.5 text-slate-400" />
+                        <Video className="w-3.5 h-3.5 text-slate-500" />
                         {item.mode}
                       </span>
                       {item.panelMembers?.length > 0 && (
                         <span className="flex items-center gap-1 text-slate-600">
-                          <Users className="w-3.5 h-3.5 text-slate-400" />
+                          <Users className="w-3.5 h-3.5 text-slate-500" />
                           Panel: {item.panelMembers.map((p) => p.name).join(", ")}
                         </span>
                       )}
@@ -179,6 +179,7 @@ export default function StaffInterviewsPage() {
                         setActiveScorecard(item);
                         setSubmitSuccess(false);
                       }}
+                      className="shadow-2xs"
                     >
                       <Star className="w-3.5 h-3.5 mr-1" />
                       Scorecard

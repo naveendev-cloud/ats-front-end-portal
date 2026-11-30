@@ -18,14 +18,14 @@ export default function CandidatesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Candidate Pipeline</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Candidate Pipeline</h1>
           <p className="text-xs text-slate-500 mt-1">
             Track candidates across screening, interviews, and offer stages.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm">
-            <Filter className="w-3.5 h-3.5 mr-1.5" />
+          <Button variant="outline" size="sm" className="shadow-2xs">
+            <Filter className="w-3.5 h-3.5 mr-1.5 text-slate-500" />
             Filter
           </Button>
         </div>
@@ -41,10 +41,10 @@ export default function CandidatesPage() {
       </div>
 
       {/* Candidate Card Showcase with CTC Masking */}
-      <Card>
+      <Card className="border border-slate-200 bg-white p-6 rounded-xl shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-brand-100 text-blue-600-700 font-bold flex items-center justify-center text-sm">
+            <div className="h-10 w-10 rounded-full bg-blue-50 text-blue-700 font-bold flex items-center justify-center text-sm border border-blue-200">
               AS
             </div>
             <div>
@@ -52,19 +52,19 @@ export default function CandidatesPage() {
               <p className="text-xs text-slate-500">{sampleCandidate.email}</p>
             </div>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold border border-amber-200">
-            <UserCheck className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-semibold border border-amber-200">
+            <UserCheck className="w-3.5 h-3.5 text-amber-600" />
             {sampleCandidate.stage}
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <span className="text-xs font-medium text-slate-400 block mb-1">Applying For</span>
-            <p className="text-xs font-semibold text-slate-800">{sampleCandidate.role}</p>
+            <span className="text-xs font-medium text-slate-500 block mb-1">Applying For</span>
+            <p className="text-xs font-semibold text-slate-900">{sampleCandidate.role}</p>
           </div>
           <div>
-            <span className="text-xs font-medium text-slate-400 block mb-1">
+            <span className="text-xs font-medium text-slate-500 block mb-1">
               Compensation (Role-Guarded)
             </span>
             <CTCMaskView

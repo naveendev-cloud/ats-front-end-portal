@@ -16,17 +16,17 @@ export default function StaffWorkspaceLayout({ children }) {
 
   return (
     <ProtectedRoute>
-      <div className="h-screen flex bg-slate-50 text-slate-900 font-sans overflow-hidden">
+      <div className="h-screen flex bg-slate-100 text-slate-900 font-sans overflow-hidden">
         {/* Dynamic RBAC Sidebar */}
         <Sidebar />
 
         {/* Main Content Workspace Column */}
-        <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+        <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-slate-100">
           {/* Global Staff Workspace Header */}
           <AppHeader />
 
           {/* Main Content Area */}
-          <main className="flex-1 bg-surface-canvas p-6 md:p-8 overflow-y-auto">
+          <main className="flex-1 bg-slate-100 p-6 md:p-8 overflow-y-auto">
             <div className="w-full max-w-[1600px] mx-auto">{children}</div>
           </main>
         </div>

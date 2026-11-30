@@ -83,7 +83,7 @@ export default function Sidebar() {
 
   const renderNavLinks = () => (
     <nav className="flex-1 space-y-1.5 px-3 py-4">
-      <div className="px-3 pb-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+      <div className="px-3 pb-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
         Platform Operations
       </div>
       {allowedNavItems.map((item) => {
@@ -99,14 +99,14 @@ export default function Sidebar() {
             onClick={() => dispatch(setMobileSidebarOpen(false))}
             className={`group flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all select-none relative ${
               isActive
-                ? "bg-blue-50/85 text-blue-700 font-bold shadow-2xs before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-blue-600"
-                : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
+                ? "bg-blue-50 text-blue-700 font-bold border border-blue-200/80 shadow-2xs before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:rounded-r-full before:bg-blue-600"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent"
             }`}
           >
             <div className="flex items-center gap-2.5">
               <Icon
                 className={`w-4 h-4 shrink-0 transition-colors ${
-                  isActive ? "text-blue-600" : "text-slate-400 group-hover:text-slate-700"
+                  isActive ? "text-blue-600" : "text-slate-500 group-hover:text-slate-800"
                 }`}
               />
               <span>{item.name}</span>
@@ -123,10 +123,10 @@ export default function Sidebar() {
   );
 
   const renderUserCard = () => (
-    <div className="p-3 border-t border-slate-200/80 bg-slate-50/60 shrink-0">
-      <div className="flex items-center justify-between min-w-0 p-1.5 rounded-xl bg-white border border-slate-200/60 shadow-2xs">
+    <div className="p-3 border-t border-slate-200 bg-slate-50/80 shrink-0">
+      <div className="flex items-center justify-between min-w-0 p-2 rounded-xl bg-white border border-slate-200 shadow-2xs">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="h-8 w-8 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
             {user?.name?.[0]?.toUpperCase() || "U"}
           </div>
           <div className="min-w-0 flex-1">
@@ -134,8 +134,8 @@ export default function Sidebar() {
               {user?.name || "Staff Member"}
             </p>
             <div className="mt-0.5 flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider font-mono">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider font-mono">
                 {roleInfo.label}
               </span>
             </div>
@@ -157,16 +157,16 @@ export default function Sidebar() {
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex flex-col w-60 border-r border-slate-200/80 bg-white shrink-0 h-screen">
+      <aside className="hidden md:flex flex-col w-60 border-r border-slate-200 bg-white shrink-0 h-screen">
         {/* Brand header */}
-        <div className="h-14 px-4 flex items-center justify-between border-b border-slate-200/80 shrink-0">
+        <div className="h-14 px-4 flex items-center justify-between border-b border-slate-200 shrink-0">
           <Link href={ROUTES.JOBS} className="flex items-center gap-2.5 group">
-            <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+            <div className="h-7 w-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
               S
             </div>
             <div className="flex items-center gap-1.5">
               <span className="font-extrabold text-slate-900 text-sm tracking-tight">Suffescom</span>
-              <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200/80 px-1.5 py-0.2 rounded font-mono">
+              <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.2 rounded font-mono">
                 ATS
               </span>
             </div>
