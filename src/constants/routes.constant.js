@@ -13,6 +13,7 @@ export const ROUTES = {
   JOBS: "/jobs",
   CANDIDATES: "/candidates",
   INTERVIEWS: "/interviews",
+  OFFERS: "/offers",
   USERS: "/users",
   SETTINGS: "/settings",
 };

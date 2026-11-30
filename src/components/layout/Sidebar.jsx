@@ -6,6 +6,7 @@ import { useSignOutMutation } from "@/store/api/authApi";
 import { logout, selectCurrentRole, selectCurrentUser } from "@/store/slices/authSlice";
 import { selectIsMobileSidebarOpen, setMobileSidebarOpen } from "@/store/slices/uiSlice";
 import {
+  BadgeIndianRupee,
   BarChart3,
   Briefcase,
   CalendarCheck,
@@ -55,6 +56,7 @@ export default function Sidebar() {
     {
       name: "Jobs & Pipelines",
       path: ROUTES.JOBS,
+      href: `${ROUTES.JOBS}?view=directory`,
       module: "jobs",
       icon: Briefcase,
     },
@@ -69,6 +71,12 @@ export default function Sidebar() {
       path: ROUTES.INTERVIEWS,
       module: "interviews",
       icon: CalendarCheck,
+    },
+    {
+      name: "Offers",
+      path: ROUTES.OFFERS,
+      module: "offers",
+      icon: BadgeIndianRupee,
     },
     {
       name: "Staff & Roles",
@@ -102,7 +110,7 @@ export default function Sidebar() {
         return (
           <Link
             key={item.name}
-            href={item.path}
+            href={item.href || item.path}
             onClick={() => dispatch(setMobileSidebarOpen(false))}
             className={`group flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all select-none relative ${
               isActive
