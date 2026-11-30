@@ -33,14 +33,19 @@ export default function JobsDirectory({
   onOpenAddJob,
   onOpenArchiveJob,
 }) {
-  const departments = ["All", ...new Set(jobs.map((j) => j.category))];
+  const departments = [
+    "All",
+    ...new Set(jobs.map((j) => j.category || "Engineering")),
+  ];
 
   const filteredJobs = jobs.filter((job) => {
+    const jobCategory = job.category || "Engineering";
     const matchesSearch =
-      job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      job.category.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesDept = departmentFilter === "All" || job.category === departmentFilter;
+      (job.title || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (job.location || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+      jobCategory.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesDept =
+      departmentFilter === "All" || jobCategory === departmentFilter;
     const matchesStatus = statusFilter === "All" || job.status === statusFilter;
     return matchesSearch && matchesDept && matchesStatus;
   });
@@ -198,7 +203,7 @@ export default function JobsDirectory({
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/60">
-                      {job.category}
+                      {job.category || "Engineering"}
                     </span>
                     <Badge
                       variant={
