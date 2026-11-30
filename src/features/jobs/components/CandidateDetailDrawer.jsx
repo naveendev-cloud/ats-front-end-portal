@@ -32,7 +32,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
 
-export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
+export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, onClose }) {
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("overview"); // overview | resume | notes | activity
   const [noteText, setNoteText] = useState("");
@@ -111,7 +111,21 @@ export default function CandidateDetailDrawer({ candidate, isOpen, onClose }) {
 
   const handleAdvanceStage = async () => {
     if (!applicationId) return;
-    const targetStageId = STAGE_TRANSITION_MAP[displayCandidate.stage];
+
+    let targetStageId = null;
+    if (stages.length > 0) {
+      const currentIdx = stages.findIndex(
+        (s) =>
+          s.id === displayCandidate.stageId ||
+          (s.title || s.name || "").toLowerCase() === (displayCandidate.stage || "").toLowerCase(),
+      );
+      if (currentIdx !== -1 && currentIdx < stages.length - 1) {
+        targetStageId = stages[currentIdx + 1].id;
+      }
+    } else {
+      targetStageId = STAGE_TRANSITION_MAP[displayCandidate.stage];
+    }
+
     if (!targetStageId) {
       alert("Candidate is already at the final Offer stage.");
       return;

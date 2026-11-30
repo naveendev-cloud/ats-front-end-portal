@@ -440,6 +440,7 @@ export default function JobPipelineBoard({
       {/* Candidate Quick-View Slide-over Drawer */}
       <CandidateDetailDrawer
         candidate={selectedCandidate}
+        stages={pipeline}
         isOpen={Boolean(selectedCandidate)}
         onClose={() => setSelectedCandidate(null)}
       />

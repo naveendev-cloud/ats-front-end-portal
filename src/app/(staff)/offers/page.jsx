@@ -74,14 +74,20 @@ function OffersContent() {
     const existingAppIds = new Set(offers.map((o) => o.applicationId));
     const options = [];
     for (const cand of candidates) {
-      const apps = cand.applications || [];
-      for (const app of apps) {
-        if (!existingAppIds.has(app.id)) {
-          options.push({
-            applicationId: app.id,
-            label: `${cand.name} — ${app.jobTitle || app.jobs?.title || "Position"} (${app.stageName || app.status || "Active"})`,
-          });
+      if (Array.isArray(cand.applications) && cand.applications.length > 0) {
+        for (const app of cand.applications) {
+          if (!existingAppIds.has(app.id)) {
+            options.push({
+              applicationId: app.id,
+              label: `${cand.name} — ${app.jobTitle || app.jobs?.title || "Position"} (${app.stageName || app.status || "Active"})`,
+            });
+          }
         }
+      } else if (cand.applicationId && !existingAppIds.has(cand.applicationId)) {
+        options.push({
+          applicationId: cand.applicationId,
+          label: `${cand.name} — ${cand.recentJob || "Position"} (${cand.recentStage || "Active"})`,
+        });
       }
     }
     return options;
