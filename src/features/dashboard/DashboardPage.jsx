@@ -86,9 +86,7 @@ export default function DashboardPage() {
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Workspace Overview
             </h1>
-            <span className="text-[11px] font-semibold font-mono text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full">
-              Live DB
-            </span>
+          
           </div>
           <p className="text-xs text-slate-500">
             Real-time pipeline metrics, active hiring stages, and interview schedules.
