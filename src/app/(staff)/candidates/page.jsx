@@ -4,12 +4,15 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
+import { ROLES } from "@/constants/permissions.constant";
 import CTCMaskView from "@/features/candidates/components/CTCMaskView";
-import { useGetCandidatesQuery } from "@/store/api/jobsApi";
-import { ArrowRight, Download, Eye, Filter, Search, UserCheck, Users, X } from "lucide-react";
+import { useDeleteCandidateMutation, useGetCandidatesQuery } from "@/store/api/jobsApi";
+import { selectCurrentRole, selectCurrentUser } from "@/store/slices/authSlice";
+import { ArrowRight, Download, Eye, Filter, Search, Trash2, UserCheck, Users, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useSelector } from "react-redux";
 
 export default function StaffCandidatesPage() {
   const [mounted, setMounted] = useState(false);
@@ -20,10 +23,30 @@ export default function StaffCandidatesPage() {
     setMounted(true);
   }, []);
 
+  const user = useSelector(selectCurrentUser);
+  const currentRole = useSelector(selectCurrentRole) || user?.role || ROLES.INTERVIEWER;
+  const canDeleteCandidate = currentRole === ROLES.ADMIN || currentRole === ROLES.HR;
+
   // Live Query from MySQL Database via RTK Query
   const { data: candidates = [], isLoading } = useGetCandidatesQuery({
     search: search || undefined,
   });
+  const [deleteCandidate] = useDeleteCandidateMutation();
+
+  const handleDeleteCandidate = async (e, candidate) => {
+    e.stopPropagation();
+    if (!window.confirm(`Delete candidate "${candidate.name}" and all their applications?`)) {
+      return;
+    }
+    try {
+      await deleteCandidate(candidate.id).unwrap();
+      if (selectedCandidate?.id === candidate.id) {
+        setSelectedCandidate(null);
+      }
+    } catch (err) {
+      alert(err?.data?.error?.message || "Failed to delete candidate");
+    }
+  };
 
   return (
     <div className="space-y-6 relative">
@@ -106,14 +129,26 @@ export default function StaffCandidatesPage() {
                       <Badge variant="warning">{candidate.recentStage}</Badge>
                     </td>
                     <td className="p-3.5 pr-5 text-right">
-                      <Link
-                        href={`/candidates/${candidate.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-blue-600 transition-colors shadow-2xs"
-                      >
-                        <Eye className="w-3.5 h-3.5 mr-0.5 text-slate-400" />
-                        Full Profile
-                      </Link>
+                      <div className="inline-flex items-center gap-2">
+                        <Link
+                          href={`/candidates/${candidate.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-blue-600 transition-colors shadow-2xs"
+                        >
+                          <Eye className="w-3.5 h-3.5 mr-0.5 text-slate-400" />
+                          Full Profile
+                        </Link>
+                        {canDeleteCandidate && (
+                          <button
+                            type="button"
+                            title="Delete candidate"
+                            onClick={(e) => handleDeleteCandidate(e, candidate)}
+                            className="inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

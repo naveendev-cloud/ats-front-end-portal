@@ -134,6 +134,15 @@ export const jobsApi = apiSlice.injectEndpoints({
       providesTags: ["Candidates"],
     }),
 
+    // 11b. Delete Candidate (Admin / HR)
+    deleteCandidate: builder.mutation({
+      query: (id) => ({
+        url: `/api/v1/candidates/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Candidates", "Applications", "Jobs", "Interviews", "Offers"],
+    }),
+
     // 12. Public Careers: Get Published Jobs
     getPublicJobs: builder.query({
       query: (params) => ({
@@ -187,6 +196,7 @@ export const {
   useAddApplicationNoteMutation,
   useGetCandidateByIdQuery,
   useGetCandidatesQuery,
+  useDeleteCandidateMutation,
   useGetPublicJobsQuery,
   useGetPublicJobBySlugQuery,
   useApplyPublicJobMutation,
