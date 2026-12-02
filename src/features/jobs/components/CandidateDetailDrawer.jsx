@@ -393,9 +393,9 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
                   <div>
                     <span className="text-slate-500 block text-xs">Current CTC</span>
                     <span className="font-bold text-slate-900 font-mono tabular-nums">
-                      {displayCandidate.currentCtc
+                      {displayCandidate.currentCtc !== null && displayCandidate.currentCtc !== undefined && displayCandidate.currentCtc !== ""
                         ? typeof displayCandidate.currentCtc === "number"
-                          ? `₹${displayCandidate.currentCtc / 100000} LPA`
+                          ? `₹${Number((displayCandidate.currentCtc >= 1000 ? displayCandidate.currentCtc / 100000 : displayCandidate.currentCtc).toFixed(2))} LPA`
                           : displayCandidate.currentCtc
                         : "Masked (HR Only)"}
                     </span>
@@ -403,9 +403,9 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
                   <div>
                     <span className="text-slate-500 block text-xs">Expected CTC</span>
                     <span className="font-bold text-blue-600 font-mono tabular-nums">
-                      {displayCandidate.expectedCtc
+                      {displayCandidate.expectedCtc !== null && displayCandidate.expectedCtc !== undefined && displayCandidate.expectedCtc !== ""
                         ? typeof displayCandidate.expectedCtc === "number"
-                          ? `₹${displayCandidate.expectedCtc / 100000} LPA`
+                          ? `₹${Number((displayCandidate.expectedCtc >= 1000 ? displayCandidate.expectedCtc / 100000 : displayCandidate.expectedCtc).toFixed(2))} LPA`
                           : displayCandidate.expectedCtc
                         : "Masked (HR Only)"}
                     </span>

@@ -28,7 +28,10 @@ export default function CTCMaskView({ currentCtc, expectedCtc, className = "" })
 
   const formatAmount = (val) => {
     if (val === null || val === undefined || val === "") return "Not Specified";
-    if (typeof val === "number") return `₹${(val / 100000).toFixed(1)} LPA`;
+    if (typeof val === "number") {
+      const lpa = val >= 1000 ? val / 100000 : val;
+      return `₹${Number(lpa.toFixed(2))} LPA`;
+    }
     return val;
   };
 
