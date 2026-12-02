@@ -23,6 +23,7 @@ import {
   useAddApplicationNoteMutation,
   useGetCandidateByIdQuery,
   useMoveApplicationStageMutation,
+  useScoreApplicationMutation,
 } from "@/store/api/jobsApi";
 import {
   AlertCircle,
@@ -46,19 +47,22 @@ import {
   Phone,
   Plus,
   ShieldCheck,
+  Sparkles,
   Star,
   User,
   Users,
   Video,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 
 export default function CandidateDetailPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const candidateId = params?.id;
+  const applicationIdParam = searchParams.get("applicationId") || undefined;
 
   const [activeTab, setActiveTab] = useState("Overview");
   const [noteText, setNoteText] = useState("");
@@ -69,12 +73,21 @@ export default function CandidateDetailPage() {
     isLoading,
     error,
     refetch: refetchCandidate,
-  } = useGetCandidateByIdQuery(candidateId, {
-    skip: !candidateId,
-  });
+  } = useGetCandidateByIdQuery(
+    {
+      id: candidateId,
+      ...(applicationIdParam ? { applicationId: applicationIdParam } : {}),
+    },
+    {
+      skip: !candidateId,
+    },
+  );
 
   const [addNoteMutation, { isLoading: isAddingNote }] = useAddApplicationNoteMutation();
   const [moveStageMutation, { isLoading: isMovingStage }] = useMoveApplicationStageMutation();
+  const [scoreApplicationMutation, { isLoading: isScoring }] = useScoreApplicationMutation();
+  const currentRole = useSelector(selectCurrentRole) || ROLES.INTERVIEWER;
+  const canRunAiScore = currentRole === ROLES.ADMIN || currentRole === ROLES.HR;
 
   // Interviews State & RTK Queries
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
@@ -357,6 +370,99 @@ export default function CandidateDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column (col-span-2) */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Phase 2 AI Resume Match & Parsed Profile Card */}
+            <Card className="p-5 border border-slate-200 bg-white rounded-xl space-y-3 shadow-2xs">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-blue-600" />
+                  <h3 className="text-sm font-bold text-slate-900">AI Match &amp; Resume Insights</h3>
+                  {candidate.aiMatchScore !== null && candidate.aiMatchScore !== undefined && (
+                    <Badge
+                      variant={
+                        candidate.aiMatchScore >= 75
+                          ? "success"
+                          : candidate.aiMatchScore >= 50
+                            ? "brand"
+                            : "default"
+                      }
+                    >
+                      {candidate.aiMatchScore}% Match
+                    </Badge>
+                  )}
+                </div>
+
+                {canRunAiScore && candidate.applicationId && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={isScoring}
+                    onClick={async () => {
+                      try {
+                        await scoreApplicationMutation(candidate.applicationId).unwrap();
+                        refetchCandidate();
+                      } catch (err) {
+                        alert(err?.data?.error?.message || "Failed to score application");
+                      }
+                    }}
+                  >
+                    <Sparkles className="w-3.5 h-3.5 mr-1 text-blue-600" />
+                    {isScoring ? "Scoring..." : candidate.aiMatchScore != null ? "Re-score AI" : "Run AI Score"}
+                  </Button>
+                )}
+              </div>
+
+              {candidate.aiMatchReasons ? (
+                <div className="space-y-2 text-xs text-slate-600">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span>
+                      Recommendation:{" "}
+                      <strong className="text-slate-900">
+                        {candidate.aiMatchReasons.recommendation || "Evaluated"}
+                      </strong>
+                    </span>
+                    {candidate.aiMatchReasons.experienceFit && (
+                      <span>
+                        Experience Fit:{" "}
+                        <strong className="text-slate-900">
+                          {candidate.aiMatchReasons.experienceFit}
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+                  {Array.isArray(candidate.aiMatchReasons.matchedSkills) &&
+                    candidate.aiMatchReasons.matchedSkills.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {candidate.aiMatchReasons.matchedSkills.map((sk) => (
+                          <span
+                            key={sk}
+                            className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[11px]"
+                          >
+                            ✓ {sk}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  {Array.isArray(candidate.aiMatchReasons.missingMustHave) &&
+                    candidate.aiMatchReasons.missingMustHave.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {candidate.aiMatchReasons.missingMustHave.map((sk) => (
+                          <span
+                            key={sk}
+                            className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-mono text-[11px]"
+                          >
+                            Missing: {sk}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  AI score not generated yet. Click &ldquo;Run AI Score&rdquo; to parse resume text and compute job match.
+                </p>
+              )}
+            </Card>
+
             {/* Upcoming Assessment Interview Highlight Banner */}
             {candidate.upcomingInterview ? (
               <Card className="p-5 border border-blue-600/30 bg-brand-50/20 rounded-xl space-y-3 shadow-2xs">

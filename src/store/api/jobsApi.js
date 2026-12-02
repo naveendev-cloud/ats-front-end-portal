@@ -117,11 +117,26 @@ export const jobsApi = apiSlice.injectEndpoints({
       invalidatesTags: ["Applications", "Candidates"],
     }),
 
-    // 10. Get Candidate Profile by ID
+    // 10. Get Candidate Profile by ID (optionally scoped to applicationId or jobId)
     getCandidateById: builder.query({
-      query: (id) => `/api/v1/candidates/${id}`,
+      query: (arg) => {
+        if (typeof arg === "object" && arg !== null) {
+          const { id, applicationId, jobId } = arg;
+          return {
+            url: `/api/v1/candidates/${id}`,
+            params: {
+              ...(applicationId ? { applicationId } : {}),
+              ...(jobId ? { jobId } : {}),
+            },
+          };
+        }
+        return `/api/v1/candidates/${arg}`;
+      },
       transformResponse: (response) => response.data,
-      providesTags: (_result, _error, id) => [{ type: "Candidates", id }],
+      providesTags: (_result, _error, arg) => {
+        const id = typeof arg === "object" && arg !== null ? arg.id : arg;
+        return [{ type: "Candidates", id }];
+      },
     }),
 
     // 11. Get Candidates Directory
@@ -141,6 +156,15 @@ export const jobsApi = apiSlice.injectEndpoints({
         method: "DELETE",
       }),
       invalidatesTags: ["Candidates", "Applications", "Jobs", "Interviews", "Offers"],
+    }),
+
+    // 11c. Phase 2: Trigger Gemini AI Resume Parsing & Match Scoring
+    scoreApplication: builder.mutation({
+      query: (applicationId) => ({
+        url: `/api/v1/ai/applications/${applicationId}/score`,
+        method: "POST",
+      }),
+      invalidatesTags: ["Candidates", "Jobs", "Applications"],
     }),
 
     // 12. Public Careers: Get Published Jobs
@@ -198,6 +222,7 @@ export const {
   useGetCandidateByIdQuery,
   useGetCandidatesQuery,
   useDeleteCandidateMutation,
+  useScoreApplicationMutation,
   useGetPublicJobsQuery,
   useGetPublicJobBySlugQuery,
   useApplyPublicJobMutation,

@@ -48,9 +48,16 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
   );
 
   const candidateLookupId = candidate?.candidateId || candidate?.id;
-  const { data: dbCandidate } = useGetCandidateByIdQuery(candidateLookupId || "", {
-    skip: !isOpen || !candidateLookupId,
-  });
+  const scopedApplicationId = candidate?.candidateId ? candidate?.id : candidate?.applicationId;
+  const { data: dbCandidate } = useGetCandidateByIdQuery(
+    {
+      id: candidateLookupId || "",
+      ...(scopedApplicationId ? { applicationId: scopedApplicationId } : {}),
+    },
+    {
+      skip: !isOpen || !candidateLookupId,
+    },
+  );
 
   const [addNoteMutation, { isLoading: isAddingNote }] = useAddApplicationNoteMutation();
   const [moveStageMutation, { isLoading: isMovingStage }] = useMoveApplicationStageMutation();
@@ -95,7 +102,7 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
         .toUpperCase()
     : "CD";
 
-  const applicationId = displayCandidate.applicationId || candidate.id;
+  const applicationId = scopedApplicationId || displayCandidate.applicationId || candidate.id;
 
   const handleSaveNote = async () => {
     if (!noteText.trim() || !applicationId) return;
@@ -197,7 +204,9 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              href={`/candidates/${displayCandidate.candidateId || displayCandidate.id}`}
+              href={`/candidates/${displayCandidate.candidateId || displayCandidate.id}${
+                applicationId ? `?applicationId=${applicationId}` : ""
+              }`}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-blue-600 transition-colors"
               title="Open full page view"
             >
