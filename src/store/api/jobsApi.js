@@ -162,9 +162,10 @@ export const jobsApi = apiSlice.injectEndpoints({
 
     // 14. Public Careers: Submit Candidate Application
     applyPublicJob: builder.mutation({
-      query: (body) => ({
+      query: ({ idempotencyKey, ...body }) => ({
         url: "/api/v1/jobs/public/apply",
         method: "POST",
+        headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
         body,
       }),
       invalidatesTags: ["Jobs", "Applications", "Candidates", "PublicJobs"],

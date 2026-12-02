@@ -31,7 +31,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { use, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
+
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
 
 export default function JobDetailPage({ params }) {
   const unwrappedParams = typeof params?.then === "function" ? use(params) : params;
@@ -70,6 +73,58 @@ export default function JobDetailPage({ params }) {
   const [formErrors, setFormErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [turnstileReady, setTurnstileReady] = useState(false);
+  const [idempotencyKey] = useState(() =>
+    typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `idem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+  );
+  const turnstileRef = useRef(null);
+  const turnstileWidgetId = useRef(null);
+
+  useEffect(() => {
+    if (!job?.id || !TURNSTILE_SITE_KEY || typeof window === "undefined") return;
+
+    const renderWidget = () => {
+      if (!window.turnstile || !turnstileRef.current || turnstileWidgetId.current !== null) {
+        return;
+      }
+      setTurnstileReady(true);
+      turnstileWidgetId.current = window.turnstile.render(turnstileRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: (token) => setCaptchaToken(token),
+        "expired-callback": () => setCaptchaToken(""),
+      });
+    };
+
+    if (window.turnstile) {
+      renderWidget();
+    } else if (!document.getElementById("cf-turnstile-script")) {
+      const script = document.createElement("script");
+      script.id = "cf-turnstile-script";
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.onload = renderWidget;
+      document.head.appendChild(script);
+    } else {
+      const timer = setInterval(() => {
+        if (window.turnstile) {
+          clearInterval(timer);
+          renderWidget();
+        }
+      }, 200);
+      return () => clearInterval(timer);
+    }
+
+    return () => {
+      if (window.turnstile && turnstileWidgetId.current !== null) {
+        window.turnstile.remove(turnstileWidgetId.current);
+        turnstileWidgetId.current = null;
+      }
+    };
+  }, [job?.id]);
 
   // Resume file handler
   const handleFileChange = (e) => {
@@ -120,6 +175,7 @@ export default function JobDetailPage({ params }) {
     if (!formData.email.trim()) errors.email = "Email address is required.";
     if (!formData.phone.trim()) errors.phone = "Phone number is required.";
     if (!formData.consent) errors.consent = "You must agree to the data consent policy.";
+    if (!captchaToken) errors.captcha = "Please complete the human verification check.";
 
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
@@ -146,6 +202,8 @@ export default function JobDetailPage({ params }) {
 
       // Step 3: Submit application with verified S3 resume URL
       const res = await applyMutation({
+        idempotencyKey,
+        captchaToken,
         jobId: job.id,
         name: formData.name.trim(),
         email: formData.email.trim().toLowerCase(),
@@ -627,6 +685,31 @@ export default function JobDetailPage({ params }) {
                 </label>
                 {formErrors.consent && (
                   <span className="text-xs text-rose-600 mt-1 block">{formErrors.consent}</span>
+                )}
+              </div>
+
+              {/* Captcha Verification */}
+              <div className="pt-1">
+                <div ref={turnstileRef} />
+                {!turnstileReady && (
+                  <label className="flex items-center gap-2.5 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(captchaToken)}
+                      onChange={(e) =>
+                        setCaptchaToken(
+                          e.target.checked ? `dev-human-verified-${Date.now()}` : "",
+                        )
+                      }
+                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="text-xs font-medium text-slate-700">
+                      Verify you are human (Anti-bot protection)
+                    </span>
+                  </label>
+                )}
+                {formErrors.captcha && (
+                  <span className="text-xs text-rose-600 mt-1 block">{formErrors.captcha}</span>
                 )}
               </div>
 
