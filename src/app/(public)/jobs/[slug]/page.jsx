@@ -187,11 +187,13 @@ export default function JobDetailPage({ params }) {
     try {
       // Step 1: Upload real resume file to S3 Floci if selected
       let resumeUrl = undefined;
+      let resumeText = undefined;
       if (selectedFile) {
         const uploadData = new FormData();
         uploadData.append("resume", selectedFile);
         const uploadRes = await uploadResumeMutation(uploadData).unwrap();
         resumeUrl = uploadRes?.url;
+        resumeText = uploadRes?.resumeText || undefined;
       }
 
       // Step 2: Map screening questions answers
@@ -214,6 +216,7 @@ export default function JobDetailPage({ params }) {
         expectedCtc: formData.expectedCtc ? Number(formData.expectedCtc) : undefined,
         noticePeriod: formData.noticePeriod ? Number(formData.noticePeriod) : 30,
         resumeUrl,
+        resumeText,
         source: "Careers page",
         answers: answersPayload,
       }).unwrap();
