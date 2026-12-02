@@ -19,6 +19,7 @@ export const MODULE_PERMISSIONS = {
   candidates: [ROLES.ADMIN, ROLES.HR, ROLES.HIRING_MANAGER, ROLES.INTERVIEWER],
   interviews: [ROLES.ADMIN, ROLES.HR, ROLES.HIRING_MANAGER, ROLES.INTERVIEWER],
   offers: [ROLES.ADMIN, ROLES.HR],
+  emailTemplates: [ROLES.ADMIN, ROLES.HR],
   users: [ROLES.ADMIN], // Staff & Roles Console (Admin Only)
   reports: [ROLES.ADMIN, ROLES.HR, ROLES.HIRING_MANAGER],
 };

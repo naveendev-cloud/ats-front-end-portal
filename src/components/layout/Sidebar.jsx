@@ -13,6 +13,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
+  Mail,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -77,6 +78,12 @@ export default function Sidebar() {
       path: ROUTES.OFFERS,
       module: "offers",
       icon: BadgeIndianRupee,
+    },
+    {
+      name: "Email Templates",
+      path: ROUTES.EMAIL_TEMPLATES,
+      module: "emailTemplates",
+      icon: Mail,
     },
     {
       name: "Staff & Roles",

@@ -14,6 +14,7 @@ export const ROUTES = {
   CANDIDATES: "/candidates",
   INTERVIEWS: "/interviews",
   OFFERS: "/offers",
+  EMAIL_TEMPLATES: "/email-templates",
   USERS: "/users",
   SETTINGS: "/settings",
 };
