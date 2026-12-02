@@ -126,8 +126,11 @@ function StaffLoginContent() {
 
   const handleSSOLogin = async () => {
     try {
-      const callbackURL = `${window.location.origin}${ROUTES.JOBS}`;
-      await signInSocial({ provider: "google", callbackURL }).unwrap();
+      const callbackURL = `${window.location.origin}${ROUTES.JOBS}?view=directory`;
+      const res = await signInSocial({ provider: "google", callbackURL }).unwrap();
+      if (res?.url) {
+        window.location.href = res.url;
+      }
     } catch (err) {
       const code = err?.data?.code;
       const msg = err?.data?.message || err?.message;

@@ -86,6 +86,12 @@ export default function Sidebar() {
       icon: Mail,
     },
     {
+      name: "Reports",
+      path: ROUTES.REPORTS,
+      module: "reports",
+      icon: BarChart3,
+    },
+    {
       name: "Staff & Roles",
       path: ROUTES.USERS,
       module: "users",
