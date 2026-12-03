@@ -182,12 +182,12 @@ export default function JobPipelineBoard({
                   <span>
                     Created by:{" "}
                     <strong className="text-slate-900 font-semibold">
-                      {(activeJob?.owner || fullJob?.owner).name ||
-                        (activeJob?.owner || fullJob?.owner).email}
+                      {(activeJob?.owner || fullJob?.owner)?.name ||
+                        (activeJob?.owner || fullJob?.owner)?.email}
                     </strong>
                   </span>
                   <span className="text-[10px] font-mono uppercase bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded font-semibold ml-0.5">
-                    {(activeJob?.owner || fullJob?.owner).role}
+                    {(activeJob?.owner || fullJob?.owner)?.role}
                   </span>
                 </span>
               </>
@@ -399,7 +399,13 @@ export default function JobPipelineBoard({
                         <div
                           key={card.id}
                           onClick={() => setSelectedCandidate(card)}
-                          className="bg-white rounded-xl p-3.5 shadow-2xs border border-slate-200 hover:border-blue-500 hover:shadow-xs transition-all duration-150 cursor-pointer relative group"
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setSelectedCandidate(card);
+                            }
+                          }}
+                          className="bg-white rounded-xl p-3.5 shadow-2xs border border-slate-200 hover:border-blue-500 hover:shadow-xs transition-colors duration-150 cursor-pointer relative group"
                         >
                           <div className="flex items-start justify-between">
                             <span className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">

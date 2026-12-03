@@ -167,7 +167,10 @@ export default function CandidateDetailPage() {
       }).unwrap();
       setNoteText("");
     } catch (err) {
-      alert(err?.data?.error?.message || "Failed to save note");
+      setActionFeedback({
+        type: "error",
+        message: err?.data?.error?.message || "Failed to save note",
+      });
     }
   };
 
@@ -453,7 +456,10 @@ export default function CandidateDetailPage() {
                         await scoreApplicationMutation(candidate.applicationId).unwrap();
                         refetchCandidate();
                       } catch (err) {
-                        alert(err?.data?.error?.message || "Failed to score application");
+                        setActionFeedback({
+                          type: "error",
+                          message: err?.data?.error?.message || "Failed to score application",
+                        });
                       }
                     }}
                   >
