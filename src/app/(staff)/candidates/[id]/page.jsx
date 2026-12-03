@@ -1136,44 +1136,6 @@ export default function CandidateDetailPage() {
               </div>
             </Card>
           )}
-
-          {/* Standard Evaluation Rubric */}
-          <Card className="p-6 border border-slate-200/80 rounded-xl bg-white space-y-4">
-            <h3 className="text-sm font-bold text-slate-900">
-              Evaluation Rubric & Competency Checklist
-            </h3>
-            <div className="space-y-3 text-xs">
-              {[
-                {
-                  title: "1. Core Node.js & TypeScript Fundamentals",
-                  desc: "Event loop, asynchronous patterns, streams, typing discipline, error handling.",
-                },
-                {
-                  title: "2. System Design & Architectural Scalability",
-                  desc: "Stateless microservices, database caching, Redis queues, and REST design.",
-                },
-                {
-                  title: "3. Database Modeling & SQL Proficiency",
-                  desc: "Indexing, relational schema normalization, migrations, query performance.",
-                },
-                {
-                  title: "4. Communication & Cultural Alignment",
-                  desc: "Clarity of explanation, ownership mindset, and cross-functional empathy.",
-                },
-              ].map((item) => (
-                <div
-                  key={item.title}
-                  className="p-3 rounded-lg border border-slate-200/80/80 bg-slate-50/50 flex items-start gap-3"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="font-bold text-slate-900">{item.title}</h4>
-                    <p className="text-slate-600 mt-0.5">{item.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
         </div>
       )}
 

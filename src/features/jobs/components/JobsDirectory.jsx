@@ -33,10 +33,7 @@ export default function JobsDirectory({
   onOpenAddJob,
   onOpenArchiveJob,
 }) {
-  const departments = [
-    "All",
-    ...new Set(jobs.map((j) => j.category || "Engineering")),
-  ];
+  const departments = ["All", ...new Set(jobs.map((j) => j.category || "Engineering"))];
 
   const filteredJobs = jobs.filter((job) => {
     const jobCategory = job.category || "Engineering";
@@ -44,8 +41,7 @@ export default function JobsDirectory({
       (job.title || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
       (job.location || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
       jobCategory.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesDept =
-      departmentFilter === "All" || jobCategory === departmentFilter;
+    const matchesDept = departmentFilter === "All" || jobCategory === departmentFilter;
     const matchesStatus = statusFilter === "All" || job.status === statusFilter;
     return matchesSearch && matchesDept && matchesStatus;
   });
@@ -57,7 +53,8 @@ export default function JobsDirectory({
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Jobs &amp; Pipelines</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Manage active job requisitions, hiring pipelines, and applicant workflows across departments.
+            Manage active job requisitions, hiring pipelines, and applicant workflows across
+            departments.
           </p>
         </div>
 
@@ -74,10 +71,8 @@ export default function JobsDirectory({
 
       {/* Quick Metrics Ribbon */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-semibold text-slate-500 block uppercase tracking-wider">
-            Active Openings
-          </span>
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <span className="text-xs font-medium text-slate-500 block">Active openings</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-2xl font-bold font-mono tabular-nums text-slate-900">
               {jobs.filter((j) => j.status === "Active").length}
@@ -86,10 +81,8 @@ export default function JobsDirectory({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-semibold text-slate-500 block uppercase tracking-wider">
-            Total In Pipeline
-          </span>
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <span className="text-xs font-medium text-slate-500 block">Total in pipeline</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-2xl font-bold font-mono tabular-nums text-blue-600">
               {jobs.reduce((acc, j) => acc + (j.activeCandidates || 0), 0)}
@@ -98,10 +91,8 @@ export default function JobsDirectory({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-semibold text-slate-500 block uppercase tracking-wider">
-            Total Vacancies
-          </span>
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <span className="text-xs font-medium text-slate-500 block">Total vacancies</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-2xl font-bold font-mono tabular-nums text-slate-900">
               {jobs.reduce((acc, j) => acc + (j.openings || 1), 0)}
@@ -110,10 +101,8 @@ export default function JobsDirectory({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-semibold text-slate-500 block uppercase tracking-wider">
-            Interviews Scheduled
-          </span>
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <span className="text-xs font-medium text-slate-500 block">Interviews scheduled</span>
           <div className="flex items-baseline gap-2 mt-2">
             <span className="text-2xl font-bold font-mono tabular-nums text-slate-900">
               {jobs.reduce(
@@ -197,7 +186,7 @@ export default function JobsDirectory({
             <div
               key={job.id}
               onClick={() => onSelectJob(job.id)}
-              className="group text-left rounded-xl border border-slate-200 bg-white p-5 shadow-xs hover:shadow-md hover:border-blue-500 transition-all cursor-pointer relative overflow-hidden"
+              className="group text-left rounded-xl border border-slate-200 bg-white p-5 hover:border-slate-300 hover:shadow-xs transition-[border-color,box-shadow] duration-150 cursor-pointer relative overflow-hidden"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1.5">
@@ -226,12 +215,12 @@ export default function JobsDirectory({
                       </span>
                     )}
                   </div>
-                  <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors tracking-tight">
+                  <h3 className="text-base font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
                     {job.title}
                   </h3>
                 </div>
 
-                <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-all shrink-0 border border-slate-200">
+                <div className="w-8 h-8 rounded-lg bg-slate-50 text-slate-500 group-hover:bg-slate-100 group-hover:text-slate-800 flex items-center justify-center transition-colors shrink-0 border border-slate-200">
                   <ChevronRight className="w-4 h-4" />
                 </div>
               </div>
@@ -259,7 +248,12 @@ export default function JobsDirectory({
                     <span className="text-slate-300">&bull;</span>
                     <span className="inline-flex items-center gap-1.5 text-slate-600 text-xs">
                       <User className="w-3.5 h-3.5 text-slate-500" />
-                      <span>By: <strong className="text-slate-900 font-semibold">{job.owner.name || job.owner.email}</strong></span>
+                      <span>
+                        By:{" "}
+                        <strong className="text-slate-900 font-semibold">
+                          {job.owner.name || job.owner.email}
+                        </strong>
+                      </span>
                       <span className="text-[10px] font-mono uppercase bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded font-semibold ml-0.5">
                         {job.owner.role}
                       </span>

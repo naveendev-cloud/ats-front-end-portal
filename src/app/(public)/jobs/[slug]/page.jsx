@@ -25,7 +25,6 @@ import {
   MapPin,
   Send,
   Share2,
-  Sparkles,
   Upload,
   X,
 } from "lucide-react";
@@ -347,8 +346,8 @@ export default function JobDetailPage({ params }) {
 
           {/* Card 2: Technical Skills & Competencies */}
           <div className="rounded-xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-xs space-y-5">
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-blue-600" />
+            <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+              <Briefcase className="w-4 h-4 text-slate-500" />
               Skills &amp; Technical Stack
             </h2>
 

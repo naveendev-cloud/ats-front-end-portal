@@ -23,7 +23,7 @@ export default function Input({
   return (
     <div className="w-full">
       {label && (
-        <label htmlFor={inputId} className="block text-xs font-semibold text-slate-700 mb-1.5 tracking-tight">
+        <label htmlFor={inputId} className="block text-xs font-medium text-slate-700 mb-1.5">
           {label}
         </label>
       )}
@@ -36,7 +36,7 @@ export default function Input({
         <input
           id={inputId}
           disabled={disabled}
-          className={`w-full rounded-lg border bg-white px-3.5 py-2 text-xs text-slate-900 transition-all placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 disabled:bg-slate-50 disabled:text-slate-400 ${
+          className={`w-full rounded-lg border bg-white px-3.5 py-2 text-xs text-slate-900 transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 disabled:bg-slate-50 disabled:text-slate-400 ${
             leftIcon ? "pl-9" : ""
           } ${rightIcon ? "pr-9" : ""} ${
             error

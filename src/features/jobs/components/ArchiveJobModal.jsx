@@ -41,7 +41,7 @@ export default function ArchiveJobModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40">
-      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-2xl shadow-xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white">
           <div className="flex items-center gap-2.5">
@@ -123,10 +123,10 @@ export default function ArchiveJobModal({
             </Button>
             <Button
               type="submit"
-              variant="danger"
+              variant="warning"
               size="sm"
               disabled={isArchiving || !reason.trim()}
-              className="text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white border-transparent cursor-pointer shadow-xs"
+              className="text-xs font-semibold cursor-pointer"
             >
               <Archive className="w-3.5 h-3.5 mr-1.5" />
               {isArchiving ? "Archiving..." : "Archive Job"}

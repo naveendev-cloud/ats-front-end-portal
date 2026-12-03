@@ -20,7 +20,7 @@ export default function Button({
   ...props
 }) {
   const baseClasses =
-    "inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer tracking-tight";
+    "inline-flex items-center justify-center font-medium rounded-lg transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer";
 
   const variants = {
     primary:
@@ -31,8 +31,9 @@ export default function Button({
       "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:bg-slate-100 focus:ring-slate-300 shadow-2xs",
     danger:
       "border border-rose-200 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-300 focus:ring-rose-400 shadow-2xs",
-    ghost:
-      "text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:ring-slate-300",
+    warning:
+      "bg-amber-600 text-white hover:bg-amber-700 active:bg-amber-800 focus:ring-amber-500 shadow-xs border border-amber-700/20",
+    ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:ring-slate-300",
   };
 
   const sizes = {

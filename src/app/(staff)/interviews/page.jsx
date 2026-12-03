@@ -67,13 +67,13 @@ export default function StaffInterviewsPage() {
         <div className="flex items-center gap-2.5 shrink-0">
           {calendarStatus?.connected ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
               <span>Google Calendar Active</span>
             </div>
           ) : calendarStatus?.authUrl ? (
             <a
               href={calendarStatus.authUrl}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:text-blue-600 hover:border-blue-300 text-xs font-semibold transition-all shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:text-blue-600 hover:border-blue-300 text-xs font-medium transition-colors"
               title="Connect corporate Google Calendar for automated meeting generation & attendee invites"
             >
               <Calendar className="w-3.5 h-3.5 text-blue-600" />
@@ -148,7 +148,9 @@ export default function StaffInterviewsPage() {
                       )}
                     </div>
 
-                    <h3 className="text-base font-bold text-slate-900 tracking-tight">{item.candidateName}</h3>
+                    <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                      {item.candidateName}
+                    </h3>
                     <p className="text-xs text-slate-600">
                       Position: <strong className="text-slate-900">{item.jobTitle}</strong>
                     </p>
@@ -206,7 +208,8 @@ export default function StaffInterviewsPage() {
               </div>
               <h3 className="text-sm font-bold text-slate-900">No Scheduled Interviews Today</h3>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Schedule a technical, coding, or HR interview round with auto-generated meeting rooms and panel members.
+                Schedule a technical, coding, or HR interview round with auto-generated meeting
+                rooms and panel members.
               </p>
               <Button
                 variant="primary"
@@ -250,9 +253,7 @@ export default function StaffInterviewsPage() {
               <form onSubmit={handleSubmitScorecard} className="space-y-4 text-xs">
                 <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-0.5">
                   <div className="font-bold text-slate-900">{activeScorecard.title}</div>
-                  <div className="text-xs text-slate-500">
-                    Position: {activeScorecard.jobTitle}
-                  </div>
+                  <div className="text-xs text-slate-500">Position: {activeScorecard.jobTitle}</div>
                 </div>
 
                 {/* Rating (1-5) */}
@@ -275,7 +276,9 @@ export default function StaffInterviewsPage() {
                         />
                       </button>
                     ))}
-                    <span className="text-xs font-bold text-slate-800 ml-1 font-mono">{rating} / 5</span>
+                    <span className="text-xs font-bold text-slate-800 ml-1 font-mono">
+                      {rating} / 5
+                    </span>
                   </div>
                 </div>
 
@@ -324,7 +327,8 @@ export default function StaffInterviewsPage() {
               </form>
             ) : (
               <p className="text-xs text-slate-500 py-6 text-center">
-                Click &quot;Scorecard&quot; on any scheduled interview to record your evaluation remarks.
+                Click &quot;Scorecard&quot; on any scheduled interview to record your evaluation
+                remarks.
               </p>
             )}
           </Card>

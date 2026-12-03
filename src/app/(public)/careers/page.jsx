@@ -12,7 +12,6 @@ import {
   Layers,
   MapPin,
   Search,
-  Sparkles,
   Users2,
   X,
 } from "lucide-react";
@@ -76,68 +75,51 @@ export default function CareersPage() {
 
   return (
     <div className="space-y-10">
-      {/* Hero Header - Modern Architectural Tech Hero */}
-      <section className="relative rounded-2xl border border-slate-200 bg-white p-8 sm:p-12 shadow-xs overflow-hidden">
-        <div className="relative z-10 max-w-3xl space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold tracking-tight shadow-2xs">
-            <span className="h-2 w-2 rounded-full bg-blue-600" />
-            <span>Suffescom Engineering &middot; We are hiring exceptional talent</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
-            Build systems that scale. <br />
-            <span className="text-blue-600">
-              Work with world-class engineers.
-            </span>
+      {/* Hero Header */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-8 sm:p-10">
+        <div className="max-w-3xl space-y-4">
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 leading-tight">
+            Open engineering roles at Suffescom
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 font-normal leading-relaxed max-w-2xl">
-            Explore open engineering positions. Direct technical rounds with staff architects,
-            structured pipelines, zero algorithmic black-boxes, and transparent 48-hour feedback cycles.
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+            Direct technical interviews with staff engineers, structured hiring stages, and
+            transparent feedback within 48 hours.
           </p>
 
-          {/* Value Pillars Modern Bento Ribbon */}
-          <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 border-t border-slate-100 text-xs text-slate-700">
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium">
-              <div className="h-7 w-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
-              <span className="truncate">4-Stage Fast Track</span>
-            </div>
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium">
-              <div className="h-7 w-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <Users2 className="w-4 h-4" />
-              </div>
-              <span className="truncate">Staff Eng Panels</span>
-            </div>
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium">
-              <div className="h-7 w-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <Layers className="w-4 h-4" />
-              </div>
-              <span className="truncate">Hybrid / Remote</span>
-            </div>
-            <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium">
-              <div className="h-7 w-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4" />
-              </div>
-              <span className="truncate">48h Offer Turnaround</span>
-            </div>
+          <div className="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-200/80 text-xs text-slate-600">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-slate-500" />
+              4-stage process
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Users2 className="w-3.5 h-3.5 text-slate-500" />
+              Staff engineer panels
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-slate-500" />
+              Hybrid &amp; remote options
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-slate-500" />
+              48-hour feedback
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Modern Filter Command Island */}
-      <section className="p-4 sm:p-5 rounded-2xl border border-slate-200/90 bg-white/90 backdrop-blur-md shadow-sm space-y-3.5">
+      {/* Filter Bar */}
+      <section className="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Search Input */}
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
             <input
               type="text"
-              placeholder="Search roles or skills (e.g. React, Node.js)"
+              placeholder="Search roles or skills"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-8 py-2.5 text-xs rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-2xs font-medium"
+              className="w-full pl-9 pr-8 py-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50/50 hover:bg-white text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-[border-color,background-color,box-shadow] font-medium"
             />
             {search && (
               <button
@@ -199,8 +181,11 @@ export default function CareersPage() {
         {/* Results Count & Reset Controls */}
         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
           <div className="text-slate-500">
-            Showing <span className="font-bold text-slate-900 font-mono tabular-nums">{filtered.length}</span> open{" "}
-            {filtered.length === 1 ? "position" : "positions"}
+            Showing{" "}
+            <span className="font-bold text-slate-900 font-mono tabular-nums">
+              {filtered.length}
+            </span>{" "}
+            open {filtered.length === 1 ? "position" : "positions"}
           </div>
 
           {hasActiveFilters && (
@@ -254,19 +239,21 @@ export default function CareersPage() {
             return (
               <Card
                 key={job.id}
-                className="p-6 sm:p-7 border border-slate-200/90 rounded-2xl bg-white flex flex-col justify-between space-y-5 hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1 transition-all duration-300 group relative"
+                className="p-6 border border-slate-200 rounded-xl bg-white flex flex-col justify-between space-y-5 hover:border-slate-300 hover:shadow-sm transition-[border-color,box-shadow] duration-150 group relative"
               >
                 {/* Top Role Header */}
-                <div className="space-y-3.5">
+                <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/60 uppercase tracking-wider font-mono">
+                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200/80">
                       {job.category || job.department || "Engineering"}
                     </span>
-                    <span className="text-xs text-slate-400 font-medium font-mono">{job.posted}</span>
+                    <span className="text-xs text-slate-400 font-mono tabular-nums">
+                      {job.posted}
+                    </span>
                   </div>
 
                   <Link href={targetUrl} className="block">
-                    <h2 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors tracking-tight leading-snug">
+                    <h2 className="text-lg font-semibold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug">
                       {job.title}
                     </h2>
                   </Link>

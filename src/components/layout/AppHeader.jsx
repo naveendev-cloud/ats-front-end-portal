@@ -49,7 +49,7 @@ export default function AppHeader() {
   };
 
   return (
-    <header className="h-14 border-b border-slate-200 bg-white px-5 md:px-7 flex items-center justify-between shrink-0 z-20 transition-all">
+    <header className="h-14 border-b border-slate-200 bg-white px-5 md:px-7 flex items-center justify-between shrink-0 z-20">
       {/* Left: Mobile hamburger & Clean Contextual Breadcrumb */}
       <div className="flex items-center gap-3">
         <button

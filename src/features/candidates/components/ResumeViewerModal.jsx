@@ -21,6 +21,7 @@ export default function ResumeViewerModal({
 
   const isDocx =
     resumeUrl?.toLowerCase().endsWith(".docx") || resumeUrl?.toLowerCase().endsWith(".doc");
+  const fileName = `${candidateName.replace(/\s+/g, "_")}_Resume.${isDocx ? "docx" : "pdf"}`;
 
   const {
     previewUrl,

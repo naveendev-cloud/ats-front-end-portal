@@ -7,7 +7,7 @@
  */
 export default function Card({ children, className = "", hover = false, ...props }) {
   const hoverClass = hover
-    ? "hover:border-slate-300 hover:shadow-sm transition-all duration-150"
+    ? "hover:border-slate-300 hover:shadow-sm transition-[border-color,box-shadow] duration-150"
     : "";
 
   return (
