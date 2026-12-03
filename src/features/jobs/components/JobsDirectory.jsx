@@ -36,12 +36,15 @@ export default function JobsDirectory({
 }) {
   const departments = ["All", ...new Set(jobs.map((j) => j.category || "Engineering"))];
 
+  const normalizedSearch = searchQuery.trim().toLowerCase();
   const filteredJobs = jobs.filter((job) => {
     const jobCategory = job.category || "Engineering";
     const matchesSearch =
-      (job.title || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (job.location || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      jobCategory.toLowerCase().includes(searchQuery.toLowerCase());
+      !normalizedSearch ||
+      (job.id || "").toLowerCase().includes(normalizedSearch) ||
+      (job.title || "").toLowerCase().includes(normalizedSearch) ||
+      (job.location || "").toLowerCase().includes(normalizedSearch) ||
+      jobCategory.toLowerCase().includes(normalizedSearch);
     const matchesDept = departmentFilter === "All" || jobCategory === departmentFilter;
     const matchesStatus = statusFilter === "All" || job.status === statusFilter;
     return matchesSearch && matchesDept && matchesStatus;
