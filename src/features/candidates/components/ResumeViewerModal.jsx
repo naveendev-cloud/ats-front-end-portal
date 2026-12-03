@@ -28,12 +28,6 @@ export default function ResumeViewerModal({
     error: previewError,
   } = useResumePreviewUrl(candidateId, Boolean(isOpen && candidateId && !isDocx), token);
 
-  const { previewUrl, isLoading, error: previewError } = useResumePreviewUrl(
-    candidateId,
-    Boolean(isOpen && candidateId && !isDocx),
-    token,
-  );
-
   // Close on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
