@@ -3,7 +3,9 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import CopyIdBadge from "@/components/ui/CopyIdBadge";
 import Input from "@/components/ui/Input";
+import SearchableSelect from "@/components/ui/SearchableSelect";
 import { ROLES } from "@/constants/permissions.constant";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 import { useGetCandidatesQuery } from "@/store/api/jobsApi";
@@ -73,7 +75,9 @@ function OffersContent() {
     search: search.trim() || undefined,
   });
 
-  const { data: candidates = [] } = useGetCandidatesQuery(undefined, { skip: !showModal || Boolean(editingOffer) });
+  const { data: candidates = [] } = useGetCandidatesQuery(undefined, {
+    skip: !showModal || Boolean(editingOffer),
+  });
 
   useEffect(() => {
     if (!applicationIdParam || isLoading || handledParam) return;
@@ -103,6 +107,7 @@ function OffersContent() {
           if (!existingAppIds.has(app.id)) {
             options.push({
               applicationId: app.id,
+              email: cand.email,
               label: `${cand.name} — ${app.jobTitle || app.jobs?.title || "Position"} (${app.stageName || app.status || "Active"})`,
             });
           }
@@ -110,6 +115,7 @@ function OffersContent() {
       } else if (cand.applicationId && !existingAppIds.has(cand.applicationId)) {
         options.push({
           applicationId: cand.applicationId,
+          email: cand.email,
           label: `${cand.name} — ${cand.recentJob || "Position"} (${cand.recentStage || "Active"})`,
         });
       }
@@ -194,7 +200,8 @@ function OffersContent() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Offers Tracking</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Track offered compensation, joining dates, and candidate offer acceptance status (HR &amp; Admin only).
+            Track offered compensation, joining dates, and candidate offer acceptance status (HR
+            &amp; Admin only).
           </p>
         </div>
 
@@ -276,6 +283,12 @@ function OffersContent() {
                         {offer.job.title}
                       </span>
                     )}
+                    <CopyIdBadge id={offer.id} label="Offer" />
+                    {offer.applicationId && <CopyIdBadge id={offer.applicationId} label="App" />}
+                    <CopyIdBadge id={offer.id} label="Offer" />
+                    {offer.applicationId && (
+                      <CopyIdBadge id={offer.applicationId} label="App" />
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
@@ -288,7 +301,8 @@ function OffersContent() {
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      Joining: <strong className="text-slate-900">{formatDate(offer.joiningDate)}</strong>
+                      Joining:{" "}
+                      <strong className="text-slate-900">{formatDate(offer.joiningDate)}</strong>
                     </span>
                     {offer.candidate?.email && <span>{offer.candidate.email}</span>}
                   </div>
@@ -370,19 +384,19 @@ function OffersContent() {
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Candidate Application *
                   </label>
-                  <select
+                  <SearchableSelect
                     required
                     value={form.applicationId}
-                    onChange={(e) => setForm({ ...form, applicationId: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                  >
-                    <option value="">Select candidate application</option>
-                    {applicationOptions.map((opt) => (
-                      <option key={opt.applicationId} value={opt.applicationId}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setForm({ ...form, applicationId: val })}
+                    placeholder="Select candidate application"
+                    searchPlaceholder="Search by candidate name, email, job, or app ID..."
+                    options={applicationOptions.map((opt) => ({
+                      value: opt.applicationId,
+                      label: opt.label,
+                      sublabel: opt.email,
+                      badge: opt.applicationId,
+                    }))}
+                  />
                 </div>
               )}
 
@@ -445,7 +459,12 @@ function OffersContent() {
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => setShowModal(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowModal(false)}
+                >
                   Cancel
                 </Button>
                 <Button
@@ -484,4 +503,3 @@ export default function OffersPage() {
     </ProtectedRoute>
   );
 }
-

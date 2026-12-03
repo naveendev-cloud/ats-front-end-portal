@@ -3,6 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import SearchableSelect from "@/components/ui/SearchableSelect";
 import {
   useGetAvailablePanelistsQuery,
   useGetGoogleCalendarStatusQuery,
@@ -167,19 +168,20 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
               {isLoadingCandidates ? (
                 <div className="text-slate-400 text-xs py-2">Loading candidates...</div>
               ) : (
-                <select
+                <SearchableSelect
                   required
-                  className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors shadow-2xs"
                   value={effectiveSelectedCandidateId}
-                  onChange={(e) => setSelectedCandidateId(e.target.value)}
-                >
-                  <option value="">-- Select Candidate --</option>
-                  {candidates.map((cand) => (
-                    <option key={cand.id} value={cand.id}>
-                      {cand.name} - {cand.recentJob || "General Applicant"} ({cand.email})
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setSelectedCandidateId(val)}
+                  placeholder="Select candidate"
+                  searchPlaceholder="Search by name, email, job, candidate ID, or app ID..."
+                  options={candidates.map((cand) => ({
+                    value: cand.id,
+                    label: `${cand.name} — ${cand.recentJob || "General Applicant"}`,
+                    sublabel: cand.email,
+                    badge: cand.applicationId || cand.id,
+                    searchText: `${cand.id} ${cand.applicationId || ""}`,
+                  }))}
+                />
               )}
             </div>
           )}
@@ -319,9 +321,7 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
                   <span className="font-semibold text-xs">Google Meet (Auto-Generate)</span>
                   {form.linkType === "google_meet" && <Check className="w-3 h-3 text-blue-600" />}
                 </div>
-                <span className="text-xs text-slate-500">
-                  Auto-generates Google Meet room code
-                </span>
+                <span className="text-xs text-slate-500">Auto-generates Google Meet room code</span>
                 <input
                   type="radio"
                   name="linkType"
@@ -343,9 +343,7 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
                   <span className="font-semibold text-xs">Paste Custom Google Meet</span>
                   {form.linkType === "manual" && <Check className="w-3 h-3 text-blue-600" />}
                 </div>
-                <span className="text-xs text-slate-500">
-                  Paste your active Google Meet link
-                </span>
+                <span className="text-xs text-slate-500">Paste your active Google Meet link</span>
                 <input
                   type="radio"
                   name="linkType"
@@ -464,10 +462,6 @@ export default function ScheduleInterviewModal({ isOpen, onClose, candidate, onS
   if (!isOpen) return null;
 
   return (
-    <ScheduleInterviewModalContent
-      onClose={onClose}
-      candidate={candidate}
-      onSuccess={onSuccess}
-    />
+    <ScheduleInterviewModalContent onClose={onClose} candidate={candidate} onSuccess={onSuccess} />
   );
 }

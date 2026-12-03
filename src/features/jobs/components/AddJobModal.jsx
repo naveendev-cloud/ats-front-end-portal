@@ -3,6 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import SearchableSelect from "@/components/ui/SearchableSelect";
 import { useGenerateJobDescriptionMutation } from "@/store/api/jobsApi";
 import { useGetRequisitionsQuery } from "@/store/api/requisitionsApi";
 import {
@@ -362,10 +363,11 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, initialRequisit
                   <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Link Approved Requisition (Optional)
                   </label>
-                  <select
+                  <SearchableSelect
                     value={form.requisitionId}
-                    onChange={(e) => {
-                      const reqId = e.target.value;
+                    emptyOptionLabel="Create standalone job (no linked requisition)"
+                    searchPlaceholder="Search by requisition title, department, or ID..."
+                    onChange={(reqId) => {
                       const selected = approvedRequisitions.find((r) => r.id === reqId);
                       setForm({
                         ...form,
@@ -379,15 +381,13 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, initialRequisit
                           : {}),
                       });
                     }}
-                    className="w-full text-xs rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-blue-600"
-                  >
-                    <option value="">Create standalone job (no linked requisition)</option>
-                    {approvedRequisitions.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.title} — {r.departmentName} ({r.openings} openings)
-                      </option>
-                    ))}
-                  </select>
+                    options={approvedRequisitions.map((r) => ({
+                      value: r.id,
+                      label: `${r.title} — ${r.departmentName}`,
+                      sublabel: `${r.openings} openings`,
+                      badge: r.id,
+                    }))}
+                  />
                 </div>
               )}
 

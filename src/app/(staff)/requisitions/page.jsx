@@ -3,7 +3,9 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import CopyIdBadge from "@/components/ui/CopyIdBadge";
 import Input from "@/components/ui/Input";
+import SearchableSelect from "@/components/ui/SearchableSelect";
 import { ROLES } from "@/constants/permissions.constant";
 import { ROUTES } from "@/constants/routes.constant";
 import {
@@ -154,7 +156,8 @@ export default function RequisitionsPage() {
             Job Requisitions &amp; Departments
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Raise hiring headcount requests, manage department approvals, and launch approved job postings.
+            Raise hiring headcount requests, manage department approvals, and launch approved job
+            postings.
           </p>
         </div>
 
@@ -299,6 +302,7 @@ export default function RequisitionsPage() {
                     <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">
                       {req.departmentName}
                     </span>
+                    <CopyIdBadge id={req.id} />
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
@@ -312,9 +316,7 @@ export default function RequisitionsPage() {
                     )}
                     <span>
                       Requested by:{" "}
-                      <strong className="text-slate-800">
-                        {req.requestedBy?.name || "Staff"}
-                      </strong>
+                      <strong className="text-slate-800">{req.requestedBy?.name || "Staff"}</strong>
                     </span>
                     {req.approvedBy && (
                       <span>
@@ -331,7 +333,9 @@ export default function RequisitionsPage() {
                   {req.linkedJobs?.length > 0 && (
                     <div className="flex items-center gap-2 pt-1 text-xs text-blue-700 font-medium">
                       <Briefcase className="w-3.5 h-3.5" />
-                      <span>Linked Job: {req.linkedJobs[0].title} ({req.linkedJobs[0].status})</span>
+                      <span>
+                        Linked Job: {req.linkedJobs[0].title} ({req.linkedJobs[0].status})
+                      </span>
                     </div>
                   )}
                 </div>
@@ -413,19 +417,18 @@ export default function RequisitionsPage() {
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Department *
                   </label>
-                  <select
+                  <SearchableSelect
                     required
                     value={reqForm.departmentId}
-                    onChange={(e) => setReqForm({ ...reqForm, departmentId: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-                  >
-                    <option value="">Select department</option>
-                    {departments.map((dept) => (
-                      <option key={dept.id} value={dept.id}>
-                        {dept.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setReqForm({ ...reqForm, departmentId: val })}
+                    placeholder="Select department"
+                    searchPlaceholder="Search by department name or ID..."
+                    options={departments.map((dept) => ({
+                      value: dept.id,
+                      label: dept.name,
+                      badge: dept.id,
+                    }))}
+                  />
                 </div>
 
                 <div>
@@ -469,7 +472,12 @@ export default function RequisitionsPage() {
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => setShowReqModal(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowReqModal(false)}
+                >
                   Cancel
                 </Button>
                 <Button type="submit" variant="primary" size="sm" disabled={isCreatingReq}>
@@ -548,4 +556,3 @@ export default function RequisitionsPage() {
     </div>
   );
 }
-

@@ -3,6 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import CopyIdBadge from "@/components/ui/CopyIdBadge";
 import Input from "@/components/ui/Input";
 import { ROLES } from "@/constants/permissions.constant";
 import CTCMaskView from "@/features/candidates/components/CTCMaskView";
@@ -130,6 +131,12 @@ export default function StaffCandidatesPage() {
                       <div>{candidate.name}</div>
                       <div className="text-[11px] font-normal text-slate-400 font-mono">
                         {candidate.email} &bull; {candidate.currentCompany}
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-1.5 font-normal">
+                        <CopyIdBadge id={candidate.id} label="ID" />
+                        {candidate.applicationId && (
+                          <CopyIdBadge id={candidate.applicationId} label="App" />
+                        )}
                       </div>
                     </td>
                     <td className="p-3.5 font-medium text-slate-700">{candidate.recentJob}</td>

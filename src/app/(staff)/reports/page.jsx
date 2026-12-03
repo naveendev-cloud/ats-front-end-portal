@@ -1,6 +1,7 @@
 "use client";
 
 import Card from "@/components/ui/Card";
+import SearchableSelect from "@/components/ui/SearchableSelect";
 import { ROLES } from "@/constants/permissions.constant";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 import { useGetJobsQuery } from "@/store/api/jobsApi";
@@ -41,20 +42,21 @@ function ReportsContent() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-slate-400" />
-          <select
+        <div className="flex items-center gap-2 min-w-[260px]">
+          <Filter className="w-4 h-4 text-slate-400 shrink-0" />
+          <SearchableSelect
+            className="flex-1"
             value={selectedJobId}
-            onChange={(e) => setSelectedJobId(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-          >
-            <option value="">All Jobs</option>
-            {jobs.map((job) => (
-              <option key={job.id} value={job.id}>
-                {job.title}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setSelectedJobId(val)}
+            emptyOptionLabel="All Jobs"
+            searchPlaceholder="Search by job title or ID..."
+            options={jobs.map((job) => ({
+              value: job.id,
+              label: job.title,
+              sublabel: job.location || job.status,
+              badge: job.id,
+            }))}
+          />
         </div>
       </div>
 

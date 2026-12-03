@@ -3,6 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import CopyIdBadge from "@/components/ui/CopyIdBadge";
 import { ROLES } from "@/constants/permissions.constant";
 import {
   CANDIDATE_PROFILE_TABS,
@@ -270,10 +271,12 @@ export default function CandidateDetailPage() {
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 leading-tight">
               {candidate.name}
             </h1>
-            <div className="flex items-center gap-2 text-xs text-slate-500 mt-1 font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1 font-medium">
               <span className="text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200/60 font-mono">
                 {candidate.role || DEFAULT_JOB_TITLE}
               </span>
+              <CopyIdBadge id={candidate.id} label="Cand" />
+              {candidate.applicationId && <CopyIdBadge id={candidate.applicationId} label="App" />}
               <span>&bull;</span>
               <span>{candidate.experience || "4 yrs"}</span>
               <span>&bull;</span>

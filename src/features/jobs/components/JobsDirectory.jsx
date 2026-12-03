@@ -3,6 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import CopyIdBadge from "@/components/ui/CopyIdBadge";
 import Input from "@/components/ui/Input";
 import {
   Archive,
@@ -200,6 +201,7 @@ export default function JobsDirectory({
                     <span className="text-xs font-semibold px-2.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
                       {job.category || "Engineering"}
                     </span>
+                    <CopyIdBadge id={job.id} />
                     <Badge
                       variant={
                         job.status === "Active"
