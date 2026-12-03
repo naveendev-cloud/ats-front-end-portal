@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Button from "@/components/ui/Button";
 import { AlertTriangle, Archive, X } from "lucide-react";
+import { useState } from "react";
 
 const SUGGESTED_REASONS = [
   "Position filled successfully",
@@ -12,13 +12,7 @@ const SUGGESTED_REASONS = [
   "Duplicate requisition",
 ];
 
-export default function ArchiveJobModal({
-  isOpen,
-  onClose,
-  job,
-  onArchive,
-  isArchiving = false,
-}) {
+export default function ArchiveJobModal({ isOpen, onClose, job, onArchive, isArchiving = false }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
 
@@ -57,7 +51,8 @@ export default function ArchiveJobModal({
             type="button"
             onClick={onClose}
             disabled={isArchiving}
-            className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            aria-label="Close archive modal"
+            className="text-slate-500 hover:text-slate-800 p-2 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -72,7 +67,8 @@ export default function ArchiveJobModal({
             </div>
             <p className="font-bold text-slate-900 text-xs pl-5">{job.title}</p>
             <p className="text-[11px] text-amber-800/90 pl-5 leading-relaxed pt-0.5">
-              This job will be unlisted from the public careers page immediately. Candidates currently in the pipeline will remain accessible for records.
+              This job will be unlisted from the public careers page immediately. Candidates
+              currently in the pipeline will remain accessible for records.
             </p>
           </div>
 
@@ -137,4 +133,3 @@ export default function ArchiveJobModal({
     </div>
   );
 }
-

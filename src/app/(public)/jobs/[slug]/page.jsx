@@ -659,7 +659,7 @@ export default function JobDetailPage({ params }) {
                       <p className="font-semibold text-slate-700 text-xs">
                         Click or drag resume file here
                       </p>
-                      <p className="text-[11px] text-slate-400">PDF or DOCX, up to 5 MB</p>
+                      <p className="text-xs text-slate-500">PDF or DOCX, up to 5 MB</p>
                     </div>
                   )}
                 </div>
@@ -791,8 +791,8 @@ export default function JobDetailPage({ params }) {
                 )}
               </Button>
 
-              <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 pt-1">
-                <Lock className="w-3 h-3 text-slate-400" />
+              <div className="flex items-center justify-center gap-1.5 text-xs text-slate-500 pt-1">
+                <Lock className="w-3 h-3 text-slate-500" />
                 <span>Encrypted transmission &bull; Direct HR dispatch</span>
               </div>
             </form>

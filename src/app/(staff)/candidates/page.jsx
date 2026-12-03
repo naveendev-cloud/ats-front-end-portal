@@ -129,7 +129,7 @@ export default function StaffCandidatesPage() {
                   >
                     <td className="p-3.5 pl-5 font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                       <div>{candidate.name}</div>
-                      <div className="text-[11px] font-normal text-slate-400 font-mono">
+                      <div className="text-xs font-normal text-slate-500 font-mono">
                         {candidate.email} &bull; {candidate.currentCompany}
                       </div>
                       <div className="mt-1 flex flex-wrap gap-1.5 font-normal">

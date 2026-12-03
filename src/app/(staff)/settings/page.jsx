@@ -224,16 +224,18 @@ function SettingsContent() {
                     <button
                       type="button"
                       onClick={() => handleSaveEditSource(src.id)}
-                      className="p-1 text-emerald-700 hover:bg-emerald-50 rounded cursor-pointer"
+                      className="p-2 text-emerald-700 hover:bg-emerald-50 rounded cursor-pointer"
                       title="Save"
+                      aria-label={`Save ${src.name}`}
                     >
                       <Check className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingSourceId(null)}
-                      className="p-1 text-slate-500 hover:bg-slate-100 rounded cursor-pointer"
+                      className="p-2 text-slate-500 hover:bg-slate-100 rounded cursor-pointer"
                       title="Cancel"
+                      aria-label="Cancel editing"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -261,16 +263,18 @@ function SettingsContent() {
                       setEditingSourceId(src.id);
                       setEditingSourceName(src.name);
                     }}
-                    className="p-1 text-slate-500 hover:text-blue-600 hover:bg-slate-100 rounded cursor-pointer"
+                    className="p-2 text-slate-500 hover:text-blue-600 hover:bg-slate-100 rounded cursor-pointer"
                     title="Edit source"
+                    aria-label={`Edit source ${src.name}`}
                   >
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDeleteSource(src.id)}
-                    className="p-1 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
+                    className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded cursor-pointer"
                     title="Delete source"
+                    aria-label={`Delete source ${src.name}`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
