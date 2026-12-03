@@ -3,6 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import { useGenerateJobDescriptionMutation } from "@/store/api/jobsApi";
 import { useGetRequisitionsQuery } from "@/store/api/requisitionsApi";
 import {
   AlertCircle,
@@ -52,6 +53,33 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, initialRequisit
   const [activeTab, setActiveTab] = useState("basic"); // basic | compensation | description | screening
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [generateJdMutation, { isLoading: isGeneratingJd }] = useGenerateJobDescriptionMutation();
+
+  const handleGenerateJd = async () => {
+    if (!form.title.trim()) {
+      setActiveTab("basic");
+      setSubmitError("Enter a Job Title first to draft a description.");
+      return;
+    }
+    setSubmitError("");
+    try {
+      const res = await generateJdMutation({
+        title: form.title.trim(),
+        category: form.category,
+        location: form.workplaceType === "Remote" ? "Remote" : form.location,
+        employmentType: form.type,
+        minExp: Number.parseInt(form.minExp, 10) || 2,
+        maxExp: Number.parseInt(form.maxExp, 10) || 5,
+        mustHaveSkills: form.mustHaveSkills,
+        goodToHaveSkills: form.goodToHaveSkills,
+      }).unwrap();
+      if (res?.description) {
+        setForm((prev) => ({ ...prev, description: res.description }));
+      }
+    } catch (err) {
+      setSubmitError(err?.data?.error?.message || "Failed to generate job description.");
+    }
+  };
   const { data: approvedRequisitions = [] } = useGetRequisitionsQuery(
     { status: "approved" },
     { skip: !isOpen },
@@ -681,9 +709,21 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, initialRequisit
           {activeTab === "description" && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-900 mb-1">
-                  Role Overview & Responsibilities
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-900">
+                    Role Overview &amp; Responsibilities
+                  </label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleGenerateJd}
+                    isLoading={isGeneratingJd}
+                    className="text-xs font-medium text-blue-700 border-blue-200 hover:bg-blue-50"
+                  >
+                    {isGeneratingJd ? "Drafting..." : "Draft with AI"}
+                  </Button>
+                </div>
                 <textarea
                   rows={8}
                   placeholder="Describe key responsibilities, day-to-day impact, engineering standards, and team structure..."

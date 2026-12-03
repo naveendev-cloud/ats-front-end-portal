@@ -4,6 +4,7 @@ import Button from "@/components/ui/Button";
 import { DEFAULT_DEPARTMENT, DEFAULT_JOB_TITLE } from "@/constants/pipeline.constant";
 import CandidateDetailDrawer from "@/features/jobs/components/CandidateDetailDrawer";
 import JobDetailsView from "@/features/jobs/components/JobDetailsView";
+import { useScoreJobApplicationsMutation } from "@/store/api/jobsApi";
 import {
   Archive,
   ArrowLeft,
@@ -39,6 +40,24 @@ export default function JobPipelineBoard({
   const [sourceFilter, setSourceFilter] = useState("all");
   const [showFilter, setShowFilter] = useState("all");
   const [copyFeedback, setCopyFeedback] = useState(false);
+  const [bulkScoreStatus, setBulkScoreStatus] = useState("");
+  const [scoreJobAppsMutation, { isLoading: isBulkScoring }] = useScoreJobApplicationsMutation();
+
+  const handleBulkAiScore = async () => {
+    if (!activeJob?.id) return;
+    setBulkScoreStatus("");
+    try {
+      const res = await scoreJobAppsMutation({ jobId: activeJob.id }).unwrap();
+      const total = res?.data?.total ?? 0;
+      const scored = res?.data?.scoredCount ?? 0;
+      setBulkScoreStatus(
+        total === 0 ? "All active applicants already scored." : `Scored ${scored}/${total} applicants.`,
+      );
+      onRefetchJob?.();
+    } catch (err) {
+      setBulkScoreStatus(err?.data?.error?.message || "Bulk AI scoring failed.");
+    }
+  };
 
   useEffect(() => {
     if (initialTab) {
@@ -165,8 +184,20 @@ export default function JobPipelineBoard({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {activeJob?.status !== "Archived" && (
+        <div className="flex flex-col items-end gap-1.5">
+          <div className="flex items-center gap-2.5">
+            <Button
+              variant="outline"
+              size="md"
+              onClick={handleBulkAiScore}
+              isLoading={isBulkScoring}
+              className="text-xs font-medium text-blue-700 border-blue-200 hover:bg-blue-50 cursor-pointer"
+              title="Score all unscored active applicants using AI"
+            >
+              {isBulkScoring ? "Scoring..." : "AI Score All"}
+            </Button>
+
+            {activeJob?.status !== "Archived" && (
             <Button
               variant="outline"
               size="md"
@@ -217,6 +248,10 @@ export default function JobPipelineBoard({
             <UserPlus className="w-3.5 h-3.5 mr-1" />
             Add candidate
           </Button>
+          </div>
+          {bulkScoreStatus && (
+            <span className="text-xs font-medium text-slate-600">{bulkScoreStatus}</span>
+          )}
         </div>
       </div>
 

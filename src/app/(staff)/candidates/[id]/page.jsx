@@ -21,6 +21,7 @@ import {
 } from "@/store/api/interviewsApi";
 import {
   useAddApplicationNoteMutation,
+  useGenerateInterviewQuestionsMutation,
   useGetCandidateByIdQuery,
   useMoveApplicationStageMutation,
   useRejectApplicationMutation,
@@ -90,6 +91,10 @@ export default function CandidateDetailPage() {
   const [moveStageMutation, { isLoading: isMovingStage }] = useMoveApplicationStageMutation();
   const [rejectMutation, { isLoading: isRejecting }] = useRejectApplicationMutation();
   const [scoreApplicationMutation, { isLoading: isScoring }] = useScoreApplicationMutation();
+  const [generateQuestionsMutation, { isLoading: isGeneratingQuestions }] =
+    useGenerateInterviewQuestionsMutation();
+  const [generatedQuestions, setGeneratedQuestions] = useState([]);
+  const [questionsError, setQuestionsError] = useState("");
   const [actionFeedback, setActionFeedback] = useState(null);
   const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
@@ -1090,6 +1095,65 @@ export default function CandidateDetailPage() {
                 <Plus className="w-3.5 h-3.5 mr-1" />
                 Schedule First Round
               </Button>
+            </Card>
+          )}
+
+          {/* AI Interview Questions Generator */}
+          {candidate.applicationId && (
+            <Card className="p-6 border border-slate-200/80 rounded-xl bg-white space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Suggested Interview Questions
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Tailored to {candidate.role || "this role"} and the candidate&apos;s resume
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  isLoading={isGeneratingQuestions}
+                  onClick={async () => {
+                    setQuestionsError("");
+                    try {
+                      const res = await generateQuestionsMutation({
+                        applicationId: candidate.applicationId,
+                        round: candidate.stage || "Technical",
+                      }).unwrap();
+                      setGeneratedQuestions(res?.questions || []);
+                    } catch (err) {
+                      setQuestionsError(
+                        err?.data?.error?.message || "Failed to generate interview questions.",
+                      );
+                    }
+                  }}
+                >
+                  {isGeneratingQuestions ? "Generating..." : "Generate Questions"}
+                </Button>
+              </div>
+
+              {questionsError && <p className="text-xs text-rose-600">{questionsError}</p>}
+
+              {generatedQuestions.length > 0 && (
+                <div className="space-y-2.5 text-xs">
+                  {generatedQuestions.map((q, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-blue-700">{q.focusArea}</span>
+                        <span className="font-mono text-[11px] text-slate-500 uppercase">
+                          {q.difficulty}
+                        </span>
+                      </div>
+                      <p className="font-semibold text-slate-900">{q.question}</p>
+                      <p className="text-slate-600">Look for: {q.expectedSignal}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </Card>
           )}
 

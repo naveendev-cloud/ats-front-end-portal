@@ -167,6 +167,36 @@ export const jobsApi = apiSlice.injectEndpoints({
       invalidatesTags: ["Candidates", "Jobs", "Applications"],
     }),
 
+    // 11d. Phase 2: Bulk AI Score all active applications for a job
+    scoreJobApplications: builder.mutation({
+      query: ({ jobId, includeScored = false }) => ({
+        url: `/api/v1/ai/jobs/${jobId}/score-all`,
+        method: "POST",
+        body: { includeScored },
+      }),
+      invalidatesTags: ["Candidates", "Jobs", "Applications"],
+    }),
+
+    // 11e. Phase 2: Generate tailored AI interview questions
+    generateInterviewQuestions: builder.mutation({
+      query: ({ applicationId, round }) => ({
+        url: `/api/v1/ai/applications/${applicationId}/interview-questions`,
+        method: "POST",
+        body: { round },
+      }),
+      transformResponse: (response) => response.data,
+    }),
+
+    // 11f. Phase 2: Generate AI Job Description draft
+    generateJobDescription: builder.mutation({
+      query: (body) => ({
+        url: "/api/v1/ai/generate-jd",
+        method: "POST",
+        body,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+
     // 12. Public Careers: Get Published Jobs
     getPublicJobs: builder.query({
       query: (params) => ({
@@ -223,6 +253,9 @@ export const {
   useGetCandidatesQuery,
   useDeleteCandidateMutation,
   useScoreApplicationMutation,
+  useScoreJobApplicationsMutation,
+  useGenerateInterviewQuestionsMutation,
+  useGenerateJobDescriptionMutation,
   useGetPublicJobsQuery,
   useGetPublicJobBySlugQuery,
   useApplyPublicJobMutation,
