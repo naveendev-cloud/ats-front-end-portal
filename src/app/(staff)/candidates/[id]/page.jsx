@@ -642,11 +642,22 @@ export default function CandidateDetailPage() {
                   {candidate.screeningAnswers.map((ans, idx) => (
                     <div
                       key={ans.id || idx}
-                      className="p-3 rounded-lg bg-slate-50 border border-slate-200/80"
+                      className={`p-3 rounded-lg border ${
+                        ans.isKnockoutTriggered
+                          ? "bg-amber-50 border-amber-200"
+                          : "bg-slate-50 border-slate-200/80"
+                      }`}
                     >
-                      <p className="text-slate-600 font-medium">
-                        {ans.question || ans.questionText || "Question"}
-                      </p>
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-slate-600 font-medium">
+                          {ans.question || ans.questionText || "Question"}
+                        </p>
+                        {ans.isKnockoutTriggered && (
+                          <span className="shrink-0 text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">
+                            Knockout flagged
+                          </span>
+                        )}
+                      </div>
                       <p className="font-bold text-slate-900 mt-1">{String(ans.answer ?? "—")}</p>
                     </div>
                   ))}

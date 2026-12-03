@@ -98,25 +98,17 @@ function JobsContent() {
   // Quick add candidate via live API
   const handleAddCandidate = async (candidateData) => {
     if (!activeJob?.id) return;
-    try {
-      await addCandidateMutation({
-        jobId: activeJob.id,
-        ...candidateData,
-      }).unwrap();
-    } catch (err) {
-      alert(err?.data?.error?.message || "Failed to add candidate to pipeline");
-    }
+    await addCandidateMutation({
+      jobId: activeJob.id,
+      ...candidateData,
+    }).unwrap();
   };
 
   // Archive job with explicit reason via live API
   const handleArchiveJob = async ({ id, reason }) => {
-    try {
-      await archiveJobMutation({ id, reason }).unwrap();
-      setJobToArchive(null);
-      refetchJobDetails();
-    } catch (err) {
-      alert(err?.data?.error?.message || "Failed to archive job");
-    }
+    await archiveJobMutation({ id, reason }).unwrap();
+    setJobToArchive(null);
+    refetchJobDetails();
   };
 
   if (!selectedJobId && isJobsLoading) {

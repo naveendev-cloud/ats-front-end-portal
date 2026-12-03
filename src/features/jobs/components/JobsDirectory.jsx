@@ -186,6 +186,12 @@ export default function JobsDirectory({
             <div
               key={job.id}
               onClick={() => onSelectJob(job.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelectJob(job.id);
+                }
+              }}
               className="group text-left rounded-xl border border-slate-200 bg-white p-5 hover:border-slate-300 hover:shadow-xs transition-[border-color,box-shadow] duration-150 cursor-pointer relative overflow-hidden"
             >
               <div className="flex items-start justify-between gap-3">

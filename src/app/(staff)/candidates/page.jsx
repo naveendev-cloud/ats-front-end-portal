@@ -8,7 +8,17 @@ import { ROLES } from "@/constants/permissions.constant";
 import CTCMaskView from "@/features/candidates/components/CTCMaskView";
 import { useDeleteCandidateMutation, useGetCandidatesQuery } from "@/store/api/jobsApi";
 import { selectCurrentRole, selectCurrentUser } from "@/store/slices/authSlice";
-import { ArrowRight, Download, Eye, Filter, Search, Trash2, UserCheck, Users, X } from "lucide-react";
+import {
+  ArrowRight,
+  Download,
+  Eye,
+  Filter,
+  Search,
+  Trash2,
+  UserCheck,
+  Users,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -17,6 +27,8 @@ import { useSelector } from "react-redux";
 export default function StaffCandidatesPage() {
   const [mounted, setMounted] = useState(false);
   const [selectedCandidate, setSelectedCandidate] = useState(null);
+  const [candidateToDelete, setCandidateToDelete] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
   const [search, setSearch] = useState("");
 
   useEffect(() => {
@@ -31,20 +43,25 @@ export default function StaffCandidatesPage() {
   const { data: candidates = [], isLoading } = useGetCandidatesQuery({
     search: search || undefined,
   });
-  const [deleteCandidate] = useDeleteCandidateMutation();
+  const [deleteCandidate, { isLoading: isDeleting }] = useDeleteCandidateMutation();
 
-  const handleDeleteCandidate = async (e, candidate) => {
+  const handleDeleteCandidate = (e, candidate) => {
     e.stopPropagation();
-    if (!window.confirm(`Delete candidate "${candidate.name}" and all their applications?`)) {
-      return;
-    }
+    setDeleteError("");
+    setCandidateToDelete(candidate);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!candidateToDelete) return;
+    setDeleteError("");
     try {
-      await deleteCandidate(candidate.id).unwrap();
-      if (selectedCandidate?.id === candidate.id) {
+      await deleteCandidate(candidateToDelete.id).unwrap();
+      if (selectedCandidate?.id === candidateToDelete.id) {
         setSelectedCandidate(null);
       }
+      setCandidateToDelete(null);
     } catch (err) {
-      alert(err?.data?.error?.message || "Failed to delete candidate");
+      setDeleteError(err?.data?.error?.message || "Failed to delete candidate");
     }
   };
 
@@ -52,9 +69,7 @@ export default function StaffCandidatesPage() {
     <div className="space-y-6 relative">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Candidates Directory
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Candidates Directory</h1>
           <p className="text-xs text-slate-500 mt-1">
             Global applicant directory with automated role-based CTC confidentiality enforcement.
           </p>
@@ -174,7 +189,9 @@ export default function StaffCandidatesPage() {
               <div className="p-5 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">{selectedCandidate.name}</h2>
-                  <p className="text-xs text-slate-500 font-medium">{selectedCandidate.recentJob}</p>
+                  <p className="text-xs text-slate-500 font-medium">
+                    {selectedCandidate.recentJob}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -193,25 +210,35 @@ export default function StaffCandidatesPage() {
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div>
                       <span className="text-slate-500 block">Email</span>
-                      <span className="font-semibold text-slate-900 font-mono">{selectedCandidate.email}</span>
+                      <span className="font-semibold text-slate-900 font-mono">
+                        {selectedCandidate.email}
+                      </span>
                     </div>
                     <div>
                       <span className="text-slate-500 block">Company</span>
-                      <span className="font-semibold text-slate-900">{selectedCandidate.currentCompany}</span>
+                      <span className="font-semibold text-slate-900">
+                        {selectedCandidate.currentCompany}
+                      </span>
                     </div>
                     <div>
                       <span className="text-slate-500 block">Experience</span>
-                      <span className="font-semibold text-slate-900 font-mono">{selectedCandidate.experience}</span>
+                      <span className="font-semibold text-slate-900 font-mono">
+                        {selectedCandidate.experience}
+                      </span>
                     </div>
                     <div>
                       <span className="text-slate-500 block">Current Stage</span>
-                      <span className="font-semibold text-slate-900">{selectedCandidate.recentStage}</span>
+                      <span className="font-semibold text-slate-900">
+                        {selectedCandidate.recentStage}
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2 shadow-2xs">
-                  <span className="text-xs font-bold text-slate-900 block">Compensation (Confidential)</span>
+                  <span className="text-xs font-bold text-slate-900 block">
+                    Compensation (Confidential)
+                  </span>
                   <CTCMaskView
                     currentCtc={selectedCandidate.currentCtc}
                     expectedCtc={selectedCandidate.expectedCtc}
@@ -227,6 +254,39 @@ export default function StaffCandidatesPage() {
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+
+      {mounted &&
+        candidateToDelete &&
+        createPortal(
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+            <div className="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4">
+              <h3 className="text-sm font-bold text-slate-900">Delete Candidate</h3>
+              <p className="text-xs text-slate-600">
+                Delete candidate &ldquo;{candidateToDelete.name}&rdquo; and all their applications?
+              </p>
+              {deleteError && <p className="text-xs text-rose-600 font-medium">{deleteError}</p>}
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCandidateToDelete(null)}
+                  disabled={isDeleting}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={handleConfirmDelete}
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? "Deleting..." : "Delete"}
+                </Button>
               </div>
             </div>
           </div>,

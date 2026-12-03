@@ -42,6 +42,7 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
   const [noteText, setNoteText] = useState("");
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
+  const [actionError, setActionError] = useState("");
 
   const token = useSelector(
     (state) =>
@@ -119,6 +120,7 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
 
   const handleSaveNote = async () => {
     if (!noteText.trim() || !applicationId) return;
+    setActionError("");
     try {
       await addNoteMutation({
         applicationId,
@@ -127,12 +129,13 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
       }).unwrap();
       setNoteText("");
     } catch (err) {
-      alert(err?.data?.error?.message || "Failed to save note");
+      setActionError(err?.data?.error?.message || "Failed to save note");
     }
   };
 
   const handleAdvanceStage = async () => {
     if (!applicationId) return;
+    setActionError("");
 
     let targetStageId = null;
     if (stages.length > 0) {
@@ -149,7 +152,7 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
     }
 
     if (!targetStageId) {
-      alert("Candidate is already at the final Offer stage.");
+      setActionError("Candidate is already at the final Offer stage.");
       return;
     }
 
@@ -161,12 +164,13 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
       }).unwrap();
       onClose();
     } catch (err) {
-      alert(err?.data?.error?.message || "Failed to advance stage");
+      setActionError(err?.data?.error?.message || "Failed to advance stage");
     }
   };
 
   const handleReject = async () => {
     if (!applicationId) return;
+    setActionError("");
     try {
       await rejectMutation({
         applicationId,
@@ -174,7 +178,7 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
       }).unwrap();
       onClose();
     } catch (err) {
-      alert(err?.data?.error?.message || "Failed to reject candidate");
+      setActionError(err?.data?.error?.message || "Failed to reject candidate");
     }
   };
 
@@ -289,6 +293,7 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
               Advance Stage
             </Button>
           </div>
+          {actionError && <p className="mt-2 text-xs text-rose-600 font-medium">{actionError}</p>}
         </div>
 
         {/* Navigation Tabs */}
@@ -428,11 +433,22 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
                     {displayCandidate.screeningAnswers.map((ans, idx) => (
                       <div
                         key={ans.id || idx}
-                        className="p-2.5 rounded-lg bg-slate-50 border border-slate-200"
+                        className={`p-2.5 rounded-lg border ${
+                          ans.isKnockoutTriggered
+                            ? "bg-amber-50 border-amber-200"
+                            : "bg-slate-50 border-slate-200"
+                        }`}
                       >
-                        <p className="font-medium text-slate-600">
-                          {ans.question || ans.questionText || "Question"}
-                        </p>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-medium text-slate-600">
+                            {ans.question || ans.questionText || "Question"}
+                          </p>
+                          {ans.isKnockoutTriggered && (
+                            <span className="shrink-0 text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">
+                              Knockout flagged
+                            </span>
+                          )}
+                        </div>
                         <p className="font-bold text-slate-900 mt-1">{String(ans.answer ?? "—")}</p>
                       </div>
                     ))}

@@ -1,41 +1,15 @@
 "use client";
 
-import Button from "@/components/ui/Button";
-import { ROLE_DISPLAY } from "@/constants/permissions.constant";
 import { ROUTES } from "@/constants/routes.constant";
-import { useSignOutMutation } from "@/store/api/authApi";
-import { logout, selectCurrentRole, selectCurrentUser } from "@/store/slices/authSlice";
 import { toggleMobileSidebar } from "@/store/slices/uiSlice";
-import { ChevronRight, Eye, EyeOff, LogOut, Menu, ShieldCheck } from "lucide-react";
+import { ChevronRight, Menu } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useDispatch, useSelector } from "react-redux";
+import { usePathname } from "next/navigation";
+import { useDispatch } from "react-redux";
 
 export default function AppHeader() {
-  const router = useRouter();
   const pathname = usePathname();
   const dispatch = useDispatch();
-  const user = useSelector(selectCurrentUser);
-  const currentRole = useSelector(selectCurrentRole) || user?.role || "interviewer";
-  const [triggerSignOut, { isLoading }] = useSignOutMutation();
-
-  const isHROrAdmin = currentRole === "admin" || currentRole === "HR";
-
-  const roleInfo = ROLE_DISPLAY[currentRole] || {
-    label: currentRole || "Staff",
-    badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
-  };
-
-  const handleLogout = async () => {
-    try {
-      await triggerSignOut().unwrap();
-    } catch {
-      // ignore
-    } finally {
-      dispatch(logout());
-      router.push(ROUTES.LOGIN);
-    }
-  };
 
   // Determine breadcrumb page title from pathname
   const getPageTitle = () => {
