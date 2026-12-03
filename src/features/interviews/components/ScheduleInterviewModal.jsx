@@ -173,13 +173,13 @@ function ScheduleInterviewModalContent({ onClose, candidate, onSuccess }) {
                   value={effectiveSelectedCandidateId}
                   onChange={(val) => setSelectedCandidateId(val)}
                   placeholder="Select candidate"
-                  searchPlaceholder="Search by name, email, job, candidate ID, or app ID..."
+                  searchPlaceholder="Search by name, email, job, or candidate ID..."
                   options={candidates.map((cand) => ({
                     value: cand.id,
                     label: `${cand.name} — ${cand.recentJob || "General Applicant"}`,
                     sublabel: cand.email,
-                    badge: cand.applicationId || cand.id,
-                    searchText: `${cand.id} ${cand.applicationId || ""}`,
+                    badge: cand.id,
+                    searchText: cand.id,
                   }))}
                 />
               )}

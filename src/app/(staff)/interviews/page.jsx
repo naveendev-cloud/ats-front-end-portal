@@ -142,7 +142,6 @@ export default function StaffInterviewsPage() {
                         {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
                       </Badge>
                       <CopyIdBadge id={item.id} label="Int" />
-                      {item.applicationId && <CopyIdBadge id={item.applicationId} label="App" />}
                       {item.feedbackCount > 0 && (
                         <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1 font-mono tabular-nums">
                           <CheckCircle2 className="w-3.5 h-3.5" />

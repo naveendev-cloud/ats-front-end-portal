@@ -1,7 +1,6 @@
 "use client";
 
 import Button from "@/components/ui/Button";
-import CopyIdBadge from "@/components/ui/CopyIdBadge";
 import { DEFAULT_DEPARTMENT, DEFAULT_JOB_TITLE } from "@/constants/pipeline.constant";
 import CandidateDetailDrawer from "@/features/jobs/components/CandidateDetailDrawer";
 import JobDetailsView from "@/features/jobs/components/JobDetailsView";
@@ -417,10 +416,6 @@ export default function JobPipelineBoard({
                             >
                               <MoreHorizontal className="w-3.5 h-3.5" />
                             </button>
-                          </div>
-
-                          <div className="mt-1">
-                            <CopyIdBadge id={card.id} label="App" />
                           </div>
 
                           <p className="text-xs text-slate-600 mt-1 font-medium">{cardMeta}</p>

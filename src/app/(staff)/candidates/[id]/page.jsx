@@ -280,7 +280,6 @@ export default function CandidateDetailPage() {
                 {candidate.role || DEFAULT_JOB_TITLE}
               </span>
               <CopyIdBadge id={candidate.id} label="Cand" />
-              {candidate.applicationId && <CopyIdBadge id={candidate.applicationId} label="App" />}
               <span>&bull;</span>
               <span>{candidate.experience || "4 yrs"}</span>
               <span>&bull;</span>

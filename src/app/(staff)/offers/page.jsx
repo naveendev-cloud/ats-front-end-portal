@@ -224,6 +224,44 @@ function OffersContent() {
         </div>
       )}
 
+      {/* Summary KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="p-4 border border-slate-200 bg-white rounded-xl shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Total Offers
+          </p>
+          <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1">{offers.length}</p>
+        </Card>
+        <Card className="p-4 border border-slate-200 bg-white rounded-xl shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Sent / Pending
+          </p>
+          <p className="text-2xl font-bold text-amber-700 tabular-nums mt-1">
+            {offers.filter((o) => o.status === "sent").length}
+          </p>
+        </Card>
+        <Card className="p-4 border border-slate-200 bg-white rounded-xl shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Accepted
+          </p>
+          <p className="text-2xl font-bold text-emerald-700 tabular-nums mt-1">
+            {offers.filter((o) => o.status === "accepted").length}
+          </p>
+        </Card>
+        <Card className="p-4 border border-slate-200 bg-white rounded-xl shadow-xs">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Acceptance Rate
+          </p>
+          <p className="text-2xl font-bold text-blue-700 tabular-nums mt-1">
+            {offers.length > 0
+              ? `${Math.round(
+                  (offers.filter((o) => o.status === "accepted").length / offers.length) * 100,
+                )}%`
+              : "0%"}
+          </p>
+        </Card>
+      </div>
+
       {/* Filters & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-fit">
@@ -232,7 +270,7 @@ function OffersContent() {
               key={tab}
               type="button"
               onClick={() => setStatusFilter(tab)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 statusFilter === tab
                   ? "bg-white text-slate-900 shadow-xs"
                   : "text-slate-600 hover:text-slate-900"
@@ -271,39 +309,44 @@ function OffersContent() {
             return (
               <Card
                 key={offer.id}
-                className="p-5 border border-slate-200 bg-white rounded-xl shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+                className="p-5 border border-slate-200 hover:border-slate-300 transition-colors bg-white rounded-xl shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
               >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-bold text-slate-900">
-                      {offer.candidate?.name || "Candidate"}
-                    </h3>
-                    <Badge variant={statusCfg.variant}>{statusCfg.label}</Badge>
-                    {offer.job?.title && (
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                        {offer.job.title}
-                      </span>
-                    )}
-                    <CopyIdBadge id={offer.id} label="Offer" />
-                    {offer.applicationId && <CopyIdBadge id={offer.applicationId} label="App" />}
-                    <CopyIdBadge id={offer.id} label="Offer" />
-                    {offer.applicationId && <CopyIdBadge id={offer.applicationId} label="App" />}
+                <div className="space-y-2.5 flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-bold text-slate-900">
+                        {offer.candidate?.name || "Candidate"}
+                      </h3>
+                      <Badge variant={statusCfg.variant}>{statusCfg.label}</Badge>
+                      {offer.job?.title && (
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                          {offer.job.title}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <CopyIdBadge id={offer.id} label="Offer" />
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                    <span className="inline-flex items-center gap-1">
-                      <BadgeIndianRupee className="w-3.5 h-3.5 text-slate-400" />
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg px-3 py-2">
+                    <span className="inline-flex items-center gap-1.5">
+                      <BadgeIndianRupee className="w-3.5 h-3.5 text-slate-500" />
                       Offered CTC:{" "}
-                      <strong className="text-slate-900 font-mono">
+                      <strong className="text-slate-900 font-mono tabular-nums">
                         {formatCurrency(offer.offeredCtc)}
                       </strong>
                     </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-slate-500" />
                       Joining:{" "}
-                      <strong className="text-slate-900">{formatDate(offer.joiningDate)}</strong>
+                      <strong className="text-slate-900 tabular-nums">
+                        {formatDate(offer.joiningDate)}
+                      </strong>
                     </span>
-                    {offer.candidate?.email && <span>{offer.candidate.email}</span>}
+                    {offer.candidate?.email && (
+                      <span className="text-slate-500">{offer.candidate.email}</span>
+                    )}
                   </div>
 
                   {offer.notes && <p className="text-xs text-slate-600 pt-1">{offer.notes}</p>}
@@ -433,12 +476,11 @@ function OffersContent() {
                     value={form.applicationId}
                     onChange={(val) => setForm({ ...form, applicationId: val })}
                     placeholder="Select candidate application"
-                    searchPlaceholder="Search by candidate name, email, job, or app ID..."
+                    searchPlaceholder="Search by candidate name, email, or job..."
                     options={applicationOptions.map((opt) => ({
                       value: opt.applicationId,
                       label: opt.label,
                       sublabel: opt.email,
-                      badge: opt.applicationId,
                     }))}
                   />
                 </div>

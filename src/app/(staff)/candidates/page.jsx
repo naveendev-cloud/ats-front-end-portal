@@ -134,9 +134,6 @@ export default function StaffCandidatesPage() {
                       </div>
                       <div className="mt-1 flex flex-wrap gap-1.5 font-normal">
                         <CopyIdBadge id={candidate.id} label="ID" />
-                        {candidate.applicationId && (
-                          <CopyIdBadge id={candidate.applicationId} label="App" />
-                        )}
                       </div>
                     </td>
                     <td className="p-3.5 font-medium text-slate-700">{candidate.recentJob}</td>
