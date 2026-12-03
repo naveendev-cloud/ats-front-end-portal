@@ -65,6 +65,8 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
   const [addNoteMutation, { isLoading: isAddingNote }] = useAddApplicationNoteMutation();
   const [moveStageMutation, { isLoading: isMovingStage }] = useMoveApplicationStageMutation();
   const [rejectMutation, { isLoading: isRejecting }] = useRejectApplicationMutation();
+  const [showRejectConfirm, setShowRejectConfirm] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState("");
 
   const previewCandidateId = dbCandidate?.id || candidateLookupId;
   const {
@@ -174,8 +176,10 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
     try {
       await rejectMutation({
         applicationId,
-        reason: "Candidate does not meet stage requirements",
+        reason: rejectionReason.trim() || "Candidate does not meet stage requirements",
       }).unwrap();
+      setShowRejectConfirm(false);
+      setRejectionReason("");
       onClose();
     } catch (err) {
       setActionError(err?.data?.error?.message || "Failed to reject candidate");
@@ -256,8 +260,8 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
             <Button
               variant="outline"
               size="sm"
-              onClick={handleReject}
-              isLoading={isRejecting}
+              onClick={() => setShowRejectConfirm((prev) => !prev)}
+              disabled={isRejecting}
               className="text-xs text-rose-600 hover:bg-rose-50 hover:border-rose-200"
             >
               Reject
@@ -297,6 +301,42 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
         </div>
 
         {/* Navigation Tabs */}
+        {showRejectConfirm && (
+          <div className="px-5 py-3 border-b border-rose-200 bg-rose-50/70 space-y-2">
+            <p className="text-xs font-semibold text-rose-900">
+              Confirm rejection for {displayCandidate.name}
+            </p>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                placeholder="Optional rejection reason..."
+                className="flex-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setShowRejectConfirm(false);
+                  setRejectionReason("");
+                }}
+                disabled={isRejecting}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleReject}
+                isLoading={isRejecting}
+                className="bg-rose-600 hover:bg-rose-700 text-white"
+              >
+                Confirm Reject
+              </Button>
+            </div>
+          </div>
+        )}
         <div className="flex items-center gap-6 px-5 border-b border-slate-200 bg-white text-xs">
           <button
             type="button"

@@ -61,6 +61,7 @@ function OffersContent() {
   const [editingOffer, setEditingOffer] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [handledParam, setHandledParam] = useState(false);
+  const [pendingStatusAction, setPendingStatusAction] = useState(null);
 
   const [form, setForm] = useState({
     applicationId: "",
@@ -286,9 +287,7 @@ function OffersContent() {
                     <CopyIdBadge id={offer.id} label="Offer" />
                     {offer.applicationId && <CopyIdBadge id={offer.applicationId} label="App" />}
                     <CopyIdBadge id={offer.id} label="Offer" />
-                    {offer.applicationId && (
-                      <CopyIdBadge id={offer.applicationId} label="App" />
-                    )}
+                    {offer.applicationId && <CopyIdBadge id={offer.applicationId} label="App" />}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
@@ -335,7 +334,13 @@ function OffersContent() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleStatusChange(offer.id, "declined")}
+                        onClick={() =>
+                          setPendingStatusAction({
+                            id: offer.id,
+                            status: "declined",
+                            candidateName: offer.candidate?.name || "this candidate",
+                          })
+                        }
                       >
                         <XCircle className="w-3.5 h-3.5 mr-1 text-rose-500" />
                         Declined
@@ -343,7 +348,13 @@ function OffersContent() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleStatusChange(offer.id, "withdrawn")}
+                        onClick={() =>
+                          setPendingStatusAction({
+                            id: offer.id,
+                            status: "withdrawn",
+                            candidateName: offer.candidate?.name || "this candidate",
+                          })
+                        }
                       >
                         Withdraw
                       </Button>
@@ -358,6 +369,39 @@ function OffersContent() {
               </Card>
             );
           })}
+        </div>
+      )}
+
+      {/* Confirm Offer Status Modal */}
+      {pendingStatusAction && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <Card className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xl">
+            <h2 className="text-base font-bold text-slate-900">
+              Mark offer as {pendingStatusAction.status}?
+            </h2>
+            <p className="text-xs text-slate-600">
+              Are you sure you want to mark the offer for{" "}
+              <strong className="text-slate-900">{pendingStatusAction.candidateName}</strong> as{" "}
+              <strong className="text-slate-900">{pendingStatusAction.status}</strong>?
+            </p>
+            <div className="flex justify-end gap-2 pt-1">
+              <Button variant="outline" size="sm" onClick={() => setPendingStatusAction(null)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                className="bg-rose-600 hover:bg-rose-700 text-white"
+                onClick={async () => {
+                  const action = pendingStatusAction;
+                  setPendingStatusAction(null);
+                  await handleStatusChange(action.id, action.status);
+                }}
+              >
+                Confirm
+              </Button>
+            </div>
+          </Card>
         </div>
       )}
 

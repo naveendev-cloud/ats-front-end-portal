@@ -99,6 +99,8 @@ export default function CandidateDetailPage() {
   const [actionFeedback, setActionFeedback] = useState(null);
   const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [pendingStageTarget, setPendingStageTarget] = useState(null);
+  const [stageMoveNote, setStageMoveNote] = useState("");
   const currentRole = useSelector(selectCurrentRole) || ROLES.INTERVIEWER;
   const canRunAiScore = currentRole === ROLES.ADMIN || currentRole === ROLES.HR;
 
@@ -169,14 +171,16 @@ export default function CandidateDetailPage() {
     }
   };
 
-  const handleMoveStage = async (targetStageId) => {
+  const handleMoveStage = async (targetStageId, customNotes) => {
     if (!candidate?.applicationId) return;
     try {
       await moveStageMutation({
         applicationId: candidate.applicationId,
         toStageId: targetStageId,
-        notes: "Stage advanced from Candidate Profile page",
+        notes: customNotes?.trim() || "Stage advanced from Candidate Profile page",
       }).unwrap();
+      setPendingStageTarget(null);
+      setStageMoveNote("");
     } catch (err) {
       setActionFeedback({
         type: "error",
@@ -346,13 +350,22 @@ export default function CandidateDetailPage() {
               <button
                 type="button"
                 key={st.id}
-                onClick={() => handleMoveStage(st.id)}
-                className={`flex-1 min-w-[120px] p-2.5 rounded-lg border text-center transition-all cursor-pointer ${
+                disabled={isCurrent || isMovingStage}
+                onClick={() => {
+                  setStageMoveNote("");
+                  setPendingStageTarget({
+                    id: st.id,
+                    label: st.label,
+                    isBackward: idx < currentStageIndex,
+                    isSkip: idx > currentStageIndex + 1,
+                  });
+                }}
+                className={`flex-1 min-w-[120px] p-2.5 rounded-lg border text-center transition-colors ${
                   isCurrent
-                    ? "border-blue-600 bg-blue-50 text-blue-700 font-bold shadow-xs"
+                    ? "border-blue-600 bg-blue-50 text-blue-700 font-bold shadow-xs cursor-default"
                     : isCompleted
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-800 font-semibold"
-                      : "border-slate-200 bg-slate-50 text-slate-400 hover:border-slate-300 font-medium"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800 font-semibold hover:border-emerald-300 cursor-pointer"
+                      : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 font-medium cursor-pointer"
                 }`}
               >
                 <div className="flex items-center justify-center gap-1.5 text-xs">
@@ -1375,6 +1388,48 @@ export default function CandidateDetailPage() {
         candidateName={candidate?.name}
         resumeUrl={candidate?.resumeUrl}
       />
+
+      {pendingStageTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xl">
+            <h3 className="text-base font-bold text-slate-900">
+              Move candidate to {pendingStageTarget.label}?
+            </h3>
+            <p className="text-xs text-slate-600">
+              {pendingStageTarget.isBackward
+                ? "This will move the candidate backward to an earlier stage and log an entry in stage history."
+                : pendingStageTarget.isSkip
+                  ? "This will skip intermediate stages and log an entry in stage history."
+                  : "This will update the candidate's current pipeline stage."}
+            </p>
+            <textarea
+              rows={2}
+              value={stageMoveNote}
+              onChange={(e) => setStageMoveNote(e.target.value)}
+              placeholder="Optional note for stage history..."
+              className="w-full rounded-lg border border-slate-200 p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+            />
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPendingStageTarget(null)}
+                disabled={isMovingStage}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => handleMoveStage(pendingStageTarget.id, stageMoveNote)}
+                disabled={isMovingStage}
+              >
+                {isMovingStage ? "Moving..." : "Confirm Move"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Reject Confirmation Modal */}
       {isRejectModalOpen && (
