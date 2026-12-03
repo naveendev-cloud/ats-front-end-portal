@@ -4,6 +4,7 @@ import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { DEFAULT_JOB_TITLE, STAGE_TRANSITION_MAP } from "@/constants/pipeline.constant";
 import { ROUTES } from "@/constants/routes.constant";
+import CTCMaskView from "@/features/candidates/components/CTCMaskView";
 import ResumeViewerModal from "@/features/candidates/components/ResumeViewerModal";
 import ScheduleInterviewModal from "@/features/interviews/components/ScheduleInterviewModal";
 import {
@@ -12,6 +13,7 @@ import {
   useMoveApplicationStageMutation,
   useRejectApplicationMutation,
 } from "@/store/api/jobsApi";
+import { downloadResumeFile, useResumePreviewUrl } from "@/utils/resumeBlob";
 import {
   BadgeIndianRupee,
   Calendar,
@@ -63,6 +65,17 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
   const [moveStageMutation, { isLoading: isMovingStage }] = useMoveApplicationStageMutation();
   const [rejectMutation, { isLoading: isRejecting }] = useRejectApplicationMutation();
 
+  const previewCandidateId = dbCandidate?.id || candidateLookupId;
+  const {
+    previewUrl: resumePreviewUrl,
+    isLoading: isResumePreviewLoading,
+    error: resumePreviewError,
+  } = useResumePreviewUrl(
+    previewCandidateId,
+    Boolean(isOpen && activeTab === "resume" && previewCandidateId),
+    token,
+  );
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -87,10 +100,10 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
   };
 
   const handleDownloadResume = () => {
-    const downloadUrl = `/api/v1/candidates/${
-      displayCandidate?.id || candidateLookupId
-    }/resume?download=true${token ? `&token=${encodeURIComponent(token)}` : ""}`;
-    window.open(downloadUrl, "_blank");
+    const targetId = displayCandidate?.id || candidateLookupId;
+    if (targetId) {
+      void downloadResumeFile(targetId, displayCandidate?.name, token);
+    }
   };
 
   const initials = displayCandidate.name
@@ -389,28 +402,10 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <span className="text-slate-500 block text-xs">Current CTC</span>
-                    <span className="font-bold text-slate-900 font-mono tabular-nums">
-                      {displayCandidate.currentCtc !== null && displayCandidate.currentCtc !== undefined && displayCandidate.currentCtc !== ""
-                        ? typeof displayCandidate.currentCtc === "number"
-                          ? `₹${Number((displayCandidate.currentCtc >= 1000 ? displayCandidate.currentCtc / 100000 : displayCandidate.currentCtc).toFixed(2))} LPA`
-                          : displayCandidate.currentCtc
-                        : "Masked (HR Only)"}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-500 block text-xs">Expected CTC</span>
-                    <span className="font-bold text-blue-600 font-mono tabular-nums">
-                      {displayCandidate.expectedCtc !== null && displayCandidate.expectedCtc !== undefined && displayCandidate.expectedCtc !== ""
-                        ? typeof displayCandidate.expectedCtc === "number"
-                          ? `₹${Number((displayCandidate.expectedCtc >= 1000 ? displayCandidate.expectedCtc / 100000 : displayCandidate.expectedCtc).toFixed(2))} LPA`
-                          : displayCandidate.expectedCtc
-                        : "Masked (HR Only)"}
-                    </span>
-                  </div>
-                </div>
+                <CTCMaskView
+                  currentCtc={displayCandidate.currentCtc}
+                  expectedCtc={displayCandidate.expectedCtc}
+                />
               </div>
 
               {/* Screening & Knockout Answers */}
@@ -419,25 +414,34 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
                   <span className="text-xs font-bold text-slate-900">
                     Screening &amp; knockout answers
                   </span>
-                  <span className="text-xs text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60 font-mono tabular-nums">
-                    Passed (2/2)
-                  </span>
+                  {Array.isArray(displayCandidate.screeningAnswers) &&
+                    displayCandidate.screeningAnswers.length > 0 && (
+                      <span className="text-xs text-slate-700 font-semibold bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200 font-mono tabular-nums">
+                        {displayCandidate.screeningAnswers.length} answered
+                      </span>
+                    )}
                 </div>
 
-                <div className="space-y-2 text-xs">
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                    <p className="font-medium text-slate-600">Notice period &le; 30 days?</p>
-                    <p className="font-bold text-slate-900 mt-1">Yes</p>
+                {Array.isArray(displayCandidate.screeningAnswers) &&
+                displayCandidate.screeningAnswers.length > 0 ? (
+                  <div className="space-y-2 text-xs">
+                    {displayCandidate.screeningAnswers.map((ans, idx) => (
+                      <div
+                        key={ans.id || idx}
+                        className="p-2.5 rounded-lg bg-slate-50 border border-slate-200"
+                      >
+                        <p className="font-medium text-slate-600">
+                          {ans.question || ans.questionText || "Question"}
+                        </p>
+                        <p className="font-bold text-slate-900 mt-1">{String(ans.answer ?? "—")}</p>
+                      </div>
+                    ))}
                   </div>
-                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                    <p className="font-medium text-slate-600">
-                      3+ years production experience with required tech stack?
-                    </p>
-                    <p className="font-bold text-slate-900 mt-1">
-                      Yes ({displayCandidate.experience || "4 yrs"})
-                    </p>
-                  </div>
-                </div>
+                ) : (
+                  <p className="text-xs text-slate-500">
+                    No screening answers recorded for this application.
+                  </p>
+                )}
               </div>
             </div>
           )}
@@ -454,7 +458,9 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
                     <p className="text-xs font-bold text-slate-900 font-mono">
                       {displayCandidate.name.replace(/\s+/g, "_")}_Resume.pdf
                     </p>
-                    <span className="text-[11px] text-slate-400 font-medium">PDF Document &bull; S3 Signed</span>
+                    <span className="text-[11px] text-slate-400 font-medium">
+                      PDF Document &bull; S3 Signed
+                    </span>
                   </div>
                 </div>
 
@@ -482,13 +488,21 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
 
               {/* S3 Secure Preview Window */}
               <div className="rounded-xl border border-slate-200 bg-slate-50 h-80 overflow-hidden relative shadow-2xs">
-                <iframe
-                  src={`/api/v1/candidates/${displayCandidate?.id || candidateLookupId}/resume${
-                    token ? `?token=${encodeURIComponent(token)}` : ""
-                  }`}
-                  title={`${displayCandidate?.name} Resume`}
-                  className="w-full h-full bg-white"
-                />
+                {isResumePreviewLoading ? (
+                  <div className="flex items-center justify-center h-full text-xs text-slate-500">
+                    Loading resume preview...
+                  </div>
+                ) : resumePreviewError ? (
+                  <div className="flex items-center justify-center h-full text-xs text-rose-600">
+                    {resumePreviewError}
+                  </div>
+                ) : resumePreviewUrl ? (
+                  <iframe
+                    src={resumePreviewUrl}
+                    title={`${displayCandidate?.name} Resume`}
+                    className="w-full h-full bg-white"
+                  />
+                ) : null}
               </div>
             </div>
           )}
@@ -497,9 +511,7 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
           {activeTab === "notes" && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-slate-900">
-                  Add private note
-                </label>
+                <label className="block text-xs font-bold text-slate-900">Add private note</label>
                 <textarea
                   rows={3}
                   value={noteText}
@@ -557,7 +569,9 @@ export default function CandidateDetailDrawer({ candidate, stages = [], isOpen, 
                     <div key={act.id} className="relative pl-4 text-xs space-y-0.5">
                       <div className="absolute -left-[21px] top-1 w-2.5 h-2.5 rounded-full bg-blue-600 ring-4 ring-white" />
                       <p className="font-semibold text-slate-900">{act.title}</p>
-                      <p className="text-xs text-slate-400 font-mono tabular-nums">{act.timestamp}</p>
+                      <p className="text-xs text-slate-400 font-mono tabular-nums">
+                        {act.timestamp}
+                      </p>
                     </div>
                   ))
                 ) : (

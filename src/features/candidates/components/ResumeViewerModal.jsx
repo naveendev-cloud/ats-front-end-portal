@@ -1,8 +1,9 @@
 "use client";
 
 import Button from "@/components/ui/Button";
+import { downloadResumeFile, openResumeInNewTab, useResumePreviewUrl } from "@/utils/resumeBlob";
 import { Download, ExternalLink, FileText, Maximize2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useSelector } from "react-redux";
 
 export default function ResumeViewerModal({
@@ -18,7 +19,20 @@ export default function ResumeViewerModal({
       (typeof window !== "undefined" ? localStorage.getItem("ats_auth_token") : ""),
   );
 
-  const [isLoading, setIsLoading] = useState(true);
+  const isDocx =
+    resumeUrl?.toLowerCase().endsWith(".docx") || resumeUrl?.toLowerCase().endsWith(".doc");
+
+  const {
+    previewUrl,
+    isLoading,
+    error: previewError,
+  } = useResumePreviewUrl(candidateId, Boolean(isOpen && candidateId && !isDocx), token);
+
+  const { previewUrl, isLoading, error: previewError } = useResumePreviewUrl(
+    candidateId,
+    Boolean(isOpen && candidateId && !isDocx),
+    token,
+  );
 
   // Close on Escape key
   useEffect(() => {
@@ -33,32 +47,16 @@ export default function ResumeViewerModal({
 
   if (!isOpen) return null;
 
-  // Compute endpoints
-  const streamEndpoint = candidateId ? `/api/v1/candidates/${candidateId}/resume` : resumeUrl;
-
-  const previewSrc = token
-    ? `${streamEndpoint}?token=${encodeURIComponent(token)}`
-    : streamEndpoint;
-
-  const downloadSrc = token
-    ? `${streamEndpoint}?download=1&token=${encodeURIComponent(token)}`
-    : `${streamEndpoint}?download=1`;
-
-  const fileName = `${candidateName.replace(/\s+/g, "_")}_Resume.pdf`;
-  const isDocx =
-    resumeUrl?.toLowerCase().endsWith(".docx") || resumeUrl?.toLowerCase().endsWith(".doc");
-
   const handleDownload = () => {
-    const link = document.createElement("a");
-    link.href = downloadSrc;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    if (candidateId) {
+      void downloadResumeFile(candidateId, candidateName, token);
+    }
   };
 
   const handleOpenNewTab = () => {
-    window.open(previewSrc, "_blank", "noopener,noreferrer");
+    if (candidateId) {
+      void openResumeInNewTab(candidateId, token);
+    }
   };
 
   return (
@@ -139,12 +137,17 @@ export default function ResumeViewerModal({
                   </div>
                 </div>
               )}
-              <iframe
-                src={previewSrc}
-                title={`${candidateName} Resume`}
-                onLoad={() => setIsLoading(false)}
-                className="w-full h-full min-h-[580px] rounded-xl border border-slate-200/80 bg-white shadow-2xs"
-              />
+              {previewError ? (
+                <div className="flex items-center justify-center h-full min-h-[580px] text-sm text-rose-600">
+                  {previewError}
+                </div>
+              ) : previewUrl ? (
+                <iframe
+                  src={previewUrl}
+                  title={`${candidateName} Resume`}
+                  className="w-full h-full min-h-[580px] rounded-xl border border-slate-200/80 bg-white shadow-2xs"
+                />
+              ) : null}
             </>
           )}
         </div>

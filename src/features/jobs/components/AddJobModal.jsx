@@ -3,6 +3,7 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import { useGetRequisitionsQuery } from "@/store/api/requisitionsApi";
 import {
   AlertCircle,
   Briefcase,
@@ -16,7 +17,6 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useGetRequisitionsQuery } from "@/store/api/requisitionsApi";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -50,6 +50,8 @@ const HIRING_MANAGERS = [
 export default function AddJobModal({ isOpen, onClose, onAddJob, initialRequisitionId = "" }) {
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState("basic"); // basic | compensation | description | screening
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const { data: approvedRequisitions = [] } = useGetRequisitionsQuery(
     { status: "approved" },
     { skip: !isOpen },
@@ -182,30 +184,31 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, initialRequisit
   };
 
   // Submit Handler
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.title.trim()) {
       setActiveTab("basic");
+      setSubmitError("Job title is required.");
       return;
     }
 
+    setSubmitError("");
+    setIsSubmitting(true);
+
     const newJob = {
-      id: `job-${Date.now()}`,
       requisitionId: form.requisitionId || undefined,
       title: form.title.trim(),
-      slug: form.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       category: form.category,
       workplaceType: form.workplaceType,
       location:
         form.workplaceType === "Remote" ? "Remote" : `${form.location} (${form.workplaceType})`,
-      type: form.type,
+      employmentType: form.type,
       openings: Number.parseInt(form.openings, 10) || 1,
-      activeCandidates: 0,
       status: form.status,
-      experience: `${form.minExp}-${form.maxExp} years`,
       minExp: Number.parseInt(form.minExp, 10) || 0,
       maxExp: Number.parseInt(form.maxExp, 10) || 0,
-      salaryBand: `₹${form.salaryMinLpa} - ₹${form.salaryMaxLpa} LPA`,
+      salaryMinLpa: form.salaryMinLpa,
+      salaryMaxLpa: form.salaryMaxLpa,
       hiringManager: form.hiringManager,
       mustHaveSkills: form.mustHaveSkills,
       goodToHaveSkills: form.goodToHaveSkills,
@@ -213,12 +216,18 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, initialRequisit
         form.description ||
         `We are hiring a ${form.title} to join our ${form.category} team. You will collaborate on core product features and architecture.`,
       screeningQuestions: form.screeningQuestions,
-      posted: "Just now",
-      pipelineCounts: { applied: 0, screening: 0, tech: 0, hr: 0, offer: 0 },
     };
 
-    onAddJob(newJob);
-    onClose();
+    try {
+      await onAddJob(newJob);
+      onClose();
+    } catch (err) {
+      setSubmitError(
+        err?.data?.error?.message || err?.message || "Failed to create job requisition",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return createPortal(
@@ -785,12 +794,26 @@ export default function AddJobModal({ isOpen, onClose, onAddJob, initialRequisit
               </select>
             </div>
 
+            {submitError && <p className="text-xs text-rose-600 font-medium">{submitError}</p>}
+
             <div className="flex items-center gap-2 justify-end">
-              <Button type="button" variant="outline" size="md" onClick={onClose}>
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" size="md" className="font-semibold shadow-xs">
-                Create Job Requisition
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                disabled={isSubmitting}
+                className="font-semibold shadow-xs"
+              >
+                {isSubmitting ? "Creating..." : "Create Job Requisition"}
               </Button>
             </div>
           </div>

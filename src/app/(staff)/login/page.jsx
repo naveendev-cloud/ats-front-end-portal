@@ -47,33 +47,43 @@ function GoogleIcon({ className = "w-4 h-4" }) {
   );
 }
 
-// Quick-fill credentials for team testing and role demonstration
-const DEMO_ACCOUNTS = [
-  {
-    role: ROLES.ADMIN,
-    label: "Admin Lead",
-    email: "admin@suffescom.com",
-    password: "Password@12345",
-    accessHint: "Full access (Dashboard, Jobs, Candidates, Interviews, Staff & Roles)",
-    badgeClass: "bg-purple-50 text-purple-700 border-purple-200",
-  },
-  {
-    role: ROLES.HR,
-    label: "Naveen HR",
-    email: "naveen.dev@suffescom.co.in",
-    password: "Password@12345",
-    accessHint: "Full HR access (Dashboard, Jobs, Full CTC Candidates, Interviews, Reports)",
-    badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
-  },
-  {
-    role: ROLES.INTERVIEWER,
-    label: "Naveen Int",
-    email: "mynameisnaveensingh@gmail.com",
-    password: "Password@12345",
-    accessHint: "Assigned Candidates (CTC Masked), Interview scorecards only",
-    badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
-  },
-];
+function getSafeRedirectPath(from) {
+  if (!from || typeof from !== "string") return null;
+  return from.startsWith("/") && !from.startsWith("//") ? from : null;
+}
+
+const ENABLE_DEMO_LOGIN =
+  process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN === "true";
+
+// Quick-fill credentials for local dev testing when explicitly enabled
+const DEMO_ACCOUNTS = ENABLE_DEMO_LOGIN
+  ? [
+      {
+        role: ROLES.ADMIN,
+        label: "Admin Demo",
+        email: process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL || "admin@example.com",
+        password: process.env.NEXT_PUBLIC_DEMO_PASSWORD || "",
+        accessHint: "Full access (Dashboard, Jobs, Candidates, Interviews, Staff & Roles)",
+        badgeClass: "bg-purple-50 text-purple-700 border-purple-200",
+      },
+      {
+        role: ROLES.HR,
+        label: "HR Demo",
+        email: process.env.NEXT_PUBLIC_DEMO_HR_EMAIL || "hr@example.com",
+        password: process.env.NEXT_PUBLIC_DEMO_PASSWORD || "",
+        accessHint: "Full HR access (Dashboard, Jobs, Full CTC Candidates, Interviews, Reports)",
+        badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
+      },
+      {
+        role: ROLES.INTERVIEWER,
+        label: "Interviewer Demo",
+        email: process.env.NEXT_PUBLIC_DEMO_INTERVIEWER_EMAIL || "interviewer@example.com",
+        password: process.env.NEXT_PUBLIC_DEMO_PASSWORD || "",
+        accessHint: "Assigned Candidates (CTC Masked), Interview scorecards only",
+        badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+      },
+    ]
+  : [];
 
 function StaffLoginContent() {
   const router = useRouter();
@@ -98,7 +108,7 @@ function StaffLoginContent() {
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      const from = searchParams?.get("from");
+      const from = getSafeRedirectPath(searchParams?.get("from"));
       if (from) {
         router.replace(from);
       } else if (currentRole === ROLES.INTERVIEWER) {
@@ -154,7 +164,7 @@ function StaffLoginContent() {
       const userRole = result?.user?.role;
 
       // Smart redirection based on logged-in role
-      const from = searchParams?.get("from");
+      const from = getSafeRedirectPath(searchParams?.get("from"));
       if (from) {
         router.replace(from);
       } else if (userRole === ROLES.INTERVIEWER) {
@@ -177,8 +187,12 @@ function StaffLoginContent() {
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white font-extrabold text-xl shadow-xs mb-3.5">
             S
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Suffescom ATS</h1>
-          <p className="text-xs text-slate-600 mt-1.5 font-medium">Enterprise recruitment &amp; pipeline operations</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            Suffescom ATS
+          </h1>
+          <p className="text-xs text-slate-600 mt-1.5 font-medium">
+            Enterprise recruitment &amp; pipeline operations
+          </p>
           <div className="inline-flex items-center gap-1.5 mt-3 px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold shadow-2xs">
             <Shield className="w-3.5 h-3.5 text-blue-600" />
             <span>Authorized staff environment</span>
@@ -225,7 +239,8 @@ function StaffLoginContent() {
                 <div className="space-y-1.5 flex-1">
                   <p className="font-semibold text-amber-950">SSO configured</p>
                   <p className="text-xs text-amber-800 leading-relaxed">
-                    Google OAuth is wired via Better Auth. Supply credentials in backend .env to enable.
+                    Google OAuth is wired via Better Auth. Supply credentials in backend .env to
+                    enable.
                   </p>
                 </div>
               </div>
@@ -294,51 +309,51 @@ function StaffLoginContent() {
           </form>
 
           {/* Quick Demo Role Switcher */}
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <div className="flex items-center justify-between mb-2.5">
-              <span className="text-xs font-semibold text-slate-700">
-                Quick test accounts
-              </span>
-              <span className="text-[11px] text-slate-400 font-medium">Click to autofill</span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              {DEMO_ACCOUNTS.map((acc) => {
-                const isSelected = selectedDemoRole === acc.role;
-                return (
-                  <button
-                    key={acc.role}
-                    type="button"
-                    onClick={() => handleSelectDemo(acc)}
-                    className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
-                      isSelected
-                        ? "border-blue-600 bg-blue-50/80 shadow-xs ring-1 ring-blue-600"
-                        : "border-slate-200 bg-slate-50/60 hover:bg-slate-100 hover:border-slate-300"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold text-slate-900 block leading-tight truncate">
-                        {acc.label}
-                      </span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
-                    </div>
-                    <span
-                      className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${acc.badgeClass}`}
-                    >
-                      {acc.role}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {selectedDemoRole && (
-              <div className="mt-3 p-2.5 rounded-xl bg-slate-100/80 border border-slate-200 text-xs text-slate-600 leading-normal">
-                <span className="font-semibold text-slate-900">Module access: </span>
-                {DEMO_ACCOUNTS.find((a) => a.role === selectedDemoRole)?.accessHint}
+          {ENABLE_DEMO_LOGIN && DEMO_ACCOUNTS.length > 0 && (
+            <div className="mt-6 pt-5 border-t border-slate-100">
+              <div className="flex items-center justify-between mb-2.5">
+                <span className="text-xs font-semibold text-slate-700">Quick test accounts</span>
+                <span className="text-[11px] text-slate-400 font-medium">Click to autofill</span>
               </div>
-            )}
-          </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                {DEMO_ACCOUNTS.map((acc) => {
+                  const isSelected = selectedDemoRole === acc.role;
+                  return (
+                    <button
+                      key={acc.role}
+                      type="button"
+                      onClick={() => handleSelectDemo(acc)}
+                      className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
+                        isSelected
+                          ? "border-blue-600 bg-blue-50/80 shadow-xs ring-1 ring-blue-600"
+                          : "border-slate-200 bg-slate-50/60 hover:bg-slate-100 hover:border-slate-300"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs font-bold text-slate-900 block leading-tight truncate">
+                          {acc.label}
+                        </span>
+                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                      </div>
+                      <span
+                        className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${acc.badgeClass}`}
+                      >
+                        {acc.role}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedDemoRole && (
+                <div className="mt-3 p-2.5 rounded-xl bg-slate-100/80 border border-slate-200 text-xs text-slate-600 leading-normal">
+                  <span className="font-semibold text-slate-900">Module access: </span>
+                  {DEMO_ACCOUNTS.find((a) => a.role === selectedDemoRole)?.accessHint}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Footer Link to public careers */}

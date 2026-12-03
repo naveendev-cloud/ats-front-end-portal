@@ -11,12 +11,22 @@ import { useState } from "react";
 function ReportsContent() {
   const [selectedJobId, setSelectedJobId] = useState("");
 
-  const { data: jobsData } = useGetJobsQuery();
+  const { data: jobsData } = useGetJobsQuery({ limit: 100 });
   const jobs = jobsData?.jobs || [];
 
   const queryParams = selectedJobId ? { jobId: selectedJobId } : undefined;
-  const { data: funnel = [], isLoading: loadingFunnel } = useGetFunnelReportQuery(queryParams);
-  const { data: sources = [], isLoading: loadingSources } = useGetSourcesReportQuery(queryParams);
+  const {
+    data: funnel = [],
+    isLoading: loadingFunnel,
+    isError: funnelError,
+    refetch: refetchFunnel,
+  } = useGetFunnelReportQuery(queryParams);
+  const {
+    data: sources = [],
+    isLoading: loadingSources,
+    isError: sourcesError,
+    refetch: refetchSources,
+  } = useGetSourcesReportQuery(queryParams);
 
   const totalFunnelApps = funnel.reduce((sum, s) => sum + s.active + s.rejected, 0);
   const totalSourceApps = sources.reduce((sum, s) => sum + s.count, 0);
@@ -25,9 +35,7 @@ function ReportsContent() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Recruitment Reports
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Recruitment Reports</h1>
           <p className="text-xs text-slate-500 mt-1">
             Stage-wise hiring funnel conversion and candidate source breakdown.
           </p>
@@ -50,6 +58,22 @@ function ReportsContent() {
         </div>
       </div>
 
+      {(funnelError || sourcesError) && (
+        <Card className="p-4 border border-rose-200 bg-rose-50 text-xs text-rose-700 flex items-center justify-between">
+          <span>Failed to load one or more recruitment reports.</span>
+          <button
+            type="button"
+            onClick={() => {
+              refetchFunnel();
+              refetchSources();
+            }}
+            className="font-semibold underline cursor-pointer"
+          >
+            Retry
+          </button>
+        </Card>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Funnel Report */}
         <Card className="p-6 border border-slate-200 bg-white rounded-xl space-y-4">
@@ -71,7 +95,8 @@ function ReportsContent() {
             <div className="space-y-3">
               {funnel.map((row) => {
                 const rowTotal = row.active + row.rejected;
-                const pct = totalFunnelApps > 0 ? Math.round((rowTotal / totalFunnelApps) * 100) : 0;
+                const pct =
+                  totalFunnelApps > 0 ? Math.round((rowTotal / totalFunnelApps) * 100) : 0;
                 return (
                   <div key={row.stage} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
@@ -103,9 +128,7 @@ function ReportsContent() {
               <TrendingUp className="w-4 h-4 text-emerald-600" />
               <h2 className="text-sm font-bold text-slate-900">Candidate Source Report</h2>
             </div>
-            <span className="text-xs font-mono text-slate-500">
-              {sources.length} sources
-            </span>
+            <span className="text-xs font-mono text-slate-500">{sources.length} sources</span>
           </div>
 
           {loadingSources ? (
@@ -127,8 +150,7 @@ function ReportsContent() {
                       <span className="text-xs font-semibold text-slate-800">{item.source}</span>
                     </div>
                     <div className="text-xs font-mono text-slate-700">
-                      <strong>{item.count}</strong>{" "}
-                      <span className="text-slate-400">({pct}%)</span>
+                      <strong>{item.count}</strong> <span className="text-slate-400">({pct}%)</span>
                     </div>
                   </div>
                 );
@@ -148,4 +170,3 @@ export default function ReportsPage() {
     </ProtectedRoute>
   );
 }
-

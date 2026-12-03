@@ -33,8 +33,15 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { use, useEffect, useRef, useState } from "react";
 
+const IS_DEV = process.env.NODE_ENV === "development";
 const TURNSTILE_SITE_KEY =
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA";
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || (IS_DEV ? "1x00000000000000000000AA" : "");
+
+function generateIdempotencyKey() {
+  return typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `idem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
 
 export default function JobDetailPage({ params }) {
   const unwrappedParams = typeof params?.then === "function" ? use(params) : params;
@@ -75,11 +82,8 @@ export default function JobDetailPage({ params }) {
   const [copiedLink, setCopiedLink] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [turnstileReady, setTurnstileReady] = useState(false);
-  const [idempotencyKey] = useState(() =>
-    typeof crypto !== "undefined" && crypto.randomUUID
-      ? crypto.randomUUID()
-      : `idem-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-  );
+  const [idempotencyKey, setIdempotencyKey] = useState(generateIdempotencyKey);
+  const uploadedResumeRef = useRef(null);
   const turnstileRef = useRef(null);
   const turnstileWidgetId = useRef(null);
 
@@ -185,15 +189,22 @@ export default function JobDetailPage({ params }) {
     setFormErrors({});
 
     try {
-      // Step 1: Upload real resume file to S3 Floci if selected
+      // Step 1: Upload real resume file to S3 once per selected file
       let resumeUrl = undefined;
       let resumeText = undefined;
       if (selectedFile) {
-        const uploadData = new FormData();
-        uploadData.append("resume", selectedFile);
-        const uploadRes = await uploadResumeMutation(uploadData).unwrap();
-        resumeUrl = uploadRes?.url;
-        resumeText = uploadRes?.resumeText || undefined;
+        const fileSignature = `${selectedFile.name}:${selectedFile.size}:${selectedFile.lastModified}`;
+        if (uploadedResumeRef.current?.signature === fileSignature) {
+          resumeUrl = uploadedResumeRef.current.url;
+          resumeText = uploadedResumeRef.current.resumeText;
+        } else {
+          const uploadData = new FormData();
+          uploadData.append("resume", selectedFile);
+          const uploadRes = await uploadResumeMutation(uploadData).unwrap();
+          resumeUrl = uploadRes?.url;
+          resumeText = uploadRes?.resumeText || undefined;
+          uploadedResumeRef.current = { signature: fileSignature, url: resumeUrl, resumeText };
+        }
       }
 
       // Step 2: Map screening questions answers
@@ -224,6 +235,9 @@ export default function JobDetailPage({ params }) {
       const refCode = res?.data?.applicationId || `APP-${Date.now().toString(36).toUpperCase()}`;
       router.push(`${ROUTES.CONFIRMATION}?ref=${refCode}&job=${encodeURIComponent(job.title)}`);
     } catch (err) {
+      if (err?.status && err.status >= 400 && err.status < 500) {
+        setIdempotencyKey(generateIdempotencyKey());
+      }
       setSubmitError(
         err?.data?.error?.message || "Failed to submit application. Please verify your details.",
       );
@@ -468,9 +482,7 @@ export default function JobDetailPage({ params }) {
                     className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all font-mono"
                   />
                   {formErrors.email && (
-                    <span className="text-xs text-rose-600 mt-0.5 block">
-                      {formErrors.email}
-                    </span>
+                    <span className="text-xs text-rose-600 mt-0.5 block">{formErrors.email}</span>
                   )}
                 </div>
 
@@ -487,9 +499,7 @@ export default function JobDetailPage({ params }) {
                     className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all font-mono"
                   />
                   {formErrors.phone && (
-                    <span className="text-xs text-rose-600 mt-0.5 block">
-                      {formErrors.phone}
-                    </span>
+                    <span className="text-xs text-rose-600 mt-0.5 block">{formErrors.phone}</span>
                   )}
                 </div>
               </div>
@@ -611,9 +621,7 @@ export default function JobDetailPage({ params }) {
                     </div>
                   )}
                 </div>
-                {fileError && (
-                  <span className="text-xs text-rose-600 mt-1 block">{fileError}</span>
-                )}
+                {fileError && <span className="text-xs text-rose-600 mt-1 block">{fileError}</span>}
               </div>
 
               {/* Dynamic Screening Questions */}
@@ -694,22 +702,26 @@ export default function JobDetailPage({ params }) {
               {/* Captcha Verification */}
               <div className="pt-1">
                 <div ref={turnstileRef} />
-                {!turnstileReady && (
+                {!turnstileReady && IS_DEV && (
                   <label className="flex items-center gap-2.5 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={Boolean(captchaToken)}
                       onChange={(e) =>
-                        setCaptchaToken(
-                          e.target.checked ? `dev-human-verified-${Date.now()}` : "",
-                        )
+                        setCaptchaToken(e.target.checked ? `dev-human-verified-${Date.now()}` : "")
                       }
                       className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                     />
                     <span className="text-xs font-medium text-slate-700">
-                      Verify you are human (Anti-bot protection)
+                      Verify you are human (Dev anti-bot fallback)
                     </span>
                   </label>
+                )}
+                {!turnstileReady && !IS_DEV && (
+                  <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+                    Human verification widget could not load. Please disable ad-blockers or refresh
+                    the page.
+                  </p>
                 )}
                 {formErrors.captcha && (
                   <span className="text-xs text-rose-600 mt-1 block">{formErrors.captcha}</span>

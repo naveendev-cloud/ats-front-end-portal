@@ -3,15 +3,15 @@
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
+import { ROLES } from "@/constants/permissions.constant";
 import {
   CANDIDATE_PROFILE_TABS,
   DEFAULT_JOB_ID,
   DEFAULT_JOB_TITLE,
   PIPELINE_STAGES,
 } from "@/constants/pipeline.constant";
-import { ROLES } from "@/constants/permissions.constant";
 import { ROUTES } from "@/constants/routes.constant";
-import { selectCurrentRole } from "@/store/slices/authSlice";
+import CTCMaskView from "@/features/candidates/components/CTCMaskView";
 import ResumeViewerModal from "@/features/candidates/components/ResumeViewerModal";
 import ScheduleInterviewModal from "@/features/interviews/components/ScheduleInterviewModal";
 import ScorecardModal from "@/features/interviews/components/ScorecardModal";
@@ -23,8 +23,11 @@ import {
   useAddApplicationNoteMutation,
   useGetCandidateByIdQuery,
   useMoveApplicationStageMutation,
+  useRejectApplicationMutation,
   useScoreApplicationMutation,
 } from "@/store/api/jobsApi";
+import { selectCurrentRole } from "@/store/slices/authSlice";
+import { downloadResumeFile, useResumePreviewUrl } from "@/utils/resumeBlob";
 import {
   AlertCircle,
   ArrowLeft,
@@ -85,7 +88,11 @@ export default function CandidateDetailPage() {
 
   const [addNoteMutation, { isLoading: isAddingNote }] = useAddApplicationNoteMutation();
   const [moveStageMutation, { isLoading: isMovingStage }] = useMoveApplicationStageMutation();
+  const [rejectMutation, { isLoading: isRejecting }] = useRejectApplicationMutation();
   const [scoreApplicationMutation, { isLoading: isScoring }] = useScoreApplicationMutation();
+  const [actionFeedback, setActionFeedback] = useState(null);
+  const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState("");
   const currentRole = useSelector(selectCurrentRole) || ROLES.INTERVIEWER;
   const canRunAiScore = currentRole === ROLES.ADMIN || currentRole === ROLES.HR;
 
@@ -112,17 +119,34 @@ export default function CandidateDetailPage() {
       (typeof window !== "undefined" ? localStorage.getItem("ats_auth_token") : ""),
   );
 
+  const {
+    previewUrl: resumePreviewUrl,
+    isLoading: isResumePreviewLoading,
+    error: resumePreviewError,
+  } = useResumePreviewUrl(candidate?.id, Boolean(activeTab === "resume" && candidate?.id), token);
+
   const handleDownloadResume = () => {
     if (!candidate?.id) return;
-    const downloadEndpoint = `/api/v1/candidates/${candidate.id}/resume?download=1${
-      token ? `&token=${encodeURIComponent(token)}` : ""
-    }`;
-    const link = document.createElement("a");
-    link.href = downloadEndpoint;
-    link.download = `${candidate.name?.replace(/\s+/g, "_") || "Candidate"}_Resume.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    void downloadResumeFile(candidate.id, candidate.name, token);
+  };
+
+  const handleConfirmReject = async () => {
+    if (!candidate?.applicationId) return;
+    try {
+      await rejectMutation({
+        applicationId: candidate.applicationId,
+        reason: rejectionReason.trim() || "Rejected from Candidate Profile",
+      }).unwrap();
+      setIsRejectModalOpen(false);
+      setRejectionReason("");
+      setActionFeedback({ type: "success", message: "Candidate application rejected." });
+      refetchCandidate();
+    } catch (err) {
+      setActionFeedback({
+        type: "error",
+        message: err?.data?.error?.message || "Failed to reject candidate.",
+      });
+    }
   };
 
   const handleSaveNote = async () => {
@@ -148,7 +172,10 @@ export default function CandidateDetailPage() {
         notes: "Stage advanced from Candidate Profile page",
       }).unwrap();
     } catch (err) {
-      alert(err?.data?.error?.message || "Failed to advance stage");
+      setActionFeedback({
+        type: "error",
+        message: err?.data?.error?.message || "Failed to advance stage.",
+      });
     }
   };
 
@@ -235,7 +262,9 @@ export default function CandidateDetailPage() {
             {initials}
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 leading-tight">{candidate.name}</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 leading-tight">
+              {candidate.name}
+            </h1>
             <div className="flex items-center gap-2 text-xs text-slate-500 mt-1 font-medium">
               <span className="text-blue-700 font-semibold bg-blue-50 px-2 py-0.5 rounded border border-blue-200/60 font-mono">
                 {candidate.role || DEFAULT_JOB_TITLE}
@@ -253,10 +282,11 @@ export default function CandidateDetailPage() {
           <Button
             variant="outline"
             size="md"
-            onClick={() => alert("Candidate rejected.")}
-            className="text-xs text-rose-600 hover:bg-rose-50 hover:border-rose-200"
+            disabled={!candidate.applicationId || isRejecting}
+            onClick={() => setIsRejectModalOpen(true)}
+            className="text-xs text-rose-600 hover:bg-rose-50 hover:border-rose-200 cursor-pointer"
           >
-            Reject Candidate
+            {isRejecting ? "Rejecting..." : "Reject Candidate"}
           </Button>
 
           <Button
@@ -375,7 +405,9 @@ export default function CandidateDetailPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-blue-600" />
-                  <h3 className="text-sm font-bold text-slate-900">AI Match &amp; Resume Insights</h3>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    AI Match &amp; Resume Insights
+                  </h3>
                   {candidate.aiMatchScore !== null && candidate.aiMatchScore !== undefined && (
                     <Badge
                       variant={
@@ -406,7 +438,11 @@ export default function CandidateDetailPage() {
                     }}
                   >
                     <Sparkles className="w-3.5 h-3.5 mr-1 text-blue-600" />
-                    {isScoring ? "Scoring..." : candidate.aiMatchScore != null ? "Re-score AI" : "Run AI Score"}
+                    {isScoring
+                      ? "Scoring..."
+                      : candidate.aiMatchScore != null
+                        ? "Re-score AI"
+                        : "Run AI Score"}
                   </Button>
                 )}
               </div>
@@ -458,7 +494,8 @@ export default function CandidateDetailPage() {
                 </div>
               ) : (
                 <p className="text-xs text-slate-500">
-                  AI score not generated yet. Click &ldquo;Run AI Score&rdquo; to parse resume text and compute job match.
+                  AI score not generated yet. Click &ldquo;Run AI Score&rdquo; to parse resume text
+                  and compute job match.
                 </p>
               )}
             </Card>
@@ -573,11 +610,13 @@ export default function CandidateDetailPage() {
                 </div>
 
                 <div>
-                  <span className="text-slate-400 block text-xs">Current & expected CTC</span>
-                  <span className="font-semibold text-slate-900">
-                    {candidate.currentCtc || "Masked"} &rarr;{" "}
-                    <strong className="text-blue-600 font-mono tabular-nums">{candidate.expectedCtc || "Masked"}</strong>
+                  <span className="text-slate-400 block text-xs mb-1">
+                    Current &amp; expected CTC
                   </span>
+                  <CTCMaskView
+                    currentCtc={candidate.currentCtc}
+                    expectedCtc={candidate.expectedCtc}
+                  />
                 </div>
               </div>
             </Card>
@@ -589,23 +628,34 @@ export default function CandidateDetailPage() {
                   <FileCheck className="w-4 h-4 text-slate-500" />
                   Screening answers
                 </h2>
-                <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-md">
-                  All passed
-                </span>
+                {Array.isArray(candidate.screeningAnswers) &&
+                  candidate.screeningAnswers.length > 0 && (
+                    <span className="text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+                      {candidate.screeningAnswers.length} answered
+                    </span>
+                  )}
               </div>
 
-              <div className="space-y-3 text-xs">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80/80">
-                  <p className="text-slate-600 font-medium">Notice period &le; 30 days?</p>
-                  <p className="font-bold text-slate-900 mt-1">Yes</p>
+              {Array.isArray(candidate.screeningAnswers) &&
+              candidate.screeningAnswers.length > 0 ? (
+                <div className="space-y-3 text-xs">
+                  {candidate.screeningAnswers.map((ans, idx) => (
+                    <div
+                      key={ans.id || idx}
+                      className="p-3 rounded-lg bg-slate-50 border border-slate-200/80"
+                    >
+                      <p className="text-slate-600 font-medium">
+                        {ans.question || ans.questionText || "Question"}
+                      </p>
+                      <p className="font-bold text-slate-900 mt-1">{String(ans.answer ?? "—")}</p>
+                    </div>
+                  ))}
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80/80">
-                  <p className="text-slate-600 font-medium">
-                    3+ years production experience in Node.js & TypeScript?
-                  </p>
-                  <p className="font-bold text-slate-900 mt-1">Yes ({candidate.experience})</p>
-                </div>
-              </div>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  No screening answers recorded for this application.
+                </p>
+              )}
             </Card>
           </div>
 
@@ -758,44 +808,46 @@ export default function CandidateDetailPage() {
               </div>
             </div>
             <div className="rounded-xl overflow-hidden border border-slate-200/80 bg-slate-50">
-              <iframe
-                src={`/api/v1/candidates/${candidate.id}/resume${
-                  token ? `?token=${encodeURIComponent(token)}` : ""
-                }`}
-                title={`${candidate.name} Resume`}
-                className="w-full h-[620px] bg-white"
-              />
+              {isResumePreviewLoading ? (
+                <div className="flex items-center justify-center h-[620px] text-xs text-slate-500">
+                  Loading resume preview...
+                </div>
+              ) : resumePreviewError ? (
+                <div className="flex items-center justify-center h-[620px] text-xs text-rose-600">
+                  {resumePreviewError}
+                </div>
+              ) : resumePreviewUrl ? (
+                <iframe
+                  src={resumePreviewUrl}
+                  title={`${candidate.name} Resume`}
+                  className="w-full h-[620px] bg-white"
+                />
+              ) : null}
             </div>
           </Card>
 
           {/* Extracted Skills & Core Competencies */}
           <Card className="p-6 border border-slate-200/80 rounded-xl bg-white space-y-3.5">
             <h3 className="text-sm font-bold text-slate-900">
-              Verified Technical Skills & Tools
+              Extracted Technical Skills &amp; Tools
             </h3>
-            <div className="flex flex-wrap gap-2">
-              {[
-                "Node.js",
-                "TypeScript",
-                "Express.js",
-                "MySQL",
-                "PostgreSQL",
-                "Redis",
-                "Docker",
-                "AWS (S3, EC2)",
-                "Microservices",
-                "RESTful APIs",
-                "Jest / Vitest",
-                "Git & CI/CD",
-              ].map((skill) => (
-                <span
-                  key={skill}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-medium border border-slate-200/80"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
+            {Array.isArray(candidate.parsedData?.skills) &&
+            candidate.parsedData.skills.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {candidate.parsedData.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-medium border border-slate-200/80"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">
+                No parsed skills available yet. Run AI Scoring to extract resume skills.
+              </p>
+            )}
           </Card>
 
           {/* Extracted Professional Experience & Education */}
@@ -807,42 +859,45 @@ export default function CandidateDetailPage() {
               </p>
             </div>
 
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <h4 className="text-xs font-semibold text-slate-900">
-                      Senior Backend Engineer &bull; {candidate.currentCompany}
-                    </h4>
-                    <span className="text-xs text-slate-500">
-                      {candidate.experience} &bull; Full-time
-                    </span>
-                  </div>
-                  <Badge variant="neutral" size="sm">
-                    Current role
-                  </Badge>
-                </div>
-                <ul className="text-xs text-slate-700 list-disc list-inside space-y-1 mt-2">
-                  <li>
-                    Architected and scaled backend microservices processing high concurrency
-                    traffic.
-                  </li>
-                  <li>
-                    Optimized relational database schemas, indexes, and queries in MySQL/PostgreSQL.
-                  </li>
-                  <li>
-                    Implemented secure role-based access control (RBAC) and OAuth2 / session flows.
-                  </li>
-                </ul>
+            {candidate.parsedData?.summary ||
+            (Array.isArray(candidate.parsedData?.roles) && candidate.parsedData.roles.length > 0) ||
+            (Array.isArray(candidate.parsedData?.education) &&
+              candidate.parsedData.education.length > 0) ? (
+              <div className="space-y-4">
+                {candidate.parsedData?.summary && (
+                  <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-200/80">
+                    {candidate.parsedData.summary}
+                  </p>
+                )}
+                {Array.isArray(candidate.parsedData?.roles) &&
+                  candidate.parsedData.roles.map((role, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1"
+                    >
+                      <h4 className="text-xs font-semibold text-slate-900">
+                        {role.title || "Role"} {role.company ? `• ${role.company}` : ""}
+                      </h4>
+                      {role.duration && (
+                        <span className="text-xs text-slate-500">{role.duration}</span>
+                      )}
+                    </div>
+                  ))}
+                {Array.isArray(candidate.parsedData?.education) &&
+                  candidate.parsedData.education.map((edu, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 rounded-xl bg-slate-50 border border-slate-200/80"
+                    >
+                      <h4 className="text-xs font-semibold text-slate-900">{edu}</h4>
+                    </div>
+                  ))}
               </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                <h4 className="text-xs font-semibold text-slate-900">
-                  Bachelor of Technology in Computer Science & Engineering
-                </h4>
-                <p className="text-xs text-slate-500">Graduated with First Class Honors</p>
-              </div>
-            </div>
+            ) : (
+              <p className="text-xs text-slate-500">
+                No parsed experience or education available yet.
+              </p>
+            )}
           </Card>
         </div>
       )}
@@ -1168,9 +1223,7 @@ export default function CandidateDetailPage() {
 
           {/* Card: Notes List */}
           <Card className="p-6 border border-slate-200/80 rounded-xl bg-white space-y-4">
-            <h3 className="text-sm font-bold text-slate-900">
-              Note History ({notesList.length})
-            </h3>
+            <h3 className="text-sm font-bold text-slate-900">Note History ({notesList.length})</h3>
 
             {notesList.length > 0 ? (
               <div className="space-y-3">
@@ -1224,7 +1277,9 @@ export default function CandidateDetailPage() {
                 <div className="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-brand ring-4 ring-white" />
                 <div className="flex items-center justify-between">
                   <p className="text-slate-900 font-semibold">{act.title}</p>
-                  <span className="text-xs text-slate-400 font-mono tabular-nums">{act.timestamp}</span>
+                  <span className="text-xs text-slate-400 font-mono tabular-nums">
+                    {act.timestamp}
+                  </span>
                 </div>
                 <p className="text-xs text-slate-500">
                   Recorded by <strong>{act.author || "Admin Lead"}</strong>
@@ -1280,6 +1335,47 @@ export default function CandidateDetailPage() {
         candidateName={candidate?.name}
         resumeUrl={candidate?.resumeUrl}
       />
+
+      {/* Reject Confirmation Modal */}
+      {isRejectModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4">
+            <h3 className="text-sm font-bold text-slate-900">Reject Candidate Application</h3>
+            <p className="text-xs text-slate-600">
+              Provide a rejection reason for {candidate.name}&apos;s application.
+            </p>
+            <textarea
+              rows={3}
+              value={rejectionReason}
+              onChange={(e) => setRejectionReason(e.target.value)}
+              placeholder="Optional rejection reason..."
+              className="w-full rounded-lg border border-slate-200 p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-400"
+            />
+            {actionFeedback?.type === "error" && (
+              <p className="text-xs text-rose-600">{actionFeedback.message}</p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsRejectModalOpen(false)}
+                disabled={isRejecting}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleConfirmReject}
+                disabled={isRejecting}
+                className="bg-rose-600 hover:bg-rose-700 text-white"
+              >
+                {isRejecting ? "Rejecting..." : "Confirm Reject"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

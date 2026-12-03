@@ -89,13 +89,9 @@ function JobsContent() {
 
   // Add new job via live API
   const handleAddJob = async (newJobData) => {
-    try {
-      const res = await createJobMutation(newJobData).unwrap();
-      if (res?.data?.id) {
-        router.push(`/jobs?jobId=${res.data.id}`);
-      }
-    } catch (err) {
-      alert(err?.data?.error?.message || "Failed to create job requisition");
+    const res = await createJobMutation(newJobData).unwrap();
+    if (res?.data?.id) {
+      router.push(`/jobs?jobId=${res.data.id}`);
     }
   };
 

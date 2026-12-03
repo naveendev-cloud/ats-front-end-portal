@@ -2,7 +2,7 @@
 
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
-import { ROLE_DISPLAY, ROLES } from "@/constants/permissions.constant";
+import { ROLES, ROLE_DISPLAY } from "@/constants/permissions.constant";
 import { ROUTES } from "@/constants/routes.constant";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 import { useGetGoogleCalendarStatusQuery } from "@/store/api/interviewsApi";
@@ -17,13 +17,14 @@ function SettingsContent() {
   const roleInfo = ROLE_DISPLAY[currentRole] || { label: currentRole, badgeClass: "" };
 
   const canCheckCalendar =
-    currentRole === ROLES.ADMIN ||
-    currentRole === ROLES.HR ||
-    currentRole === ROLES.HIRING_MANAGER;
+    currentRole === ROLES.ADMIN || currentRole === ROLES.HR || currentRole === ROLES.HIRING_MANAGER;
 
-  const { data: calendarStatus } = useGetGoogleCalendarStatusQuery(undefined, {
-    skip: !canCheckCalendar,
-  });
+  const { data: calendarStatus, isError: isCalendarError } = useGetGoogleCalendarStatusQuery(
+    undefined,
+    {
+      skip: !canCheckCalendar,
+    },
+  );
 
   return (
     <div className="space-y-6">
@@ -71,8 +72,16 @@ function SettingsContent() {
             {canCheckCalendar && (
               <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200">
                 <span className="font-medium text-slate-700">Google Calendar &amp; Meet</span>
-                <Badge variant={calendarStatus?.connected ? "success" : "warning"}>
-                  {calendarStatus?.connected ? "Connected" : "Not Connected"}
+                <Badge
+                  variant={
+                    isCalendarError ? "danger" : calendarStatus?.connected ? "success" : "warning"
+                  }
+                >
+                  {isCalendarError
+                    ? "Status Unavailable"
+                    : calendarStatus?.connected
+                      ? "Connected"
+                      : "Not Connected"}
                 </Badge>
               </div>
             )}
@@ -111,11 +120,8 @@ function SettingsContent() {
 
 export default function SettingsPage() {
   return (
-    <ProtectedRoute
-      allowedRoles={[ROLES.ADMIN, ROLES.HR, ROLES.HIRING_MANAGER, ROLES.INTERVIEWER]}
-    >
+    <ProtectedRoute allowedRoles={[ROLES.ADMIN, ROLES.HR, ROLES.HIRING_MANAGER, ROLES.INTERVIEWER]}>
       <SettingsContent />
     </ProtectedRoute>
   );
 }
-
