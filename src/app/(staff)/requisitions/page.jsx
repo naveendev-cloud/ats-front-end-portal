@@ -422,11 +422,10 @@ export default function RequisitionsPage() {
                     value={reqForm.departmentId}
                     onChange={(val) => setReqForm({ ...reqForm, departmentId: val })}
                     placeholder="Select department"
-                    searchPlaceholder="Search by department name or ID..."
+                    searchPlaceholder="Search department..."
                     options={departments.map((dept) => ({
                       value: dept.id,
                       label: dept.name,
-                      badge: dept.id,
                     }))}
                   />
                 </div>

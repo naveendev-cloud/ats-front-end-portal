@@ -32,6 +32,8 @@ export default function SearchableSelect({
   const containerRef = useRef(null);
   const inputRef = useRef(null);
 
+  const showSearch = options.length >= 10;
+
   const selectedOption = useMemo(
     () => options.find((opt) => opt.value === value) || null,
     [options, value],
@@ -69,12 +71,12 @@ export default function SearchableSelect({
   }, []);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && showSearch) {
       setTimeout(() => inputRef.current?.focus(), 0);
-    } else {
+    } else if (!isOpen) {
       setQuery("");
     }
-  }, [isOpen]);
+  }, [isOpen, showSearch]);
 
   const handleSelect = (nextValue) => {
     onChange(nextValue);
@@ -104,9 +106,9 @@ export default function SearchableSelect({
           {selectedOption ? (
             <>
               <span className="truncate font-medium text-slate-900">{selectedOption.label}</span>
-              {(selectedOption.badge || selectedOption.value) && (
+              {selectedOption.badge && (
                 <span className="shrink-0 font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
-                  {selectedOption.badge || selectedOption.value}
+                  {selectedOption.badge}
                 </span>
               )}
             </>
@@ -123,29 +125,31 @@ export default function SearchableSelect({
 
       {isOpen && (
         <div className="absolute left-0 right-0 mt-1.5 z-50 rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden">
-          <div className="p-2 border-b border-slate-100 bg-slate-50/70">
-            <div className="relative flex items-center">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={searchPlaceholder}
-                className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  className="absolute right-2 text-slate-400 hover:text-slate-700 cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+          {showSearch && (
+            <div className="p-2 border-b border-slate-100 bg-slate-50/70">
+              <div className="relative flex items-center">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={searchPlaceholder}
+                  className="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    className="absolute right-2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="max-h-60 overflow-y-auto divide-y divide-slate-100">
             {emptyOptionLabel && (
@@ -190,9 +194,9 @@ export default function SearchableSelect({
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {(opt.badge || opt.value) && (
+                      {opt.badge && (
                         <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
-                          {opt.badge || opt.value}
+                          {opt.badge}
                         </span>
                       )}
                       {isSelected && <Check className="w-3.5 h-3.5 text-blue-600" />}
@@ -207,4 +211,3 @@ export default function SearchableSelect({
     </div>
   );
 }
-
