@@ -51,7 +51,9 @@ export default function JobPipelineBoard({
       const total = res?.data?.total ?? 0;
       const scored = res?.data?.scoredCount ?? 0;
       setBulkScoreStatus(
-        total === 0 ? "All active applicants already scored." : `Scored ${scored}/${total} applicants.`,
+        total === 0
+          ? "All active applicants already scored."
+          : `Scored ${scored}/${total} applicants.`,
       );
       onRefetchJob?.();
     } catch (err) {
@@ -142,10 +144,13 @@ export default function JobPipelineBoard({
               <span>This Job Requisition is Archived</span>
             </h4>
             <p className="text-xs text-amber-900/90 mt-1">
-              <strong>Archive Reason:</strong> {activeJob.archiveReason || fullJob?.archiveReason || "Position filled / canceled"}
+              <strong>Archive Reason:</strong>{" "}
+              {activeJob.archiveReason || fullJob?.archiveReason || "Position filled / canceled"}
             </p>
             <p className="text-[11px] text-amber-800/80 mt-1">
-              This job is unpublished and no longer accepts candidate applications from the public careers site. All existing pipeline cards and notes remain accessible for your records.
+              This job is unpublished and no longer accepts candidate applications from the public
+              careers site. All existing pipeline cards and notes remain accessible for your
+              records.
             </p>
           </div>
         </div>
@@ -174,7 +179,13 @@ export default function JobPipelineBoard({
                 <span className="text-slate-300">&bull;</span>
                 <span className="inline-flex items-center gap-1.5 text-slate-600">
                   <User className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Created by: <strong className="text-slate-900 font-semibold">{(activeJob?.owner || fullJob?.owner).name || (activeJob?.owner || fullJob?.owner).email}</strong></span>
+                  <span>
+                    Created by:{" "}
+                    <strong className="text-slate-900 font-semibold">
+                      {(activeJob?.owner || fullJob?.owner).name ||
+                        (activeJob?.owner || fullJob?.owner).email}
+                    </strong>
+                  </span>
                   <span className="text-[10px] font-mono uppercase bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded font-semibold ml-0.5">
                     {(activeJob?.owner || fullJob?.owner).role}
                   </span>
@@ -198,56 +209,56 @@ export default function JobPipelineBoard({
             </Button>
 
             {activeJob?.status !== "Archived" && (
+              <Button
+                variant="outline"
+                size="md"
+                onClick={() => onOpenArchiveJob?.(activeJob)}
+                className="text-xs font-semibold text-slate-700 border-slate-200 hover:text-amber-800 hover:border-amber-300 hover:bg-amber-50 cursor-pointer shadow-2xs"
+                title="Archive this job requisition with an explicit reason"
+              >
+                <Archive className="w-3.5 h-3.5 mr-1 text-amber-600" />
+                Archive Job
+              </Button>
+            )}
+
             <Button
               variant="outline"
               size="md"
-              onClick={() => onOpenArchiveJob?.(activeJob)}
-              className="text-xs font-semibold text-slate-700 border-slate-200 hover:text-amber-800 hover:border-amber-300 hover:bg-amber-50 cursor-pointer shadow-2xs"
-              title="Archive this job requisition with an explicit reason"
+              onClick={handleCopyJobLink}
+              className="text-xs font-semibold text-slate-700 border-slate-200 shadow-2xs"
             >
-              <Archive className="w-3.5 h-3.5 mr-1 text-amber-600" />
-              Archive Job
+              {copyFeedback ? (
+                <>
+                  <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5 mr-1 text-slate-500" />
+                  Copy public link
+                </>
+              )}
             </Button>
-          )}
 
-          <Button
-            variant="outline"
-            size="md"
-            onClick={handleCopyJobLink}
-            className="text-xs font-semibold text-slate-700 border-slate-200 shadow-2xs"
-          >
-            {copyFeedback ? (
-              <>
-                <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" />
-                Copied!
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5 mr-1 text-slate-500" />
-                Copy public link
-              </>
-            )}
-          </Button>
+            <Button
+              variant={activeTab === "details" ? "primary" : "outline"}
+              size="md"
+              onClick={() => setActiveTab(activeTab === "pipeline" ? "details" : "pipeline")}
+              className="text-xs font-semibold"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 mr-1" />
+              {activeTab === "pipeline" ? "Job details & questions" : "View pipeline"}
+            </Button>
 
-          <Button
-            variant={activeTab === "details" ? "primary" : "outline"}
-            size="md"
-            onClick={() => setActiveTab(activeTab === "pipeline" ? "details" : "pipeline")}
-            className="text-xs font-semibold"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 mr-1" />
-            {activeTab === "pipeline" ? "Job details & questions" : "View pipeline"}
-          </Button>
-
-          <Button
-            variant="primary"
-            size="md"
-            onClick={onOpenAddCandidate}
-            className="text-xs font-semibold shadow-xs"
-          >
-            <UserPlus className="w-3.5 h-3.5 mr-1" />
-            Add candidate
-          </Button>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={onOpenAddCandidate}
+              className="text-xs font-semibold shadow-xs"
+            >
+              <UserPlus className="w-3.5 h-3.5 mr-1" />
+              Add candidate
+            </Button>
           </div>
           {bulkScoreStatus && (
             <span className="text-xs font-medium text-slate-600">{bulkScoreStatus}</span>
@@ -430,7 +441,8 @@ export default function JobPipelineBoard({
                             <div className="mt-2.5">
                               <span
                                 className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
-                                  card.badge.className || "bg-amber-50 text-amber-800 border-amber-200/80"
+                                  card.badge.className ||
+                                  "bg-amber-50 text-amber-800 border-amber-200/80"
                                 }`}
                               >
                                 {card.badge.text}
