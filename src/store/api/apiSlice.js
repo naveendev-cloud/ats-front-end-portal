@@ -38,6 +38,7 @@ export const apiSlice = createApi({
     "Applications",
     "Interviews",
     "Offers",
+    "CandidateSources",
     "EmailTemplates",
     "PublicJobs",
   ],

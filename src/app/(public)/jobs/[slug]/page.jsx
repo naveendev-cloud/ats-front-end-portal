@@ -7,6 +7,7 @@ import { COMPANY_INFO } from "@/constants/company.constant";
 import { ROUTES } from "@/constants/routes.constant";
 import {
   useApplyPublicJobMutation,
+  useGetCandidateSourcesQuery,
   useGetPublicJobBySlugQuery,
   useUploadResumeMutation,
 } from "@/store/api/jobsApi";
@@ -58,7 +59,13 @@ export default function JobDetailPage({ params }) {
 
   const [applyMutation, { isLoading: isSubmittingApplication }] = useApplyPublicJobMutation();
   const [uploadResumeMutation, { isLoading: isUploadingResume }] = useUploadResumeMutation();
+  const { data: sourceOptions = [] } = useGetCandidateSourcesQuery();
   const isSubmitting = isSubmittingApplication || isUploadingResume;
+
+  const activeSources =
+    sourceOptions.length > 0
+      ? sourceOptions.map((s) => s.name)
+      : ["Careers page", "LinkedIn", "Naukri", "Indeed", "Referral", "Agency"];
 
   // Form State
   const [formData, setFormData] = useState({
@@ -70,8 +77,23 @@ export default function JobDetailPage({ params }) {
     currentCtc: "",
     expectedCtc: "",
     noticePeriod: "30",
+    source: "Careers page",
     consent: false,
   });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const utm = params.get("source") || params.get("utm_source");
+    if (utm) {
+      const names =
+        sourceOptions.length > 0
+          ? sourceOptions.map((s) => s.name)
+          : ["Careers page", "LinkedIn", "Naukri", "Indeed", "Referral", "Agency"];
+      const matched = names.find((s) => s.toLowerCase() === utm.trim().toLowerCase());
+      setFormData((prev) => ({ ...prev, source: matched || utm.trim() }));
+    }
+  }, [sourceOptions]);
 
   const [answers, setAnswers] = useState({});
   const [selectedFile, setSelectedFile] = useState(null);
@@ -227,7 +249,7 @@ export default function JobDetailPage({ params }) {
         noticePeriod: formData.noticePeriod ? Number(formData.noticePeriod) : 30,
         resumeUrl,
         resumeText,
-        source: "Careers page",
+        source: formData.source || "Careers page",
         answers: answersPayload,
       }).unwrap();
 
@@ -572,6 +594,27 @@ export default function JobDetailPage({ params }) {
                     className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 font-mono"
                   />
                 </div>
+              </div>
+
+              {/* Candidate Source */}
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Where did you hear about this role?
+                </label>
+                <select
+                  value={formData.source}
+                  onChange={(e) => setFormData({ ...formData, source: e.target.value })}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                >
+                  {activeSources.map((src) => (
+                    <option key={src} value={src}>
+                      {src}
+                    </option>
+                  ))}
+                  {!activeSources.includes(formData.source) && formData.source && (
+                    <option value={formData.source}>{formData.source}</option>
+                  )}
+                </select>
               </div>
 
               {/* Resume Upload */}

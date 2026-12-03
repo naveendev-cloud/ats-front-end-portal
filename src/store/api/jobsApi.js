@@ -234,6 +234,41 @@ export const jobsApi = apiSlice.injectEndpoints({
       }),
       transformResponse: (response) => response.data,
     }),
+
+    // 16. Candidate Sources (Public active list & Admin CRUD)
+    getCandidateSources: builder.query({
+      query: () => "/api/v1/sources",
+      transformResponse: (response) => response.data || [],
+      providesTags: ["CandidateSources"],
+    }),
+    getAllCandidateSources: builder.query({
+      query: () => "/api/v1/sources/all",
+      transformResponse: (response) => response.data || [],
+      providesTags: ["CandidateSources"],
+    }),
+    createCandidateSource: builder.mutation({
+      query: (body) => ({
+        url: "/api/v1/sources",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["CandidateSources"],
+    }),
+    updateCandidateSource: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `/api/v1/sources/${id}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["CandidateSources"],
+    }),
+    deleteCandidateSource: builder.mutation({
+      query: (id) => ({
+        url: `/api/v1/sources/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["CandidateSources"],
+    }),
   }),
 });
 
@@ -260,4 +295,9 @@ export const {
   useGetPublicJobBySlugQuery,
   useApplyPublicJobMutation,
   useUploadResumeMutation,
+  useGetCandidateSourcesQuery,
+  useGetAllCandidateSourcesQuery,
+  useCreateCandidateSourceMutation,
+  useUpdateCandidateSourceMutation,
+  useDeleteCandidateSourceMutation,
 } = jobsApi;

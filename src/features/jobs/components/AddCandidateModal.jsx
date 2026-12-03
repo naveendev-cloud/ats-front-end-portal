@@ -2,12 +2,18 @@
 
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import { useGetCandidateSourcesQuery } from "@/store/api/jobsApi";
 import { UserPlus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCandidate }) {
   const [mounted, setMounted] = useState(false);
+  const { data: sourceOptions = [] } = useGetCandidateSourcesQuery(undefined, { skip: !isOpen });
+  const activeSources =
+    sourceOptions.length > 0
+      ? sourceOptions.map((s) => s.name)
+      : ["LinkedIn", "Naukri", "Referral", "Careers page", "Agency"];
   const [candidateForm, setCandidateForm] = useState({
     name: "",
     email: "",
@@ -54,7 +60,8 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
             <div>
               <h2 className="text-sm font-bold text-slate-900">Add candidate to pipeline</h2>
               <p className="text-xs text-slate-500">
-                Position: <strong className="text-slate-700 font-semibold">{activeJob?.title}</strong>
+                Position:{" "}
+                <strong className="text-slate-700 font-semibold">{activeJob?.title}</strong>
               </p>
             </div>
           </div>
@@ -139,11 +146,11 @@ export default function AddCandidateModal({ isOpen, onClose, activeJob, onAddCan
               onChange={(e) => setCandidateForm({ ...candidateForm, source: e.target.value })}
               className="w-full text-xs rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-colors shadow-2xs"
             >
-              <option value="LinkedIn">LinkedIn</option>
-              <option value="Referral">Internal Employee Referral</option>
-              <option value="Naukri">Naukri.com</option>
-              <option value="Careers page">Direct Careers Portal</option>
-              <option value="Agency">Recruitment Agency</option>
+              {activeSources.map((src) => (
+                <option key={src} value={src}>
+                  {src}
+                </option>
+              ))}
             </select>
           </div>
 
