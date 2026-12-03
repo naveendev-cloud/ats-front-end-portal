@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
   LogOut,
   Mail,
+  Settings,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -97,11 +98,16 @@ export default function Sidebar() {
       module: "users",
       icon: ShieldCheck,
     },
+    {
+      name: "Settings",
+      path: ROUTES.SETTINGS,
+      icon: Settings,
+    },
   ];
 
   // Dynamically filter navigation items based on current logged in user's role
-  const allowedNavItems = allNavigationItems.filter((item) =>
-    hasModuleAccess(currentRole, item.module),
+  const allowedNavItems = allNavigationItems.filter(
+    (item) => !item.module || hasModuleAccess(currentRole, item.module),
   );
 
   const roleInfo = ROLE_DISPLAY[currentRole] || {

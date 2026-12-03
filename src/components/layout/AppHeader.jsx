@@ -18,6 +18,7 @@ export default function AppHeader() {
     if (pathname.startsWith("/candidates")) return "Candidates Directory";
     if (pathname.startsWith("/interviews")) return "Interviews & Scheduling";
     if (pathname.startsWith("/users")) return "Staff & Roles";
+    if (pathname.startsWith("/settings")) return "Workspace Settings";
     if (pathname.startsWith("/dashboard")) return "Dashboard Overview";
     return "Staff Workspace";
   };
