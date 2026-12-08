@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --brand: #2563eb;
-  --brand-light: #eff6ff;
+  --brand: #ef2d2d;
+  --brand-light: #fef2f2;
   --text-primary: #0f172a;
   --text-secondary: #334155;
   --text-muted: #64748b;
@@ -22,8 +22,8 @@
 }
 
 ::selection {
-  background-color: #dbeafe;
-  color: #1e40af;
+  background-color: #fee2e2;
+  color: #b91c1c;
 }
 
 html {
