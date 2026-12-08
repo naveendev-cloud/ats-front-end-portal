@@ -114,7 +114,7 @@ function StaffLoginContent() {
       } else if (currentRole === ROLES.INTERVIEWER) {
         router.replace(ROUTES.INTERVIEWS);
       } else {
-        router.replace(ROUTES.JOBS);
+        router.replace(`${ROUTES.JOBS}?view=directory`);
       }
     }
   }, [isAuthenticated, currentRole, router, searchParams]);
@@ -170,7 +170,7 @@ function StaffLoginContent() {
       } else if (userRole === ROLES.INTERVIEWER) {
         router.replace(ROUTES.INTERVIEWS);
       } else {
-        router.replace(ROUTES.JOBS);
+        router.replace(`${ROUTES.JOBS}?view=directory`);
       }
     } catch (err) {
       const serverMsg =

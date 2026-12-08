@@ -22,12 +22,11 @@ import { Suspense, useState } from "react";
 function JobsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const view = searchParams.get("view");
   const jobIdParam = searchParams.get("jobId");
   const requisitionIdParam = searchParams.get("requisitionId") || "";
 
-  // Default to showing DEFAULT_JOB_ID pipeline directly, unless user clicked Back to All Jobs
-  const selectedJobId = jobIdParam || (view === "directory" ? null : DEFAULT_JOB_ID);
+  // Show selected job pipeline when jobId is in URL, otherwise show Jobs Directory
+  const selectedJobId = jobIdParam || null;
 
   // Filter states
   const [searchQuery, setSearchQuery] = useState("");
