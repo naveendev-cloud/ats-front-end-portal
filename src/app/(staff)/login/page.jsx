@@ -105,19 +105,6 @@ function StaffLoginContent() {
   const [selectedDemoRole, setSelectedDemoRole] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
 
-  // Show OAuth callback errors redirected from backend /api/auth/callback/*
-  useEffect(() => {
-    const urlError = searchParams?.get("error");
-    if (!urlError) return;
-    const friendlyMap = {
-      unable_to_create_user:
-        "Only company staff email addresses are permitted to access this workspace.",
-      state_mismatch: "Login session expired. Please try signing in again.",
-      access_denied: "Google sign-in was cancelled.",
-    };
-    setErrorMessage(friendlyMap[urlError] || urlError);
-  }, [searchParams]);
-
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
